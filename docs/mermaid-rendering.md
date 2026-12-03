@@ -27,7 +27,7 @@
 
 构建期路径需要可启动的浏览器。当前 [ci.yml](../.github/workflows/ci.yml)、[deploy-preview.yml](../.github/workflows/deploy-preview.yml) 和 [deploy-production.yml](../.github/workflows/deploy-production.yml) 使用 runner 的 `/usr/bin/google-chrome`，并在构建前检查可执行文件。调整 runner 时同步检查浏览器路径，不要假定已安装 Playwright 自带浏览器。
 
-[mermaid-rendering.spec.ts](../tests/mermaid-rendering.spec.ts) 按相同环境变量选择测试分支：构建期分支检查 SVG 图片、尺寸、暗色资源和客户端 Mermaid 请求；本地分支检查回退渲染与主题切换。
+[mermaid-rendering.spec.ts](../tests/mermaid-rendering.spec.ts) 按相同环境变量选择测试分支：构建期分支检查 SVG 图片、尺寸、暗色资源、窄视口灯箱和客户端 Mermaid 请求；本地分支检查回退渲染与主题切换。
 
 本地默认检查：
 
