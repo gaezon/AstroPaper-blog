@@ -171,6 +171,7 @@ Diagram (dual‑OBS over RTMP)
 
 ```mermaid
 graph TD
+accDescr: The real-time machine applies a 20-second delay and pushes to the delay machine, which listens for the internal RTMP stream and sends it to the platforms after the emergency controls.
     subgraph A ["Real-time Machine"]
         A1["OBS Studio<br/>Capture Live Scene"]
         A2["Settings-Advanced-Stream Delay<br/>Enable 20s Delay"]

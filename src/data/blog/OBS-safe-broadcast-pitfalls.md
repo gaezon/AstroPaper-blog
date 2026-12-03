@@ -185,6 +185,7 @@ originalTitle: OBS 直播踩坑：20秒 安播延迟为何炸音频？双机 OBS
 
 ```mermaid
 graph TD
+accDescr: 实时机先延迟 20 秒再推到延时机，延时机监听内网 RTMP，经紧急控制后输出到直播平台。
     subgraph A ["实时机 Real-time Machine"]
         A1["OBS Studio 捕捉现场画面"]
         A2["设置-高级-直播延时启动20秒延迟"]
