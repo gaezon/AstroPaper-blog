@@ -234,6 +234,52 @@ test.describe("Mermaid Performance", () => {
   });
 });
 
+test.describe("Mermaid accessible descriptions", () => {
+  test.skip(
+    !shouldRenderMermaidAtBuildTime,
+    "Build-time alt text is only produced when rehype-mermaid runs."
+  );
+
+  const diagrams = [
+    {
+      path: "/posts/is-ibkr-drip-really-commission-free/",
+      alt: "交易明细按美分显示为零，现金余额按日汇总高精度费用后取整，因此可能出现实际扣款。",
+      zoomLabel: "查看图片",
+    },
+    {
+      path: "/en/posts/ibkr-drip/",
+      alt: "Transaction details round the commission to $0.00, while the cash balance aggregates the high-precision fee by day and then rounds to cents, so a real charge may appear.",
+      zoomLabel: "Zoom image",
+    },
+    {
+      path: "/posts/OBS-safe-broadcast-pitfalls/",
+      alt: "实时机先延迟 20 秒再推到延时机，延时机监听内网 RTMP，经紧急控制后输出到直播平台。",
+      zoomLabel: "查看图片",
+    },
+    {
+      path: "/en/posts/obs-live-streaming-safe-broadcast-delay-pitfalls/",
+      alt: "The real-time machine applies a 20-second delay and pushes to the delay machine, which listens for the internal RTMP stream and sends it to the platforms after the emergency controls.",
+      zoomLabel: "Zoom image",
+    },
+  ] as const;
+
+  for (const diagram of diagrams) {
+    test(`exposes an independent description on ${diagram.path}`, async ({
+      page,
+    }) => {
+      await page.goto(diagram.path);
+
+      const img = page.locator('picture img[id^="mermaid-"]');
+      await expect(img).toHaveCount(1);
+      await expect(img).toHaveAttribute("alt", diagram.alt);
+      await expect(img).toHaveAttribute(
+        "aria-label",
+        `${diagram.zoomLabel}: ${diagram.alt}`
+      );
+    });
+  }
+});
+
 test.describe("Mermaid Client-Side Fallback (non-CI)", () => {
   test.skip(
     shouldRenderMermaidAtBuildTime,
