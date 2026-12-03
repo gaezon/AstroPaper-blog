@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 
 /**
  * Mermaid Build-Time Rendering Tests
@@ -274,5 +274,72 @@ test.describe("Mermaid Client-Side Fallback (non-CI)", () => {
     await expect(page.locator(".mermaid-dev-preview svg").first()).toBeVisible({
       timeout: 15000,
     });
+  });
+
+  const mermaidSource = (page: Page) =>
+    page.locator(
+      'pre > code.language-mermaid, pre[data-language="mermaid"] > code'
+    );
+
+  function isMermaidLibraryRequest(url: string) {
+    return (
+      /\/mermaid(?:\.|@|\/)/.test(url) && !url.includes("mermaid-dev-preview")
+    );
+  }
+
+  test("keeps the diagram source visible until rendering succeeds", async ({
+    page,
+  }) => {
+    let release = () => {};
+    const gate = new Promise<void>(resolve => {
+      release = resolve;
+    });
+    const blocked: string[] = [];
+
+    await page.route(/\/mermaid(?:\.|@|\/)/, async route => {
+      const url = route.request().url();
+      if (!isMermaidLibraryRequest(url)) {
+        await route.continue();
+        return;
+      }
+      blocked.push(url);
+      await gate;
+      await route.continue();
+    });
+
+    await page.goto(TEST_POST_PATH);
+
+    const source = mermaidSource(page);
+    await expect(source.first()).toBeVisible();
+    await expect(source.first()).not.toHaveText(/^\s*$/);
+    expect(blocked.length).toBeGreaterThan(0);
+
+    release();
+
+    await expect(page.locator(".mermaid-dev-preview svg").first()).toBeVisible({
+      timeout: 15000,
+    });
+    await expect(source).toHaveCount(0);
+  });
+
+  test("keeps the diagram source when the Mermaid module fails to load", async ({
+    page,
+  }) => {
+    await page.route(/\/mermaid(?:\.|@|\/)/, route => {
+      if (!isMermaidLibraryRequest(route.request().url())) {
+        return route.continue();
+      }
+      return route.abort();
+    });
+
+    await page.goto(TEST_POST_PATH);
+
+    const source = mermaidSource(page);
+    await expect(source.first()).toBeVisible();
+    await expect
+      .poll(async () => source.count(), { timeout: 5000 })
+      .toBeGreaterThan(0);
+    await expect(source.first()).not.toHaveText(/^\s*$/);
+    await expect(page.locator(".mermaid-dev-preview svg")).toHaveCount(0);
   });
 });
