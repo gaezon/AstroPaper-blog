@@ -39,7 +39,12 @@ async function loadMermaid(): Promise<MermaidModule> {
   return mermaidModule;
 }
 
-/** Replace raw mermaid code blocks with placeholder containers holding the source. */
+/**
+ * Wrap raw mermaid code blocks without removing them.
+ * The original <pre> stays visible until renderOne replaces it with an SVG
+ * or a syntax-error fallback. A failed module import therefore still leaves
+ * the source on the page.
+ */
 function collectContainers(): HTMLElement[] {
   const codes = document.querySelectorAll<HTMLElement>(
     'pre > code.language-mermaid, pre[data-language="mermaid"] > code'
@@ -48,12 +53,13 @@ function collectContainers(): HTMLElement[] {
   for (const code of codes) {
     const pre = code.closest("pre");
     const source = code.textContent ?? "";
-    if (!pre || !source.trim()) continue;
+    if (!pre || !source.trim() || pre.closest(`.${CONTAINER_CLASS}`)) continue;
 
     const container = document.createElement("div");
     container.className = CONTAINER_CLASS;
     container.setAttribute(SOURCE_ATTR, source);
     pre.replaceWith(container);
+    container.append(pre);
   }
 
   return [...document.querySelectorAll<HTMLElement>(`.${CONTAINER_CLASS}`)];
