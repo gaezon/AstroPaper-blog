@@ -22,7 +22,10 @@ const CONTAINER_CLASS = "mermaid-dev-preview";
 const SOURCE_ATTR = "data-mermaid-source";
 
 let mermaidModule: MermaidModule | null = null;
+/** Theme of the last render that finished. */
 let activeTheme: Theme | null = null;
+/** Theme requested by the latest page load or toggle. May differ from activeTheme while a render is in flight. */
+let requestedTheme: Theme | null = null;
 let renderSeq = 0;
 let renderChain: Promise<void> = Promise.resolve();
 
@@ -120,13 +123,30 @@ async function renderAll(theme: Theme) {
   activeTheme = theme;
 }
 
-/** Serialize renders so a fast theme toggle can't interleave mermaid.initialize calls. */
+/**
+ * Serialize renders so mermaid.initialize calls cannot interleave.
+ * An in-flight render is allowed to finish. If the reader picked another
+ * theme before it finished, render that theme next instead of trusting
+ * activeTheme, which still names the previous completed render.
+ */
 function scheduleRender(theme: Theme) {
-  renderChain = renderChain.then(() => renderAll(theme)).catch(() => {});
+  requestedTheme = theme;
+  renderChain = renderChain
+    .then(async () => {
+      while (requestedTheme && requestedTheme !== activeTheme) {
+        const themeToRender = requestedTheme;
+        await renderAll(themeToRender);
+        if (requestedTheme === themeToRender && activeTheme !== themeToRender) {
+          break;
+        }
+      }
+    })
+    .catch(() => {});
 }
 
 document.addEventListener("astro:page-load", () => {
   activeTheme = null;
+  requestedTheme = null;
   if (collectContainers().length === 0) return;
   scheduleRender(getCurrentTheme());
 });
@@ -134,7 +154,7 @@ document.addEventListener("astro:page-load", () => {
 document.addEventListener("theme-changed", event => {
   const theme = (event as CustomEvent<{ theme?: Theme }>).detail?.theme;
   if (theme !== "light" && theme !== "dark") return;
-  if (theme === activeTheme) return;
+  if (theme === requestedTheme) return;
   if (!document.querySelector(`.${CONTAINER_CLASS}`)) return;
   scheduleRender(theme);
 });

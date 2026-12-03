@@ -19,7 +19,7 @@
 - [toggle-theme.ts](../src/scripts/toggle-theme.ts)：同步页面主题与构建期图片的 `media` 条件，并派发 `theme-changed`。
 - [global.css](../src/styles/global.css)：图表尺寸和回退容器样式。
 
-构建期输出初始使用 `<source media="(prefers-color-scheme: dark)">`；主题脚本随后将暗色 source 的 `media` 改为 `all` 或 `none`，跟随站内主题。客户端回退读取页面 `data-theme`，监听 `theme-changed` 重新渲染，并串行处理快速主题切换。两者共享配色，分别通过图片选择和重新渲染响应主题；检查时同时覆盖系统色彩偏好与站内主题按钮。
+构建期输出初始使用 `<source media="(prefers-color-scheme: dark)">`；主题脚本随后将暗色 source 的 `media` 改为 `all` 或 `none`，跟随站内主题。客户端回退读取页面 `data-theme`，监听 `theme-changed` 重新渲染，并串行处理快速主题切换。进行中的绘制可以跑完；若读者在它结束前又改了主题，结束后会再按最后一次选择对齐。两者共享配色，分别通过图片选择和重新渲染响应主题；检查时同时覆盖系统色彩偏好与站内主题按钮。
 
 回退脚本在 `astro:page-load` 收集代码块；没有图表时不加载 Mermaid。原始代码块会保留到对应 SVG 就绪。模块加载失败时源码仍在页面上；语法错误继续显示错误信息和源码。
 
