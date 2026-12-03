@@ -1,6 +1,8 @@
 engineStrict: true
 
 overrides:
+  # Astro's checker uses EMNAPI core 1.x through this WASM runtime.
+  '@napi-rs/wasm-runtime@1.2.4>@emnapi/runtime': 1.11.3
   '@eslint/plugin-kit': 0.3.4
   'brace-expansion@1': 1.1.18
   'brace-expansion@2': 2.1.4
