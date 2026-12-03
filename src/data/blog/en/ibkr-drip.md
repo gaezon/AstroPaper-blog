@@ -45,6 +45,7 @@ It looked like IBKR waived the fee, but the displayed amount needed a closer loo
 
 ```mermaid
 flowchart LR
+accDescr: Transaction details round the commission to $0.00, while the cash balance aggregates the high-precision fee by day and then rounds to cents, so a real charge may appear.
     A["CSV high-precision commission field<br/>-$0.000031381"] --> B["Transaction-detail display<br/>$0.00"]
     A --> C["Activity statement cash balance<br/>Aggregate high-precision fees at day-end"]
     C --> D["Aggregate by day,<br/>then round to cents"]
