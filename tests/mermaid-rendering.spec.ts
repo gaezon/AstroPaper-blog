@@ -280,6 +280,53 @@ test.describe("Mermaid accessible descriptions", () => {
   }
 });
 
+test.describe("Mermaid build-time narrow lightbox", () => {
+  test.skip(
+    !shouldRenderMermaidAtBuildTime,
+    "Build-time Mermaid images are only produced when rehype-mermaid runs."
+  );
+
+  test.use({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+  });
+
+  test("opens, zooms, and closes a horizontal diagram", async ({ page }) => {
+    await page.goto("/posts/is-ibkr-drip-really-commission-free/");
+
+    const img = page.locator('picture img[id^="mermaid-"]');
+    await expect(img).toBeVisible();
+    await img.click();
+
+    const dialog = page.getByRole("dialog", { name: /图片预览/u });
+    await expect(dialog).toBeVisible();
+    const preview = dialog.locator("img");
+    await expect(preview).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "关闭图片预览" })
+    ).toBeFocused();
+
+    await page.keyboard.press("Tab");
+    await expect(
+      page.getByRole("button", { name: "关闭图片预览" })
+    ).toBeFocused();
+
+    const box = await preview.boundingBox();
+    expect(box).not.toBeNull();
+    const point = {
+      x: box!.x + box!.width / 2,
+      y: box!.y + box!.height / 2,
+    };
+    await page.touchscreen.tap(point.x, point.y);
+    await page.touchscreen.tap(point.x, point.y);
+    await expect(preview).toHaveAttribute("style", /scale\(2\)/);
+
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(img).toBeFocused();
+  });
+});
+
 test.describe("Mermaid Client-Side Fallback (non-CI)", () => {
   test.skip(
     shouldRenderMermaidAtBuildTime,
