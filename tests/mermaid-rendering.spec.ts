@@ -388,4 +388,90 @@ test.describe("Mermaid Client-Side Fallback (non-CI)", () => {
     await expect(source.first()).not.toHaveText(/^\s*$/);
     await expect(page.locator(".mermaid-dev-preview svg")).toHaveCount(0);
   });
+
+  function diagramPalette(page: Page) {
+    return page
+      .locator(".mermaid-dev-preview svg")
+      .first()
+      .evaluate(svg => {
+        const nodes = svg.querySelectorAll(".node rect, .node polygon");
+        return [...nodes]
+          .slice(0, 6)
+          .map(node => getComputedStyle(node).fill)
+          .join(" ");
+      });
+  }
+
+  test("matches the last selected theme after a rapid toggle", async ({
+    page,
+  }) => {
+    await page.goto(TEST_POST_PATH);
+    await expect(page.locator(".mermaid-dev-preview svg").first()).toBeVisible({
+      timeout: 15000,
+    });
+
+    const initialTheme = await page.locator("html").getAttribute("data-theme");
+    expect(initialTheme === "light" || initialTheme === "dark").toBeTruthy();
+    const initialPalette = await diagramPalette(page);
+    expect(initialPalette).not.toBe("");
+
+    await page.locator("#theme-btn").click();
+    await expect(page.locator("html")).not.toHaveAttribute(
+      "data-theme",
+      initialTheme ?? ""
+    );
+    await expect
+      .poll(() => diagramPalette(page), { timeout: 15000 })
+      .not.toBe(initialPalette);
+
+    await page.locator("#theme-btn").click();
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-theme",
+      initialTheme ?? ""
+    );
+    await expect
+      .poll(() => diagramPalette(page), { timeout: 15000 })
+      .toBe(initialPalette);
+
+    await page.evaluate(() => {
+      const button = document.querySelector<HTMLButtonElement>("#theme-btn");
+      button?.click();
+      button?.click();
+    });
+
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-theme",
+      initialTheme ?? ""
+    );
+    // A stale in-flight render can still be on the previous palette when this
+    // assertion starts. Wait until the visible fills have matched the final
+    // theme for a full second, so a render that lands late cannot pass.
+    await page.evaluate(() => {
+      delete (window as Window & { __mermaidThemeCheck?: unknown })
+        .__mermaidThemeCheck;
+    });
+    await page.waitForFunction(
+      expected => {
+        const svg = document.querySelector(".mermaid-dev-preview svg");
+        if (!svg) return false;
+        const fills = [...svg.querySelectorAll(".node rect, .node polygon")]
+          .slice(0, 6)
+          .map(node => getComputedStyle(node).fill)
+          .join(" ");
+        const now = performance.now();
+        const view = window as Window & {
+          __mermaidThemeCheck?: { fills: string | null; since: number };
+        };
+        const state = view.__mermaidThemeCheck ?? { fills: null, since: now };
+        if (state.fills !== fills) {
+          state.fills = fills;
+          state.since = now;
+        }
+        view.__mermaidThemeCheck = state;
+        return state.fills === expected && now - state.since >= 1000;
+      },
+      initialPalette,
+      { timeout: 15000 }
+    );
+  });
 });
