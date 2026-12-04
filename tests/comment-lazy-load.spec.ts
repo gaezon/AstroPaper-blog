@@ -27,16 +27,6 @@ async function clickAndWaitPath(
   ]);
 }
 
-async function clearTwikooSri(page: Page) {
-  await page.evaluate(() => {
-    const roots = document.querySelectorAll<HTMLElement>(
-      '[data-comment-root="true"]'
-    );
-    const comments = roots[roots.length - 1];
-    if (comments) comments.dataset.twikooSri = "";
-  });
-}
-
 async function waitForAnimationFrames(page: Page, frameCount = 2) {
   await page.evaluate(
     count =>
@@ -96,21 +86,25 @@ async function scrollUntilTwikooLoads(
 async function mockTwikooScript(page: Page, delayMs = 0) {
   let twikooRequestCount = 0;
 
-  await page.route(/twikoo(?:\.min)?\.js(?:\?.*)?$/, async route => {
-    twikooRequestCount += 1;
+  // Dev serves node_modules/twikoo/dist/twikoo.min.js; builds emit
+  // /_astro/twikoo.min.<hash>.js.
+  await page.route(
+    /twikoo(?:\.min)?(?:\.[\w-]+)?\.js(?:\?.*)?$/,
+    async route => {
+      twikooRequestCount += 1;
 
-    if (delayMs > 0) {
-      await new Promise(resolve => setTimeout(resolve, delayMs));
-    }
+      if (delayMs > 0) {
+        await new Promise(resolve => setTimeout(resolve, delayMs));
+      }
 
-    await route.fulfill({
-      status: 200,
-      contentType: "application/javascript",
-      headers: {
-        "access-control-allow-origin": "*",
-        "cross-origin-resource-policy": "cross-origin",
-      },
-      body: `
+      await route.fulfill({
+        status: 200,
+        contentType: "application/javascript",
+        headers: {
+          "access-control-allow-origin": "*",
+          "cross-origin-resource-policy": "cross-origin",
+        },
+        body: `
         window.twikoo = {
           init: function init(config) {
             window.__twikooInitCalls = window.__twikooInitCalls || [];
@@ -118,8 +112,9 @@ async function mockTwikooScript(page: Page, delayMs = 0) {
           }
         };
       `,
-    });
-  });
+      });
+    }
+  );
 
   return {
     getRequestCount: () => twikooRequestCount,
@@ -162,7 +157,6 @@ test.describe("Twikoo initialization", () => {
     await mockTwikooGlobal(page, "resolve");
 
     await page.goto(TEST_POST_PATH);
-    await clearTwikooSri(page);
 
     const commentsContainer = page.locator("#tcomment");
     await page.locator("[data-comment-load-trigger]").dispatchEvent("click");
@@ -176,7 +170,6 @@ test.describe("Twikoo initialization", () => {
     await mockTwikooGlobal(page, "reject");
 
     await page.goto(TEST_POST_PATH);
-    await clearTwikooSri(page);
 
     const commentsContainer = page.locator("#tcomment");
     await page.locator("[data-comment-load-trigger]").dispatchEvent("click");
@@ -194,7 +187,6 @@ test.describe("Twikoo lazy-load triggers", () => {
     await mockTwikooGlobal(page);
 
     await page.goto(TEST_POST_PATH);
-    await clearTwikooSri(page);
     const loadButton = page.locator("[data-comment-load-trigger]");
     await expect(loadButton).toBeVisible();
     await loadButton.dispatchEvent("click");
@@ -210,7 +202,6 @@ test.describe("Twikoo lazy-load triggers", () => {
     await mockTwikooGlobal(page);
 
     await page.goto(ENGLISH_TEST_POST_PATH);
-    await clearTwikooSri(page);
     const loadButton = page.locator("[data-comment-load-trigger]");
     await expect(loadButton).toBeVisible();
     await loadButton.dispatchEvent("click");
@@ -227,7 +218,6 @@ test.describe("Twikoo lazy-load triggers", () => {
     const twikooMock = await mockTwikooScript(page, 150);
 
     await page.goto(TEST_POST_PATH);
-    await clearTwikooSri(page);
 
     const commentsContainer = page.locator("#tcomment");
     const loadButton = page.locator("[data-comment-load-trigger]");
@@ -244,13 +234,27 @@ test.describe("Twikoo lazy-load triggers", () => {
     await expect.poll(() => twikooMock.getRequestCount()).toBe(1);
   });
 
+  test("loads the Twikoo script from the site origin", async ({ page }) => {
+    const twikooMock = await mockTwikooScript(page);
+
+    await page.goto(TEST_POST_PATH);
+    await page.locator("[data-comment-load-trigger]").dispatchEvent("click");
+    await expect.poll(() => twikooMock.getRequestCount()).toBe(1);
+
+    const scriptSrc = await page
+      .locator('script[data-twikoo-script="true"]')
+      .getAttribute("src");
+    expect(new URL(scriptSrc ?? "", page.url()).origin).toBe(
+      new URL(page.url()).origin
+    );
+  });
+
   test("loads automatically when scrolling near comments section", async ({
     page,
   }) => {
     const twikooMock = await mockTwikooScript(page);
 
     await page.goto(TEST_POST_PATH);
-    await clearTwikooSri(page);
 
     const loadButton = page.locator("[data-comment-load-trigger]");
 
@@ -290,8 +294,6 @@ test.describe("Twikoo lazy-load triggers", () => {
     const commentRoot = page.locator('[data-comment-root="true"]');
     await expect(commentRoot).toHaveCount(1);
 
-    await clearTwikooSri(page);
-
     expect(twikooMock.getRequestCount()).toBe(0);
 
     await scrollUntilTwikooLoads(page, twikooMock.getRequestCount);
@@ -323,8 +325,6 @@ test.describe("Twikoo lazy-load triggers", () => {
       () => page.locator(`a[href="${SECOND_POST_PATH}"]`).first().click(),
       SECOND_POST_PATH
     );
-
-    await clearTwikooSri(page);
 
     expect(twikooMock.getRequestCount()).toBe(0);
 

@@ -15,4 +15,14 @@ describe("CONTENT_SECURITY_POLICY", () => {
     expect(sources).not.toContain("https://owo.imaegoo.com");
     expect(sources).not.toContain("https:");
   });
+
+  it("does not allow third-party script or style CDNs now that Twikoo is bundled", () => {
+    for (const name of ["script-src", "style-src"]) {
+      const directive = CONTENT_SECURITY_POLICY.split("; ").find(d =>
+        d.startsWith(`${name} `)
+      );
+      expect(directive).toBeDefined();
+      expect(directive).not.toContain("cdn.jsdelivr.net");
+    }
+  });
 });
