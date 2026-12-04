@@ -24,8 +24,6 @@
     "i18n:scaffold-en": "tsx scripts/create-english-drafts.ts",
     "generate:bilingual-mapping": "pnpm tsx scripts/auto-discover-bilingual.ts",
     "fetch:image-sizes": "pnpm tsx scripts/fetch-image-sizes.ts",
-    "twikoo:sri:update": "pnpm tsx scripts/manage-twikoo-sri.ts",
-    "twikoo:sri:check": "pnpm tsx scripts/manage-twikoo-sri.ts --check",
     "clean:og": "pnpm tsx scripts/clean-og-cache.ts",
     "astro": "astro",
     "format:check": "prettier --check .",
@@ -58,6 +56,7 @@
     "sharp": "^0.35.5",
     "slugify": "1.6.9",
     "tailwindcss": "^4.3.5",
+    "twikoo": "2.0.19",
     "unist-util-visit": "^5.1.0",
     "yaml": "^2.9.1"
   },

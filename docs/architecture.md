@@ -50,7 +50,6 @@ Mermaid 在 GitHub Actions 中构建为 SVG 图片；其他环境使用浏览器
 | --------------------------------------------- | ---------------------------------------- | ------------------ |
 | `src/utils/generated/bilingualMapping.ts`     | `scripts/auto-discover-bilingual.ts`     | 是，通过生成器更新 |
 | `src/utils/generated/imageSizes.json`         | `scripts/fetch-image-sizes.ts`           | 是，通过生成器更新 |
-| `src/utils/generated/twikooSRI.ts`            | `scripts/manage-twikoo-sri.ts`           | 是，通过生成器更新 |
 | `.astro/`、`.vercel/`、`dist/`                | Astro、Vercel adapter、后处理和 Pagefind | 否                 |
 | `tmp/`、`test-results/`、`playwright-report/` | OG 缓存、预览工具和测试                  | 否                 |
 
