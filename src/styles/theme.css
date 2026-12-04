@@ -5,8 +5,8 @@
     "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC",
     sans-serif;
   --font-serif:
-    "Newsreader", "Noto Serif SC Headings", "Songti SC", "STSong",
-    "Noto Serif CJK SC", Georgia, serif;
+    "Newsreader", Georgia, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+    "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
   --font-mono:
     ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
     "Courier New", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC",

@@ -46,13 +46,12 @@ Mermaid 在 GitHub Actions 中构建为 SVG 图片；其他环境使用浏览器
 
 ## 生成文件与输出
 
-| 文件或目录                                                                                       | 由谁产生                                 | 是否提交           |
-| ------------------------------------------------------------------------------------------------ | ---------------------------------------- | ------------------ |
-| `src/utils/generated/bilingualMapping.ts`                                                        | `scripts/auto-discover-bilingual.ts`     | 是，通过生成器更新 |
-| `src/utils/generated/imageSizes.json`                                                            | `scripts/fetch-image-sizes.ts`           | 是，通过生成器更新 |
-| `src/utils/generated/headingFontChars.json`、`src/assets/fonts/noto-serif-sc-headings-600.woff2` | `scripts/generate-heading-font.ts`       | 是，通过生成器更新 |
-| `.astro/`、`.vercel/`、`dist/`                                                                   | Astro、Vercel adapter、后处理和 Pagefind | 否                 |
-| `tmp/`、`test-results/`、`playwright-report/`                                                    | OG 缓存、预览工具和测试                  | 否                 |
+| 文件或目录                                    | 由谁产生                                 | 是否提交           |
+| --------------------------------------------- | ---------------------------------------- | ------------------ |
+| `src/utils/generated/bilingualMapping.ts`     | `scripts/auto-discover-bilingual.ts`     | 是，通过生成器更新 |
+| `src/utils/generated/imageSizes.json`         | `scripts/fetch-image-sizes.ts`           | 是，通过生成器更新 |
+| `.astro/`、`.vercel/`、`dist/`                | Astro、Vercel adapter、后处理和 Pagefind | 否                 |
+| `tmp/`、`test-results/`、`playwright-report/` | OG 缓存、预览工具和测试                  | 否                 |
 
 生成命令与副作用见 [开发与验证](development.md#生成器与维护工具)。修改源数据或生成器后重新生成，避免直接修补产物。
 

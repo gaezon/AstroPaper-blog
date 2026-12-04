@@ -121,29 +121,49 @@ test.describe("Chinese typography", () => {
     );
   });
 
-  test("applies serif display fonts to post titles and h2 while keeping body sans-serif", async ({
+  test("pairs a regular serif title with role-based body fonts like Anthropic", async ({
     page,
   }) => {
-    for (const postPath of [zhPost, enPost]) {
-      await page.goto(postPath);
-      const fonts = await page.evaluate(() => {
-        const title = document.getElementById("article-title");
-        const h2 = document.querySelector("#article h2");
-        const p = document.querySelector("#article p");
-        return {
-          title: title ? getComputedStyle(title).fontFamily : "",
-          h2: h2 ? getComputedStyle(h2).fontFamily : "",
-          body: getComputedStyle(document.body).fontFamily,
-          paragraph: p ? getComputedStyle(p).fontFamily : "",
-        };
-      });
+    await page.goto(enPost);
+    const enFonts = await page.evaluate(() => {
+      const title = document.getElementById("article-title");
+      const h2 = document.querySelector("#article h2");
+      const p = document.querySelector("#article p");
+      return {
+        titleFamily: title ? getComputedStyle(title).fontFamily : "",
+        titleWeight: title ? getComputedStyle(title).fontWeight : "",
+        h2Family: h2 ? getComputedStyle(h2).fontFamily : "",
+        h2Weight: h2 ? getComputedStyle(h2).fontWeight : "",
+        bodyFamily: getComputedStyle(document.body).fontFamily,
+        paragraphFamily: p ? getComputedStyle(p).fontFamily : "",
+      };
+    });
 
-      expect(fonts.title).toMatch(/^"?Newsreader"?/);
-      expect(fonts.title).toContain("Noto Serif SC Headings");
-      expect(fonts.h2).toMatch(/^"?Newsreader"?/);
-      expect(fonts.h2).toContain("Noto Serif SC Headings");
-      expect(fonts.body).toContain("-apple-system");
-      expect(fonts.paragraph).toContain("-apple-system");
-    }
+    expect(enFonts.titleFamily).toMatch(/^"?Newsreader"?/);
+    expect(enFonts.titleWeight).toBe("400");
+    expect(enFonts.paragraphFamily).toMatch(/^"?Newsreader"?/);
+    expect(enFonts.h2Family).toContain("-apple-system");
+    expect(enFonts.h2Weight).toBe("700");
+    expect(enFonts.bodyFamily).toContain("-apple-system");
+
+    await page.goto(zhPost);
+    const zhFonts = await page.evaluate(() => {
+      const title = document.getElementById("article-title");
+      const h2 = document.querySelector("#article h2");
+      const p = document.querySelector("#article p");
+      return {
+        titleFamily: title ? getComputedStyle(title).fontFamily : "",
+        titleWeight: title ? getComputedStyle(title).fontWeight : "",
+        h2Family: h2 ? getComputedStyle(h2).fontFamily : "",
+        paragraphFamily: p ? getComputedStyle(p).fontFamily : "",
+      };
+    });
+
+    expect(zhFonts.titleFamily).toMatch(/^"?Newsreader"?/);
+    expect(zhFonts.titleFamily).toContain("PingFang SC");
+    expect(zhFonts.titleFamily).not.toContain("Noto Serif");
+    expect(zhFonts.titleWeight).toBe("400");
+    expect(zhFonts.paragraphFamily).toContain("-apple-system");
+    expect(zhFonts.h2Family).toContain("-apple-system");
   });
 });

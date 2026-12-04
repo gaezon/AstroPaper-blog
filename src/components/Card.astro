@@ -23,14 +23,14 @@ const articleViewPaths = getArticleViewPaths(postPath);
 const headerProps = {
   style: { viewTransitionName: toTransitionName(id) },
   class:
-    "font-serif text-xl leading-snug font-semibold decoration-dashed hover:underline",
+    "font-serif text-xl leading-snug font-normal decoration-dashed hover:underline",
 };
 ---
 
 <li class="my-6">
   <a
     href={postPath}
-    class="inline-block font-serif text-xl leading-snug font-semibold text-accent decoration-dashed underline-offset-4 focus-visible:no-underline focus-visible:underline-offset-0"
+    class="inline-block font-serif text-xl leading-snug font-normal text-accent decoration-dashed underline-offset-4 focus-visible:no-underline focus-visible:underline-offset-0"
     aria-label={t(Astro, "ui.readArticle", { title })}
   >
     {variant === "h2" ? (
