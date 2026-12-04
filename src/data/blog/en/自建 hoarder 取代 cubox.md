@@ -1,5 +1,5 @@
 ---
-author: gaazeon
+author: Gaazeon
 pubDatetime: 2024-06-08T17:21:00.000+08:00
 modDatetime: 2025-12-20T00:00:00.000+08:00
 title: "Reclaiming the Digital Sanctuary: Why I Trashed Cubox for a Self-Hosted Karakeep"

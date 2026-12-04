@@ -1,5 +1,5 @@
 ---
-author: gaazeon
+author: Gaazeon
 pubDatetime: 2024-05-23T09:30:37.000+08:00
 modDatetime:
 title: 为什么放弃已经使用两年多的 Hapigo：官方更新停滞与 Raycast 的强大替代

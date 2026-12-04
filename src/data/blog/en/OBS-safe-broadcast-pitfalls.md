@@ -1,5 +1,5 @@
 ---
-author: gaazeon
+author: Gaazeon
 pubDatetime: 2025-06-22T20:00:00.000+08:00
 title: "OBS Live Streaming Pitfalls: Why 20-Second 'Safe Broadcast' Delay Destroys Audio — Dual-OBS Solution"
 featured: false

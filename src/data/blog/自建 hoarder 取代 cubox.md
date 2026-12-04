@@ -1,5 +1,5 @@
 ---
-author: gaazeon
+author: Gaazeon
 pubDatetime: 2024-06-08T17:21:00.000+08:00
 modDatetime: 2025-12-15T00:00:00.000+08:00
 title: 自建 Karakeep（原 Hoarder）剪藏服务取代 Cubox：解决隐私与成本问题

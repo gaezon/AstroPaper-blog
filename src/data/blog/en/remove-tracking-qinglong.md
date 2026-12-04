@@ -1,5 +1,5 @@
 ---
-author: gaazeon
+author: Gaazeon
 pubDatetime: 2024-09-15T10:06:57.000+08:00
 modDatetime: 2024-09-15T10:06:57.000+08:00
 title: "Remove Sentry.io Tracking from Qinglong Panel via Docker Compose Configuration"
