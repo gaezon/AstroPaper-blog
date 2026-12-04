@@ -158,7 +158,7 @@ describe("applyHtmlDocumentCache", () => {
     "/rss.en.xml",
     "/sitemap-index.xml",
     "/favicon.svg",
-    "/astropaper-og.jpg",
+    "/og-site.png",
     "/ads.txt",
     "/index.md",
     "/llms.txt",
