@@ -6,11 +6,7 @@ title: "Is IBKR's DRIP Really Commission-Free? Understanding Fractional Fee Calc
 featured: false
 draft: false
 tags:
-  - US Stocks
-  - IBKR
   - Investing
-  - Dividends
-  - DRIP
 description: "IBKR 'zero commission' DRIP analysis: uncover real fees through NVDA case study. Learn commission calculations, rounding rules, and true DRIP costs."
 locale: en
 originalTitle: IBKR 股息再投资 (DRIP) 是零佣金吗？美股盈透证券佣金小数点后的收费规则

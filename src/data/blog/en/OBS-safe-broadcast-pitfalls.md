@@ -5,10 +5,7 @@ title: "OBS Live Streaming Pitfalls: Why 20-Second 'Safe Broadcast' Delay Destro
 featured: false
 draft: false
 tags:
-  - OBS
   - Live Streaming
-  - Safe Broadcast
-  - Delay
 description: "Fix OBS audio crackling with broadcast delays. Learn why render filters fail and build dual-OBS architecture for stable, zero-cost safe broadcasts."
 locale: en
 originalTitle: OBS 直播踩坑：20秒 安播延迟为何炸音频？双机 OBS 「安全播出」 解决方案

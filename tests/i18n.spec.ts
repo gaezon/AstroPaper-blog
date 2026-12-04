@@ -49,13 +49,13 @@ test.describe("i18n regressions", () => {
   test("translated tag should switch to localized english tag detail page", async ({
     page,
   }) => {
-    await page.goto("/tags/cubox替代/");
+    await page.goto("/tags/自托管/");
 
     const dropdown = page.locator(".language-switcher-dropdown").first();
     await dropdown.locator("button").click();
 
     const enLink = dropdown.locator('a[hreflang="en"]').first();
-    await expect(enLink).toHaveAttribute("href", "/en/tags/cubox-alternative/");
+    await expect(enLink).toHaveAttribute("href", "/en/tags/self-hosting/");
 
     const alternateHref = await page.evaluate(
       () =>
@@ -64,19 +64,19 @@ test.describe("i18n regressions", () => {
           ?.getAttribute("href") ?? null
     );
 
-    expect(alternateHref).toContain("/en/tags/cubox-alternative/");
+    expect(alternateHref).toContain("/en/tags/self-hosting/");
   });
 
   test("shared tag should keep the localized tag detail page", async ({
     page,
   }) => {
-    await page.goto("/tags/selfhost/");
+    await page.goto("/tags/ai/");
 
     const dropdown = page.locator(".language-switcher-dropdown").first();
     await dropdown.locator("button").click();
 
     const enLink = dropdown.locator('a[hreflang="en"]').first();
-    await expect(enLink).toHaveAttribute("href", "/en/tags/selfhost/");
+    await expect(enLink).toHaveAttribute("href", "/en/tags/ai/");
 
     const alternateHref = await page.evaluate(
       () =>
@@ -85,13 +85,13 @@ test.describe("i18n regressions", () => {
           ?.getAttribute("href") ?? null
     );
 
-    expect(alternateHref).toContain("/en/tags/selfhost/");
+    expect(alternateHref).toContain("/en/tags/ai/");
   });
 
   test("zh-only tag should still fall back to english tag index", async ({
     page,
   }) => {
-    await page.goto("/tags/astropaper/");
+    await page.goto("/tags/开发/");
 
     const dropdown = page.locator(".language-switcher-dropdown").first();
     await dropdown.locator("button").click();
@@ -112,7 +112,7 @@ test.describe("i18n regressions", () => {
   test("translated tag should switch from en to zh tag detail page", async ({
     page,
   }) => {
-    await page.goto("/en/tags/cubox-alternative/");
+    await page.goto("/en/tags/self-hosting/");
 
     const dropdown = page.locator(".language-switcher-dropdown").first();
     await dropdown.locator("button").click();
@@ -120,7 +120,7 @@ test.describe("i18n regressions", () => {
     const zhLink = dropdown.locator('a[hreflang="zh-CN"]').first();
     const href = await zhLink.getAttribute("href");
     expect(href).toMatch(
-      /\/tags\/cubox%E6%9B%BF%E4%BB%A3\/|\/tags\/cubox替代\//
+      /\/tags\/%E8%87%AA%E6%89%98%E7%AE%A1\/|\/tags\/自托管\//
     );
 
     const alternateHref = await page.evaluate(
@@ -131,14 +131,14 @@ test.describe("i18n regressions", () => {
     );
 
     expect(alternateHref).toMatch(
-      /\/tags\/cubox%E6%9B%BF%E4%BB%A3\/|\/tags\/cubox替代\//
+      /\/tags\/%E8%87%AA%E6%89%98%E7%AE%A1\/|\/tags\/自托管\//
     );
   });
 
-  test("translated tag should switch from en automation to zh 自动化", async ({
+  test("translated tag should switch from en productivity to zh 效率工具", async ({
     page,
   }) => {
-    await page.goto("/en/tags/automation/");
+    await page.goto("/en/tags/productivity/");
 
     const dropdown = page.locator(".language-switcher-dropdown").first();
     await dropdown.locator("button").click();
@@ -146,7 +146,7 @@ test.describe("i18n regressions", () => {
     const zhLink = dropdown.locator('a[hreflang="zh-CN"]').first();
     const href = await zhLink.getAttribute("href");
     expect(href).toMatch(
-      /\/tags\/%E8%87%AA%E5%8A%A8%E5%8C%96\/|\/tags\/自动化\//
+      /\/tags\/%E6%95%88%E7%8E%87%E5%B7%A5%E5%85%B7\/|\/tags\/效率工具\//
     );
 
     const alternateHref = await page.evaluate(
@@ -157,8 +157,22 @@ test.describe("i18n regressions", () => {
     );
 
     expect(alternateHref).toMatch(
-      /\/tags\/%E8%87%AA%E5%8A%A8%E5%8C%96\/|\/tags\/自动化\//
+      /\/tags\/%E6%95%88%E7%8E%87%E5%B7%A5%E5%85%B7\/|\/tags\/效率工具\//
     );
+  });
+
+  test("retired tag pages redirect to the tag they were merged into", async ({
+    page,
+  }) => {
+    for (const [from, to] of [
+      ["/tags/hoarder/", "/tags/%E8%87%AA%E6%89%98%E7%AE%A1/"],
+      ["/tags/青龙面板/", "/tags/%E8%87%AA%E6%89%98%E7%AE%A1/"],
+      ["/en/tags/automation/", "/en/tags/productivity/"],
+    ]) {
+      const response = await page.goto(from);
+      expect(response?.status()).toBe(200);
+      expect(new URL(page.url()).pathname).toBe(to);
+    }
   });
 
   test("ships the locale redirect script only on the Chinese homepage", async ({

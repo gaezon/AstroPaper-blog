@@ -16,6 +16,7 @@ import rehypeMermaid from "rehype-mermaid";
 import rehypeCallouts from "rehype-callouts";
 import rehypeImageSize from "./src/utils/rehype-image-size";
 import { shouldIncludeInSitemap } from "./src/utils/sitemap-filter";
+import { LEGACY_TAG_REDIRECTS } from "./src/config/tag-redirects";
 import {
   createThemeVariables,
   darkThemeColors,
@@ -169,6 +170,7 @@ export default defineConfig({
   ],
   output: "static",
   trailingSlash: "always",
+  redirects: LEGACY_TAG_REDIRECTS,
   // ClientRouter enables prefetch implicitly; make it explicit and prefetch
   // in-viewport links so list -> post navigation is near-instant on this static site.
   prefetch: {

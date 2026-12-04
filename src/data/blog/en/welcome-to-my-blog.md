@@ -5,9 +5,7 @@ title: "Welcome to My Blog"
 featured: false
 draft: true
 tags:
-  - blog
-  - introduction
-  - english
+  - Blogging
 description: "Welcome to my technical blog where I share insights on software development, web technologies, and programming experiences."
 locale: "en"
 ---

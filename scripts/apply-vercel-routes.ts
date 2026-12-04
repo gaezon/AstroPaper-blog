@@ -251,6 +251,63 @@ export function applyHtmlDocumentCache(config: VercelConfig): VercelConfig {
   };
 }
 
+const NON_ASCII = /[^\x00-\x7F]/;
+const NON_ASCII_RUN = /[^\x00-\x7F]+/g;
+const DUAL_FORM_SRC_PREFIX = "^(?:";
+
+/**
+ * Astro's Vercel adapter copies `redirects` keys and targets verbatim, so a
+ * redirect such as a retired Chinese tag page carries literal UTF-8 in both
+ * its source pattern and its Location header. Accept the source in literal and
+ * percent-encoded form (browsers send the latter), and percent-encode the
+ * target so the Location header stays ASCII. Safe to run repeatedly.
+ */
+export function encodeNonAsciiRedirects(config: VercelConfig): VercelConfig {
+  const routes = config.routes.map(route => {
+    const location = route.headers?.Location;
+    const isRedirect =
+      location !== undefined &&
+      route.status !== undefined &&
+      route.status >= 300 &&
+      route.status < 400;
+
+    if (!isRedirect) {
+      return route;
+    }
+
+    let next = route;
+
+    if (NON_ASCII.test(location)) {
+      next = {
+        ...next,
+        headers: { ...next.headers, Location: encodeURI(location) },
+      };
+    }
+
+    const { src } = route;
+    if (
+      src &&
+      NON_ASCII.test(src) &&
+      src.startsWith("^") &&
+      src.endsWith("$") &&
+      !src.startsWith(DUAL_FORM_SRC_PREFIX)
+    ) {
+      const pattern = src.slice(1, -1);
+      const encoded = pattern.replace(NON_ASCII_RUN, run =>
+        encodeURIComponent(run)
+      );
+      next = { ...next, src: `${DUAL_FORM_SRC_PREFIX}${pattern}|${encoded})$` };
+    }
+
+    return next;
+  });
+
+  return {
+    ...config,
+    routes,
+  };
+}
+
 export function applyVercelRoutesConfig(config: VercelConfig): VercelConfig {
   const steps = [
     applySecurityHeaders,
@@ -258,6 +315,7 @@ export function applyVercelRoutesConfig(config: VercelConfig): VercelConfig {
     applyHtmlDocumentCache,
     applyArticleViewsRewrite,
     applyLocalized404Routes,
+    encodeNonAsciiRedirects,
   ];
 
   return steps.reduce((cfg, step) => step(cfg), config);

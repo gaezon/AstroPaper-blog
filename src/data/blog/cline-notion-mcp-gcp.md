@@ -5,10 +5,8 @@ title: Cline + Notion MCP 用自然语言为 Notion 数据库增加记录 ——
 description: 本文详细介绍如何通过 Cline 结合 Notion MCP，利用 OpenRouter 的 quasar-alpha 模型，实现通过自然语言自动化为 Notion 数据库添加订阅记录，并为条目添加 SVG 图标，增加美感，涵盖安装、授权、调用的完整流程。
 slug: cline-notion-mcp-gcp
 tags:
-  - Notion
-  - MCP
-  - 自动化
-  - LLM
+  - AI
+  - 效率工具
 originalTitle: Cline + Notion MCP 用自然语言为 Notion 数据库增加记录 —— 以管理个人订阅服务 notion 数据库为例
 ---
 

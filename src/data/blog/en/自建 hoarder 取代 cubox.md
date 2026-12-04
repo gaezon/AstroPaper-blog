@@ -6,13 +6,9 @@ title: "Reclaiming the Digital Sanctuary: Why I Trashed Cubox for a Self-Hosted 
 featured: false
 draft: false
 tags:
-  - Karakeep
-  - Hoarder
-  - Cubox alternative
+  - Self-hosting
   - Privacy
-  - NAS
-  - Digital hoarding
-  - Selfhost
+  - Productivity
 description: "A journey from the constraints of Cubox to the freedom of Karakeep. A deep dive into privacy, minimalist digital hoarding, and the technical blueprint for those who demand total control over their web archives."
 locale: en
 originalTitle: 自建 Karakeep（原 Hoarder）剪藏服务取代 Cubox：解决隐私与成本问题
