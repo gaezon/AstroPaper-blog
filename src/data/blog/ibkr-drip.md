@@ -1,5 +1,5 @@
 ---
-author: gaazeon
+author: Gaazeon
 pubDatetime: 2025-06-20T20:00:00.000+08:00
 modDatetime: 2026-07-16T00:00:00.000+08:00
 title: IBKR 股息再投资 (DRIP) 是零佣金吗？美股盈透证券佣金小数点后的收费规则

@@ -1,5 +1,5 @@
 ---
-author: gaazeon
+author: Gaazeon
 pubDatetime: 2024-03-25T09:33:00+08:00
 modDatetime: 2024-05-05T17:15:00+08:00
 title: "Tailscale Site-to-Site Networking: Connect Two OpenWrt Routers Across Locations (Point-to-Point)"

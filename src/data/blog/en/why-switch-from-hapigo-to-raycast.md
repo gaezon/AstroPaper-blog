@@ -1,5 +1,5 @@
 ---
-author: gaazeon
+author: Gaazeon
 pubDatetime: 2024-05-23T09:30:37.000+08:00
 title: "Why I Switched from Hapigo to Raycast After Two Years: Stalled Development and Superior Alternatives"
 featured: false

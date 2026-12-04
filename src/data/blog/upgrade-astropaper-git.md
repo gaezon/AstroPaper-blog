@@ -1,5 +1,5 @@
 ---
-author: gaazeon
+author: Gaazeon
 pubDatetime: 2024-08-13T19:45:16.000+08:00
 modDatetime:
 title: 使用 git 升级更新 Astropaper theme 主题
