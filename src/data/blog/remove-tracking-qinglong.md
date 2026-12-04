@@ -1,5 +1,5 @@
 ---
-author: gaazeon
+author: Gaazeon
 pubDatetime: 2024-09-15T10:06:57.000+08:00
 modDatetime: 2024-09-15T10:06:57.000+08:00
 title: 修改 docker-compose 配置移除青龙面板 sentry.io 跟踪 js 代码
