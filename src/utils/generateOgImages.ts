@@ -50,6 +50,8 @@ const TEMPLATE_FILES = [
   path.resolve(CURRENT_DIR, "og-templates/shared.js"),
   path.resolve(CURRENT_DIR, "loadGoogleFont.ts"),
   path.resolve(CURRENT_DIR, "generateOgImages.ts"),
+  // Illustration embedded by the post template (read relative to the repo root).
+  path.resolve(process.cwd(), "assets/og/post-panel.png"),
 ];
 const PNG_SIGNATURE = new Uint8Array([
   0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,

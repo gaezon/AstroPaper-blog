@@ -15,7 +15,7 @@
 | [`src/i18n/`](../src/i18n/)、[`src/config/`](../src/config/) | 语言字典及功能配置；站点元数据在 [`src/config.ts`](../src/config.ts)                             |
 | [`src/data/blog/`](../src/data/blog/)                        | 中文文章；英文文章位于 `en/`，集合 schema 在 [`src/content.config.ts`](../src/content.config.ts) |
 | [`src/styles/`](../src/styles/)                              | Tailwind 入口、主题和组件样式                                                                    |
-| [`public/`](../public/)、[`assets/fonts/`](../assets/fonts/) | 原样发布的静态资源、本地 OG 字体；构建处理的资源位于 `src/assets/`                               |
+| [`public/`](../public/)、[`assets/og/`](../assets/og/)       | 原样发布的静态资源、文章 OG 模板使用的插画；构建处理的资源位于 `src/assets/`                     |
 | [`scripts/`](../scripts/)                                    | 内容生成、构建后处理和维护命令                                                                   |
 | [`tests/`](../tests/)                                        | Playwright 用户流程与 `unit/` 下的 Vitest 检查                                                   |
 
