@@ -1,6 +1,20 @@
 @import "tailwindcss";
+@import "@fontsource/newsreader/latin-600.css";
+@import "@fontsource/newsreader/latin-600-italic.css";
+@import "@fontsource/newsreader/latin-ext-600.css";
 @import "./theme.css";
 @import "rehype-callouts/theme/obsidian";
+
+@font-face {
+  font-family: "Noto Serif SC Headings";
+  font-style: normal;
+  font-weight: 500 700;
+  font-display: swap;
+  src: url("../assets/fonts/noto-serif-sc-headings-600.woff2") format("woff2");
+  unicode-range:
+    U+00B7, U+2010-203B, U+2E80-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF,
+    U+20000-323AF;
+}
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
@@ -60,6 +74,11 @@ html[lang="en"] .page-description {
 
 .active-nav {
   @apply underline decoration-wavy decoration-2 underline-offset-4;
+}
+
+.font-serif {
+  font-optical-sizing: auto;
+  font-synthesis-weight: none;
 }
 
 /* Source: https://piccalil.li/blog/a-more-modern-css-reset/ */

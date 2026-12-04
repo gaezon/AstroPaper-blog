@@ -140,4 +140,40 @@ test.describe("layout polish", () => {
       mobileOverflow.clientWidth
     );
   });
+
+  test("header brand and desktop navigation stay separated without overflow in both locales", async ({
+    page,
+  }) => {
+    for (const path of ["/", "/en/"]) {
+      for (const viewport of [
+        { width: 768, height: 900 },
+        { width: 1280, height: 900 },
+      ]) {
+        await page.setViewportSize(viewport);
+        await page.goto(path);
+
+        const metrics = await page.evaluate(() => {
+          const brandLink = document
+            .querySelector<HTMLElement>("#top-nav-wrap a[href]")
+            ?.getBoundingClientRect();
+          const firstNavItem = document
+            .querySelector<HTMLElement>("#menu-items a")
+            ?.getBoundingClientRect();
+          return {
+            brandLink,
+            firstNavItem,
+            scrollWidth: document.documentElement.scrollWidth,
+            clientWidth: document.documentElement.clientWidth,
+          };
+        });
+
+        expect(metrics.brandLink).toBeDefined();
+        expect(metrics.firstNavItem).toBeDefined();
+        expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth);
+        expect(
+          metrics.firstNavItem!.left - metrics.brandLink!.right
+        ).toBeGreaterThanOrEqual(12);
+      }
+    }
+  });
 });

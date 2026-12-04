@@ -36,20 +36,21 @@ pnpm exec playwright test --config=playwright.sitemap.config.ts
 
 ## 生成器与维护工具
 
-| 命令                                   | 输入与输出                                                   | 使用边界                                                                      |
-| -------------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------- |
-| `pnpm generate:bilingual-mapping`      | 文章 frontmatter → `src/utils/generated/bilingualMapping.ts` | 配对变更后运行，详见 [双语评论](bilingual-comment-system.md)                  |
-| `pnpm fetch:image-sizes`               | 文章图片 URL → `src/utils/generated/imageSizes.json`         | 本地可能访问缺失尺寸的远程图片；CI 禁止该任务发起网络请求，缺缓存会失败       |
-| `pnpm i18n:scaffold-en`                | 批量中文文章 → 英文草稿                                      | 会写入内容文件，`--force` 会覆盖已有英文稿；按 [写作指南](../WRITING.md) 使用 |
-| `pnpm validate:meta`                   | 检查文章 description                                         | 检查长度与缺失等问题；不能代替 frontmatter 构建校验                           |
-| `pnpm og:preview "标题" zh-CN Gaazeon` | OG 模板 → `tmp/og-preview-zh-CN.png`                         | 本地图片预览；标题衬线字体按需从 Google Fonts 获取子集，离线时退回无衬线字体  |
-| `pnpm clean:og`                        | 删除 OG 磁盘缓存目录                                         | 默认 `tmp/og-image-cache/`；自定义 `OG_IMAGE_CACHE_DIR` 必须通过路径校验      |
+| 命令                                   | 输入与输出                                                                                                                  | 使用边界                                                                          |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `pnpm generate:bilingual-mapping`      | 文章 frontmatter → `src/utils/generated/bilingualMapping.ts`                                                                | 配对变更后运行，详见 [双语评论](bilingual-comment-system.md)                      |
+| `pnpm generate:heading-font`           | 标题/标签非 ASCII 字符 → `src/assets/fonts/noto-serif-sc-headings-600.woff2` 与 `src/utils/generated/headingFontChars.json` | 标题新增未收录字符时在本地从 Google Fonts 生成单文件子集；CI 禁止联网，缺字会失败 |
+| `pnpm fetch:image-sizes`               | 文章图片 URL → `src/utils/generated/imageSizes.json`                                                                        | 本地可能访问缺失尺寸的远程图片；CI 禁止该任务发起网络请求，缺缓存会失败           |
+| `pnpm i18n:scaffold-en`                | 批量中文文章 → 英文草稿                                                                                                     | 会写入内容文件，`--force` 会覆盖已有英文稿；按 [写作指南](../WRITING.md) 使用     |
+| `pnpm validate:meta`                   | 检查文章 description                                                                                                        | 检查长度与缺失等问题；不能代替 frontmatter 构建校验                               |
+| `pnpm og:preview "标题" zh-CN Gaazeon` | OG 模板 → `tmp/og-preview-zh-CN.png`                                                                                        | 本地图片预览；标题衬线字体按需从 Google Fonts 获取子集，离线时退回无衬线字体      |
+| `pnpm clean:og`                        | 删除 OG 磁盘缓存目录                                                                                                        | 默认 `tmp/og-image-cache/`；自定义 `OG_IMAGE_CACHE_DIR` 必须通过路径校验          |
 
-两个 `src/utils/generated/` 文件均受版本管理，相关变更应审查并提交；构建、预览、缓存与测试产物不提交。
+`src/utils/generated/` 下的生成文件与 `src/assets/fonts/noto-serif-sc-headings-600.woff2` 均受版本管理，相关变更应审查并提交；构建、预览、缓存与测试产物不提交。
 
 ## 构建与缓存
 
-`pnpm build:strict` 按顺序执行图片尺寸缓存、双语映射、`astro check`、Astro 构建、Vercel 路由补丁和 Pagefind 索引。`pnpm build` 只省去 `astro check`，两者都可能更新受版本管理的生成文件。本地构建可能访问远程图片或缺失字体，不应笼统视为纯离线检查。
+`pnpm build:strict` 按顺序执行图片尺寸缓存、双语映射、标题字体子集检查、`astro check`、Astro 构建、Vercel 路由补丁和 Pagefind 索引。`pnpm build` 只省去 `astro check`，两者都可能更新受版本管理的生成文件。本地构建可能访问远程图片或缺失字体，不应笼统视为纯离线检查。
 
 OG 磁盘缓存由 [`src/utils/generateOgImages.ts`](../src/utils/generateOgImages.ts) 管理。模板指纹变化时按 `.fingerprint` 自动清理；手动排查才需要 `pnpm clean:og`，无需每次构建前清空。`og:preview` 直接渲染模板，不经过这层磁盘缓存。历史缺陷草稿已 [归档](history/og-cache-cleanup.md)。
 

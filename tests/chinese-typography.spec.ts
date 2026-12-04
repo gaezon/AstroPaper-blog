@@ -120,4 +120,30 @@ test.describe("Chinese typography", () => {
       "8px"
     );
   });
+
+  test("applies serif display fonts to post titles and h2 while keeping body sans-serif", async ({
+    page,
+  }) => {
+    for (const postPath of [zhPost, enPost]) {
+      await page.goto(postPath);
+      const fonts = await page.evaluate(() => {
+        const title = document.getElementById("article-title");
+        const h2 = document.querySelector("#article h2");
+        const p = document.querySelector("#article p");
+        return {
+          title: title ? getComputedStyle(title).fontFamily : "",
+          h2: h2 ? getComputedStyle(h2).fontFamily : "",
+          body: getComputedStyle(document.body).fontFamily,
+          paragraph: p ? getComputedStyle(p).fontFamily : "",
+        };
+      });
+
+      expect(fonts.title).toMatch(/^"?Newsreader"?/);
+      expect(fonts.title).toContain("Noto Serif SC Headings");
+      expect(fonts.h2).toMatch(/^"?Newsreader"?/);
+      expect(fonts.h2).toContain("Noto Serif SC Headings");
+      expect(fonts.body).toContain("-apple-system");
+      expect(fonts.paragraph).toContain("-apple-system");
+    }
+  });
 });

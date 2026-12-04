@@ -16,6 +16,15 @@
       @apply mb-3 text-foreground;
     }
 
+    h1,
+    h2 {
+      font-family: var(--font-serif);
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      font-optical-sizing: auto;
+      font-synthesis-weight: none;
+    }
+
     h3 {
       @apply italic;
     }
