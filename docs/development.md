@@ -26,7 +26,7 @@ pnpm exec playwright test --config=playwright.sitemap.config.ts
 
 `pnpm test:unit` 运行全部单元测试。`pnpm test:sitemap` 会先执行一次 `pnpm build`；已有新鲜构建时使用上面的专用 Playwright 命令，避免重复构建。
 
-[`playwright.config.ts`](../playwright.config.ts) 自动启动本地开发服务器，本地可以复用已有服务器，CI 使用系统 Chrome。首次在本机运行需要可用的 Playwright Chromium，可用 `pnpm exec playwright install chromium` 安装。[`playwright.sitemap.config.ts`](../playwright.sitemap.config.ts) 只读取 `.vercel/output/static/sitemap-0.xml`，不启动服务器；本地默认检查构建是否在 30 分钟内生成。
+[`playwright.config.ts`](../playwright.config.ts) 自动启动本地开发服务器，本地可以复用已有服务器，CI 使用系统 Chrome。首次在本机运行需要可用的 Playwright Chromium，可用 `pnpm exec playwright install chromium` 安装。[`playwright.sitemap.config.ts`](../playwright.sitemap.config.ts) 只读取 `.vercel/output/static/` 中的 `sitemap-0.xml` 及相关页面产物，不启动服务器；本地默认检查构建是否在 30 分钟内生成。
 
 浏览器检查中的接口 mock 只能证明前端行为；评论、CDN 和统计后端的真实可用性需要单独观察。CI 的完整检查顺序见 [部署指南](deployment.md#工作流职责)。
 

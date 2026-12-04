@@ -26,7 +26,11 @@ const tr = (key: string, params?: Record<string, string | number>) =>
   t(Astro, key, params);
 ---
 
-<Layout title={tr("language.translationNotFound")}>
+<Layout
+  title={tr("language.translationNotFound")}
+  disableHreflangAlternates={true}
+  robots="noindex,follow"
+>
   <Header activeNav="posts" />
   <main id="main-content" tabindex="-1" class="min-h-screen pt-16">
     <TranslationNotFoundComponent
