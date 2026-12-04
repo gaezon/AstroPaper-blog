@@ -18,6 +18,7 @@ export async function createLocalizedRssResponse(locale: BlogLocale) {
   return generateRssFeed({
     title: getRssTitle(locale),
     description: getRssDescription(locale),
+    locale,
     posts,
   });
 }
