@@ -6,6 +6,7 @@ import {
   applyArticleViewsRewrite,
   applyHtmlDocumentCache,
   applyVercelRoutesConfig,
+  encodeNonAsciiRedirects,
   hoistAstroCacheRoute,
   ARTICLE_VIEWS_REWRITE_ROUTE,
   HTML_DOCUMENT_CACHE_ROUTE,
@@ -330,5 +331,50 @@ describe("applyVercelRoutesConfig", () => {
       { handle: "filesystem" },
       ...LOCALIZED_NOT_FOUND_ROUTES,
     ]);
+  });
+});
+
+describe("encodeNonAsciiRedirects", () => {
+  const astroRedirect = {
+    src: "^/tags/青龙面板/$",
+    headers: { Location: "/tags/自托管/" },
+    status: 301,
+  };
+
+  it("accepts literal and percent-encoded sources and encodes the target", () => {
+    const [route] = encodeNonAsciiRedirects({
+      version: 3,
+      routes: [astroRedirect],
+    }).routes;
+
+    expect(route.headers?.Location).toBe("/tags/%E8%87%AA%E6%89%98%E7%AE%A1/");
+    const pattern = new RegExp(route.src ?? "");
+    expect(pattern.test("/tags/青龙面板/")).toBe(true);
+    expect(pattern.test("/tags/%E9%9D%92%E9%BE%99%E9%9D%A2%E6%9D%BF/")).toBe(
+      true
+    );
+    expect(pattern.test("/tags/other/")).toBe(false);
+  });
+
+  it("leaves ASCII redirects and non-redirect routes untouched", () => {
+    const asciiRedirect = {
+      src: "^/en/tags/automation/$",
+      headers: { Location: "/en/tags/productivity/" },
+      status: 301,
+    };
+    const config = {
+      version: 3,
+      routes: [asciiRedirect, SECURITY_HEADERS_ROUTE, { handle: "filesystem" }],
+    };
+
+    expect(encodeNonAsciiRedirects(config).routes).toEqual(config.routes);
+  });
+
+  it("is idempotent", () => {
+    const once = encodeNonAsciiRedirects({
+      version: 3,
+      routes: [astroRedirect],
+    });
+    expect(encodeNonAsciiRedirects(once)).toEqual(once);
   });
 });

@@ -6,9 +6,7 @@ title: "Tailscale Site-to-Site Networking: Connect Two OpenWrt Routers Across Lo
 featured: false
 draft: false
 tags:
-  - tailscale
-  - Networking
-  - OpenWrt
+  - Self-hosting
 description: "Connect OpenWrt routers across locations with Tailscale. Setup subnet routing, firewall rules, and P2P networking for secure cross-site communication."
 locale: en
 originalTitle: Tailscale Site to Site 点对点两台 OpenWrt 异地组网教程

@@ -69,6 +69,8 @@ draft: true
 
 标签按语言独立维护，会自动生成 `/tags/<标签 slug>/` 和 `/en/tags/<标签 slug>/` 页面。标签 slug 由代码生成，无需手写映射表；同一语言中尽量复用已有标签，避免近义标签分散内容。
 
+现有标签是主题级的：中文为自托管、隐私、效率工具、AI、投资、直播、博客、随笔、开发，英文对应 Self-hosting、Privacy、Productivity、AI、Investing、Live Streaming、Blogging、Essays。新文章优先从中选择，只有确实开启新主题时再新增。译文的标签按中文标签的顺序排列，标签页的语言切换依赖这一顺序对应。删除或合并已有标签时，在 [`src/config/tag-redirects.ts`](src/config/tag-redirects.ts) 中把旧 slug 指向新标签，避免旧链接失效。
+
 ## 添加英文译文
 
 只翻译一篇时，可直接在 `src/data/blog/en/` 新建文件，并使用下面的元信息。中文标题发生变化时，同步修改对应译文的 `originalTitle`。

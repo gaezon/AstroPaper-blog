@@ -6,10 +6,8 @@ title: "Cline + Notion MCP: Add Database Records Using Natural Language — Mana
 featured: false
 draft: false
 tags:
-  - Notion
-  - MCP
-  - Automation
-  - LLM
+  - AI
+  - Productivity
 description: "Use Cline with Notion MCP to add database records via natural language. Tutorial covers setup, authorization, and AI-powered subscription management."
 locale: en
 originalTitle: Cline + Notion MCP 用自然语言为 Notion 数据库增加记录 —— 以管理个人订阅服务 notion 数据库为例

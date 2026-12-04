@@ -104,7 +104,7 @@ test.describe("Sitemap hreflang 验证", () => {
     }
 
     // 4. 验证标签详情页 (应被过滤，不生成 alternates)
-    const tagDetail = findUrlBlock("https://blog.gaazeon.com/tags/thinking/");
+    const tagDetail = findUrlBlock("https://blog.gaazeon.com/tags/ai/");
     expect(tagDetail).not.toBeNull();
     if (tagDetail) {
       expect(tagDetail).not.toContain('hreflang="en"');
