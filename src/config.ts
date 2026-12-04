@@ -13,7 +13,7 @@ export const SITE: Site = {
   profile: GITHUB_PROFILE_URL,
   title: "Gaazeon's blog.",
   titleEn: "Gaazeon's Blog",
-  ogImage: "astropaper-og.jpg",
+  ogImage: "og-site.png",
   lightAndDarkMode: true,
   postPerIndex: 4,
   postPerPage: 4,
