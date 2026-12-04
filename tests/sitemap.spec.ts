@@ -118,4 +118,21 @@ test.describe("Sitemap hreflang 验证", () => {
       expect(tagList).toContain('hreflang="en"');
     }
   });
+
+  test("noindex 的译文缺失提示页不进入 sitemap", async () => {
+    const content = fs.readFileSync(sitemapPath, "utf-8");
+    expect(content).not.toContain("translation-not-found");
+
+    for (const page of [
+      "translation-not-found/index.html",
+      "en/translation-not-found/index.html",
+    ]) {
+      const html = fs.readFileSync(
+        path.resolve(".vercel/output/static", page),
+        "utf-8"
+      );
+      expect(html).toContain('<meta name="robots" content="noindex,follow">');
+      expect(html).not.toContain('<link rel="alternate" hreflang=');
+    }
+  });
 });
