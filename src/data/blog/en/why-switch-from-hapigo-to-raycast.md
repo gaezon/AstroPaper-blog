@@ -5,10 +5,8 @@ title: "Why I Switched from Hapigo to Raycast After Two Years: Stalled Developme
 featured: false
 draft: false
 tags:
-  - Hapigo
-  - Raycast
-  - GPT AI
-  - macOS Launcher
+  - Productivity
+  - AI
 description: "Why I switched from Hapigo to Raycast after two years. Analysis of stalled development and Raycast's superior plugin ecosystem for Mac users."
 locale: en
 originalTitle: 为什么放弃已经使用两年多的 Hapigo：官方更新停滞与 Raycast 的强大替代

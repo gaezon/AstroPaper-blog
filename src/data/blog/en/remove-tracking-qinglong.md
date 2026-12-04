@@ -6,8 +6,7 @@ title: "Remove Sentry.io Tracking from Qinglong Panel via Docker Compose Configu
 featured: false
 draft: false
 tags:
-  - docker-compose
-  - Qinglong
+  - Self-hosting
   - Privacy
 description: "Remove Sentry.io tracking from Qinglong Panel using docker-compose. Stop AdGuardHome blocking sentry.io domains and boost privacy."
 locale: en

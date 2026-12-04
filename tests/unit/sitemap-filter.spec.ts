@@ -21,7 +21,7 @@ describe("shouldIncludeInSitemap", () => {
     "/posts/hoarder-app-replace-cubox/",
     "/en/posts/self-host-hoarder-replace-cubox/",
     "/tags/",
-    "/tags/selfhost/",
+    "/tags/ai/",
     "/search/",
     "/about/",
     "/archives/",

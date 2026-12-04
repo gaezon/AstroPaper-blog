@@ -5,8 +5,8 @@ title: "Why I Started Blogging"
 featured: false
 draft: false
 tags:
-  - blog
-  - thinking
+  - Essays
+  - Blogging
 description: "Personal reflection on starting a blog: moving from content consumption to creation, and documenting experiences as historical records for future generations."
 locale: en
 originalTitle: 我為什麼要寫博客
