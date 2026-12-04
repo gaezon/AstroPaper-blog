@@ -6,8 +6,10 @@ overrides:
   '@eslint/plugin-kit': 0.3.4
   'brace-expansion@1': 1.1.18
   'brace-expansion@2': 2.1.4
+  'cross-spawn@7': 7.1.2
+  'dompurify@3': 3.5.1
   fast-uri: 3.1.9
-  fast-xml-parser: 5.12.0
+  fast-xml-parser: 5.12.1
   flatted: 3.4.2
   fflate: 0.7.5
   'glob@13': 14.0.2
@@ -22,6 +24,7 @@ overrides:
   'postcss@8': 8.5.26
   'postcss-selector-parser@6': 6.1.5
   svgo: 4.1.0
+  'tar@7': 8.1.2
   yaml: 2.9.0
   zod: 4.6.7
 
@@ -39,3 +42,4 @@ minimumReleaseAgeExclude:
   - '@astrojs/markdown-satteri@0.3.3'
   - '@astrojs/mdx@7.0.2'
   - '@astrojs/vercel@11.0.2'
+  - tar@8.1.2
