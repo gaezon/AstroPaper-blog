@@ -4,8 +4,6 @@ title: "About"
 description: "Personal introduction of tech enthusiast Gaazeon. Non-CS background, based in China, focusing on networking, self-hosted services, automation tools and practical technical sharing."
 ---
 
-# 👋 About Me
-
 I'm Gaazeon, a tech enthusiast from a non-computer science background, currently living in China. My college major wasn't computer science, but I gradually developed a passion for tinkering with various tools and documenting problems I encounter.
 
 There are two reasons why I started blogging. One is that I felt I was reading a lot but writing very little, becoming just a passive consumer rather than a contributor. I wanted to improve my writing skills through practice. The other, more ambitious reason is to leave behind a record of my personal experiences, hoping that future generations might understand this era through individual perspectives like mine.
@@ -16,7 +14,7 @@ Chinese is my native language, and I can read English technical documentation. I
 
 ## Open and transparent
 
-This blog is fully open source on GitHub: [gaezon/AstroPaper-blog](https://github.com/gaezon/AstroPaper-blog). The self-hosted Umami source code and the custom changes used for this site are also public in [gaezon/umami](https://github.com/gaezon/umami). See the [Privacy Policy](/en/privacy/) for the scope of data processing.
+Built with [Astro](https://astro.build/) and refined from the [AstroPaper](https://github.com/satnaing/astro-paper) theme, this blog is fully open source on GitHub: [gaezon/AstroPaper-blog](https://github.com/gaezon/AstroPaper-blog). The self-hosted Umami source code and the custom changes used for this site are also public in [gaezon/umami](https://github.com/gaezon/umami). See the [Privacy Policy](/en/privacy/) for the scope of data processing.
 
 My GitHub profile is [gaezon](https://github.com/gaezon).
 

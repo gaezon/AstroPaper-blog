@@ -159,12 +159,7 @@ export default {
 
   // Footer
   footer: {
-    copyright: "© {{year}} {{author}}. 保留所有权利。",
-    builtWithPrefix: "由 ",
-    builtWithSuffix: " 驱动",
-    themeCreditPrefix: "基于 ",
-    themeCreditSuffix: " 主题打磨",
-    openSourceThanks: "感谢开源社区。",
+    copyright: "© {{year}} {{author}}",
   },
 
   // Generic UI copy

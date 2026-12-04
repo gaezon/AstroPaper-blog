@@ -106,19 +106,19 @@ test.describe("post table of contents", () => {
     );
     await expect(activeLink).toHaveAttribute("aria-current", "true");
 
-    await page.evaluate(() =>
-      window.scrollTo({
-        top: document.documentElement.scrollHeight,
-        behavior: "instant",
-      })
-    );
+    // Re-scroll on each poll because lazy comments expand scrollHeight near the bottom.
     await expect
       .poll(() =>
-        page.evaluate(
-          () =>
+        page.evaluate(() => {
+          window.scrollTo({
+            top: document.documentElement.scrollHeight,
+            behavior: "instant",
+          });
+          return (
             Math.ceil(window.scrollY + window.innerHeight) >=
             document.documentElement.scrollHeight - 2
-        )
+          );
+        })
       )
       .toBe(true);
     const lastLink = page.locator(".toc-side [data-toc-nav] a").last();
@@ -186,7 +186,8 @@ test.describe("post table of contents", () => {
   test("brings back a floating action after the side TOC scrolls away", async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 1280, height: 900 });
+    // Use 640px height so the article bottom can scroll out of view when comments are empty.
+    await page.setViewportSize({ width: 1280, height: 640 });
     await page.goto(POST_PATH);
     await waitForToc(page);
     await expect(page.locator("#post-fab")).toBeHidden();
@@ -210,7 +211,8 @@ test.describe("post table of contents", () => {
       delete (HTMLElement.prototype as unknown as { showPopover?: () => void })
         .showPopover;
     });
-    await page.setViewportSize({ width: 1280, height: 900 });
+    // Use 640px height so the article bottom can scroll out of view when comments are empty.
+    await page.setViewportSize({ width: 1280, height: 640 });
     await page.goto(POST_PATH);
     await waitForToc(page);
     await expect(page.locator("#post-fab")).toBeHidden();
