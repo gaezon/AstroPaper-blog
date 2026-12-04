@@ -4,8 +4,6 @@ title: "Blog Milestones"
 description: "The journey of tinkering with this blog - from Hexo to Astro, from monolingual to international. Every technical choice has a story behind it."
 ---
 
-# 🚀 Blog Evolution
-
 This blog is like my tech notebook, documenting my tinkering journey at different stages. Every refactor is a learning experience, every feature hides lessons from mistakes.
 
 ---

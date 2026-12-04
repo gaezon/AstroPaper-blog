@@ -161,12 +161,7 @@ export default {
 
   // Footer
   footer: {
-    copyright: "© {{year}} {{author}}. All rights reserved.",
-    builtWithPrefix: "Built with ",
-    builtWithSuffix: "",
-    themeCreditPrefix: "Refined from ",
-    themeCreditSuffix: " theme",
-    openSourceThanks: "Thanks to open source.",
+    copyright: "© {{year}} {{author}}",
   },
 
   // Common UI text

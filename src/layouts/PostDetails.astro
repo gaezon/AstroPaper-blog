@@ -151,7 +151,7 @@ const layoutProps = {
 
 <Layout {...layoutProps}>
   <Header switchOverride={switchOverride} />
-  <BackButton />
+  <BackButton containerClass={articleMeasureClass} />
 
   <main
     id="main-content"
@@ -164,7 +164,7 @@ const layoutProps = {
   >
     <!-- Article content container: align the post column with the TOC aside -->
     <div class="flex w-full justify-center">
-      <div class="mx-auto w-full max-w-app px-2">
+      <div class:list={["mx-auto w-full", articleMeasureClass]}>
         <!-- Article title area: add top margin to avoid overlapping the Go back button -->
         <div class="mt-6 mb-4">
           <h1
@@ -175,7 +175,7 @@ const layoutProps = {
             {title}
           </h1>
         </div>
-        <div class="my-2 flex items-center gap-2">
+        <div class="my-2 flex flex-wrap items-center gap-2">
           <Datetime {pubDatetime} {modDatetime} {timezone} size="lg" />
           <ArticleViews paths={articleViewPaths} loading="eager" size="lg" />
           <span
