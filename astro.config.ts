@@ -15,6 +15,7 @@ import vercel from "@astrojs/vercel";
 import rehypeMermaid from "rehype-mermaid";
 import rehypeCallouts from "rehype-callouts";
 import rehypeImageSize from "./src/utils/rehype-image-size";
+import { shouldIncludeInSitemap } from "./src/utils/sitemap-filter";
 import {
   createThemeVariables,
   darkThemeColors,
@@ -75,7 +76,8 @@ export default defineConfig({
   integrations: [
     mdx(),
     sitemap({
-      filter: page => SITE.showArchives || !page.endsWith("/archives"),
+      filter: page =>
+        shouldIncludeInSitemap(page, { showArchives: SITE.showArchives }),
       i18n: {
         defaultLocale: "zh-CN",
         locales: {
