@@ -70,9 +70,6 @@ jobs:
       - name: "🧪 Run unit tests"
         run: pnpm run test:unit
 
-      - name: "🔐 Check Twikoo SRI"
-        run: pnpm run twikoo:sri:check
-
       - name: "🚀 Build the project"
         run: pnpm run build:strict
 

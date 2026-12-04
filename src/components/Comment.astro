@@ -1,7 +1,6 @@
 ---
 import { getLangTag } from "@/i18n/utils";
-import { TWIKOO_CDN_URL } from "@/config/twikoo";
-import { TWIKOO_SRI } from "@/utils/generated/twikooSRI";
+import { TWIKOO_SCRIPT_URL } from "@/config/twikoo";
 import type { CollectionEntry } from "astro:content";
 
 // Try to import dynamically generated mapping (Phase II)
@@ -107,17 +106,15 @@ const commentLoadingMessage =
 const twikooObserverOffset = 400;
 ---
 
-<!-- Twikoo assets/API are lazy-loaded from these origins; warm DNS ahead of the
+<!-- The Twikoo API is lazy-loaded from this origin; warm DNS ahead of the
 scroll-triggered load. dns-prefetch (not preconnect): comments sit at the bottom
 of the page, and browsers drop unused preconnect sockets after ~10s. -->
-<link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
 <link rel="dns-prefetch" href="https://comment.gaazeon.com" />
 
 <div
   id="tcomment"
   data-comment-root="true"
-  data-twikoo-cdn={TWIKOO_CDN_URL}
-  data-twikoo-sri={TWIKOO_SRI}
+  data-twikoo-src={TWIKOO_SCRIPT_URL}
   data-lang-tag={langTag}
   data-twikoo-placeholder={twikooPlaceholder}
   data-comment-id={commentId ?? ""}

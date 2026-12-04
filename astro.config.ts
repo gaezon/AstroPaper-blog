@@ -17,6 +17,7 @@ import rehypeCallouts from "rehype-callouts";
 import rehypeImageSize from "./src/utils/rehype-image-size";
 import { shouldIncludeInSitemap } from "./src/utils/sitemap-filter";
 import { LEGACY_TAG_REDIRECTS } from "./src/config/tag-redirects";
+import { serveTwikooRawInDev } from "./src/utils/twikoo-dev-server";
 import {
   createThemeVariables,
   darkThemeColors,
@@ -210,7 +211,7 @@ export default defineConfig({
     },
   },
   vite: {
-    plugins: [tailwindcss()],
+    plugins: [tailwindcss(), serveTwikooRawInDev()],
     optimizeDeps: {
       entries: ["src/**/*.{astro,js,ts,jsx,tsx}"],
       exclude: ["@resvg/resvg-js"],

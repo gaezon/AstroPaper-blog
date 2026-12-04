@@ -1,13 +1,13 @@
 /**
  * Lazy Twikoo comment loader. Triggers on button click, IntersectionObserver
- * proximity, or a scroll fallback; loads the CDN script with SRI and inits
- * Twikoo into the per-page container.
+ * proximity, or a scroll fallback; loads the bundled same-origin Twikoo
+ * script and inits Twikoo into the per-page container.
  *
  * Bundled module: state that previously lived on window (dedupe flags, active
  * loader registry, script promise) is module-scoped — the module instance
  * persists across ClientRouter navigations.
  *
- * Config (URLs, SRI, labels, and the locale-specific placeholder) is read from
+ * Config (script URL, labels, and the locale-specific placeholder) is read from
  * data attributes on the comment root (see Comment.astro).
  */
 
@@ -29,11 +29,10 @@ const activeCommentLoaders = new Set<() => void>();
 let twikooScriptPromise: Promise<TwikooGlobal> | null = null;
 
 const ensureTwikooScript = (
-  twikooCdnUrl: string | undefined,
-  twikooSri: string | undefined
+  twikooScriptUrl: string | undefined
 ): Promise<TwikooGlobal> => {
-  if (!twikooCdnUrl) {
-    return Promise.reject(new Error("Missing Twikoo CDN URL"));
+  if (!twikooScriptUrl) {
+    return Promise.reject(new Error("Missing Twikoo script URL"));
   }
 
   if (window.twikoo && typeof window.twikoo.init === "function") {
@@ -54,15 +53,10 @@ const ensureTwikooScript = (
     }
 
     const script = document.createElement("script");
-    script.src = twikooCdnUrl;
+    script.src = twikooScriptUrl;
     script.async = true;
-    script.crossOrigin = "anonymous";
     script.dataset.twikooScript = "true";
     script.dataset.twikooState = "loading";
-
-    if (twikooSri) {
-      script.integrity = twikooSri;
-    }
 
     script.onload = () => {
       script.dataset.twikooState = "loaded";
@@ -185,13 +179,12 @@ const setupCommentLoader = (commentsContainer: Element) => {
 
     showLoadingState();
 
-    // Read load-time attributes after the trigger fires. This keeps SRI and
-    // locale-specific options in sync if the page updates them before loading.
-    const twikooCdnUrl = commentsContainer.dataset.twikooCdn;
-    const twikooSri = commentsContainer.dataset.twikooSri;
+    // Read load-time attributes after the trigger fires. This keeps the script
+    // URL and locale-specific options in sync if the page updates them first.
+    const twikooScriptUrl = commentsContainer.dataset.twikooSrc;
     const twikooPlaceholder = commentsContainer.dataset.twikooPlaceholder;
 
-    ensureTwikooScript(twikooCdnUrl, twikooSri)
+    ensureTwikooScript(twikooScriptUrl)
       .then(() => {
         if (isDisposed || !commentsContainer.isConnected) {
           return;
