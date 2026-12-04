@@ -175,44 +175,47 @@ export function createFooter(siteName) {
   };
 }
 
+export const OG_INK = "#1f1e1f";
+export const OG_ACCENT = "#006cac";
+export const OG_MUTED = "#6b6f78";
+
+const SMALL_SITE_LOGO_SVG = {
+  ...SITE_LOGO_SVG,
+  props: {
+    ...SITE_LOGO_SVG.props,
+    style: { width: "34px", height: "34px", marginRight: "12px" },
+  },
+};
+
+/**
+ * Post card signature: small avatar, author, and the site name/hostname.
+ * Both text spans keep descender-safe line height and padding so glyphs such
+ * as "g" and "y" are not clipped by Satori's overflow handling.
+ */
 export function createPostFooter(authorText, siteNameText) {
   return {
     type: "div",
     props: {
       style: {
         display: "flex",
-        justifyContent: "space-between",
+        alignItems: "center",
         width: "100%",
-        marginBottom: "8px",
-        fontSize: 28,
+        fontSize: 21,
+        fontFamily: "IBM Plex Sans, Noto Sans SC",
         lineHeight: DESCENDER_SAFE_LINE_HEIGHT,
       },
       children: [
+        SMALL_SITE_LOGO_SVG,
         {
           type: "span",
           props: {
-            children: [
-              "by ",
-              {
-                type: "span",
-                props: {
-                  style: { color: "transparent" },
-                  children: '"',
-                },
-              },
-              {
-                type: "span",
-                props: {
-                  style: {
-                    overflow: "hidden",
-                    fontWeight: "bold",
-                    lineHeight: DESCENDER_SAFE_LINE_HEIGHT,
-                    paddingBottom: DESCENDER_SAFE_PADDING_BOTTOM,
-                  },
-                  children: authorText,
-                },
-              },
-            ],
+            style: {
+              color: OG_INK,
+              fontWeight: 700,
+              lineHeight: DESCENDER_SAFE_LINE_HEIGHT,
+              paddingBottom: DESCENDER_SAFE_PADDING_BOTTOM,
+            },
+            children: authorText,
           },
         },
         {
@@ -220,13 +223,11 @@ export function createPostFooter(authorText, siteNameText) {
           props: {
             style: {
               display: "flex",
-              alignItems: "center",
-              overflow: "hidden",
-              fontWeight: "bold",
+              color: OG_ACCENT,
               lineHeight: DESCENDER_SAFE_LINE_HEIGHT,
               paddingBottom: DESCENDER_SAFE_PADDING_BOTTOM,
             },
-            children: [SITE_LOGO_SVG, siteNameText],
+            children: ["\u00a0\u00a0·\u00a0\u00a0", siteNameText],
           },
         },
       ],

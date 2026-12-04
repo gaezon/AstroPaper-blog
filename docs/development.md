@@ -44,7 +44,7 @@ pnpm exec playwright test --config=playwright.sitemap.config.ts
 | `pnpm twikoo:sri:update`               | 配置的 Twikoo 版本 → `src/utils/generated/twikooSRI.ts`      | 访问 CDN 并更新哈希，版本来源是 `src/config/twikoo.ts`                        |
 | `pnpm i18n:scaffold-en`                | 批量中文文章 → 英文草稿                                      | 会写入内容文件，`--force` 会覆盖已有英文稿；按 [写作指南](../WRITING.md) 使用 |
 | `pnpm validate:meta`                   | 检查文章 description                                         | 检查长度与缺失等问题；不能代替 frontmatter 构建校验                           |
-| `pnpm og:preview "标题" zh-CN Gaazeon` | OG 模板 → `tmp/og-preview-zh-CN.png`                         | 本地图片预览，字体优先读本地，缺失时可能访问网络                              |
+| `pnpm og:preview "标题" zh-CN Gaazeon` | OG 模板 → `tmp/og-preview-zh-CN.png`                         | 本地图片预览；标题衬线字体按需从 Google Fonts 获取子集，离线时退回无衬线字体  |
 | `pnpm clean:og`                        | 删除 OG 磁盘缓存目录                                         | 默认 `tmp/og-image-cache/`；自定义 `OG_IMAGE_CACHE_DIR` 必须通过路径校验      |
 
 三个 `src/utils/generated/` 文件均受版本管理，相关变更应审查并提交；构建、预览、缓存与测试产物不提交。

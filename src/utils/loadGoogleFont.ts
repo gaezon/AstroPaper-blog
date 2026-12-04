@@ -143,22 +143,15 @@ async function tryLoadLocalFont(
           // Prefer any local TTF/OTF if available (rare in @fontsource), otherwise skip
           candidates.push(
             `node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-${weight}-normal.woff`,
-            `node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-${weight}-normal.woff`,
-            `assets/fonts/ibm-plex-sans-${weight}.woff`,
-            `assets/fonts/ibm-plex-sans-${weight}.ttf`
+            `node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-${weight}-normal.woff`
           );
         } else if (fontName.includes("Noto+Sans+SC")) {
           candidates.push(
-            `node_modules/@fontsource/noto-sans-sc/files/noto-sans-sc-chinese-simplified-${weight}-normal.woff`,
-            `assets/fonts/noto-sans-sc-${weight}.woff`,
-            `assets/fonts/noto-sans-sc-${weight}.ttf`,
-            `assets/fonts/noto-sans-sc-${weight}.otf`
+            `node_modules/@fontsource/noto-sans-sc/files/noto-sans-sc-chinese-simplified-${weight}-normal.woff`
           );
         } else if (fontName.includes("Noto+Sans")) {
           candidates.push(
-            `node_modules/@fontsource/noto-sans/files/noto-sans-latin-${weight}-normal.woff`,
-            `assets/fonts/noto-sans-${weight}.woff`,
-            `assets/fonts/noto-sans-${weight}.ttf`
+            `node_modules/@fontsource/noto-sans/files/noto-sans-latin-${weight}-normal.woff`
           );
         }
 
@@ -393,6 +386,54 @@ async function buildFallbackFonts(
       style,
     }))
   );
+}
+
+export const SERIF_FONT_FAMILIES = [
+  { name: "Newsreader", font: "Newsreader", weight: 500 },
+  { name: "Noto Serif SC", font: "Noto+Serif+SC", weight: 600 },
+] as const;
+
+/**
+ * Loads display serif fonts as Google Fonts subsets containing only `text`.
+ * Google serves TrueType (usable by Satori) to clients without a browser
+ * User-Agent. Returns only the families that loaded, so callers must keep a
+ * sans fallback in their font-family stack.
+ */
+export async function loadSerifFonts(
+  text: string
+): Promise<
+  Array<{ name: string; data: ArrayBuffer; weight: number; style: string }>
+> {
+  const entries = await Promise.all(
+    SERIF_FONT_FAMILIES.map(async ({ name, font, weight }) => {
+      try {
+        const cssResponse = await fetchWithTimeout(
+          `https://fonts.googleapis.com/css2?family=${font}:wght@${weight}&text=${encodeURIComponent(text)}`
+        );
+        if (!cssResponse.ok) return null;
+        const css = await cssResponse.text();
+        const url = css.match(
+          /src:\s*url\(([^)]+)\)\s*format\('(?:opentype|truetype)'\)/
+        )?.[1];
+        if (!url) return null;
+        const fontResponse = await fetchWithTimeout(url);
+        if (!fontResponse.ok) return null;
+        const data = await fontResponse.arrayBuffer();
+        if (data.byteLength <= 1024) return null;
+        return { name, data, weight, style: "normal" };
+      } catch {
+        return null;
+      }
+    })
+  );
+
+  const fonts = entries.filter(entry => entry !== null);
+  if (fonts.length < SERIF_FONT_FAMILIES.length) {
+    console.warn(
+      "Some OG serif fonts failed to load; titles fall back to sans glyphs."
+    );
+  }
+  return fonts;
 }
 
 export default loadGoogleFonts;
