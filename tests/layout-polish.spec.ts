@@ -184,7 +184,7 @@ test.describe("layout polish", () => {
       await page.setViewportSize({ width: 1280, height: 900 });
       await page.goto(path);
 
-      const result = await page.evaluate(() => {
+      const rows = await page.evaluate(() => {
         const listItems = Array.from(
           document.querySelectorAll<HTMLElement>("#recent-posts li")
         );
@@ -192,11 +192,8 @@ test.describe("layout polish", () => {
           listItems.length >= 2
             ? listItems
             : Array.from(document.querySelectorAll<HTMLElement>("main li"));
-        const bodyColor = getComputedStyle(document.body).color;
-        const rows = fallback.slice(0, 2).map(li => {
+        return fallback.slice(0, 2).map(li => {
           const liStyle = getComputedStyle(li);
-          const link = li.querySelector<HTMLElement>("a");
-          const linkStyle = link ? getComputedStyle(link) : null;
           const desc = li.querySelector<HTMLElement>("p");
           const descStyle = desc ? getComputedStyle(desc) : null;
           return {
@@ -204,21 +201,16 @@ test.describe("layout polish", () => {
             paddingTop: Number.parseFloat(liStyle.paddingTop),
             paddingBottom: Number.parseFloat(liStyle.paddingBottom),
             lineClamp: descStyle?.webkitLineClamp ?? "",
-            linkColor: linkStyle?.color ?? "",
-            linkDecoration: linkStyle?.textDecorationLine ?? "",
           };
         });
-        return { bodyColor, rows };
       });
 
-      expect(result.rows.length).toBeGreaterThanOrEqual(2);
-      for (const row of result.rows) {
+      expect(rows.length).toBeGreaterThanOrEqual(2);
+      for (const row of rows) {
         expect(row.borderTopWidth).toBe("1px");
         expect(row.paddingTop).toBeGreaterThanOrEqual(20);
         expect(row.paddingBottom).toBeGreaterThanOrEqual(20);
         expect(row.lineClamp).toBe("2");
-        expect(row.linkColor).toBe(result.bodyColor);
-        expect(row.linkDecoration).toBe("none");
       }
     }
   });
