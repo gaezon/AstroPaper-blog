@@ -27,10 +27,10 @@ const headerProps = {
 };
 ---
 
-<li class="my-6">
+<li class="flex flex-col gap-2 border-t border-border py-6 dark:border-muted">
   <a
     href={postPath}
-    class="inline-block font-serif text-xl leading-snug font-normal text-accent decoration-dashed underline-offset-4 focus-visible:no-underline focus-visible:underline-offset-0"
+    class="inline-block self-start font-serif text-xl leading-snug font-normal text-accent decoration-dashed underline-offset-4 focus-visible:no-underline focus-visible:underline-offset-0"
     aria-label={t(Astro, "ui.readArticle", { title })}
   >
     {variant === "h2" ? (
@@ -43,5 +43,7 @@ const headerProps = {
     <Datetime {pubDatetime} {modDatetime} {timezone} />
     <ArticleViews paths={articleViewPaths} loading="visible" />
   </div>
-  <p>{description}</p>
+  <p class="line-clamp-2 text-[0.9375rem] leading-relaxed text-foreground/80">
+    {description}
+  </p>
 </li>

@@ -166,7 +166,7 @@ const layoutProps = {
     <div class="flex w-full justify-center">
       <div class:list={["mx-auto w-full", articleMeasureClass]}>
         <!-- Article title area: add top margin to avoid overlapping the Go back button -->
-        <div class="mt-6 mb-4">
+        <div class="mt-8 mb-6">
           <h1
             id="article-title"
             transition:name={toTransitionName(post.id)}
@@ -175,7 +175,7 @@ const layoutProps = {
             {title}
           </h1>
         </div>
-        <div class="my-2 flex flex-wrap items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <Datetime {pubDatetime} {modDatetime} {timezone} size="lg" />
           <ArticleViews paths={articleViewPaths} loading="eager" size="lg" />
           <span
@@ -191,7 +191,7 @@ const layoutProps = {
         </div>
         <div
           class:list={[
-            "post-body relative mx-auto mt-8 w-full",
+            "post-body relative mx-auto mt-12 w-full",
             articleMeasureClass,
           ]}
         >

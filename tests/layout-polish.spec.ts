@@ -176,4 +176,70 @@ test.describe("layout polish", () => {
       }
     }
   });
+
+  test("separates post list rows with hairlines and roomy padding", async ({
+    page,
+  }) => {
+    for (const path of ["/", "/en/"]) {
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await page.goto(path);
+
+      const rows = await page.evaluate(() => {
+        const listItems = Array.from(
+          document.querySelectorAll<HTMLElement>("#recent-posts li")
+        );
+        const fallback =
+          listItems.length >= 2
+            ? listItems
+            : Array.from(document.querySelectorAll<HTMLElement>("main li"));
+        return fallback.slice(0, 2).map(li => {
+          const liStyle = getComputedStyle(li);
+          const desc = li.querySelector<HTMLElement>("p");
+          const descStyle = desc ? getComputedStyle(desc) : null;
+          return {
+            borderTopWidth: liStyle.borderTopWidth,
+            paddingTop: Number.parseFloat(liStyle.paddingTop),
+            paddingBottom: Number.parseFloat(liStyle.paddingBottom),
+            lineClamp: descStyle?.webkitLineClamp ?? "",
+          };
+        });
+      });
+
+      expect(rows.length).toBeGreaterThanOrEqual(2);
+      for (const row of rows) {
+        expect(row.borderTopWidth).toBe("1px");
+        expect(row.paddingTop).toBeGreaterThanOrEqual(20);
+        expect(row.paddingBottom).toBeGreaterThanOrEqual(20);
+        expect(row.lineClamp).toBe("2");
+      }
+    }
+  });
+
+  test("gives the article header Anthropic-like breathing room", async ({
+    page,
+  }) => {
+    for (const { path } of POST_CASES) {
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await page.goto(path);
+
+      const spacing = await page.evaluate(() => {
+        const title = document.getElementById("article-title");
+        const metaRow = title?.parentElement
+          ?.nextElementSibling as HTMLElement | null;
+        const article = document.getElementById("article");
+        const titleBox = title?.getBoundingClientRect();
+        const metaBox = metaRow?.getBoundingClientRect();
+        const articleBox = article?.getBoundingClientRect();
+        return {
+          titleToMeta: titleBox && metaBox ? metaBox.top - titleBox.bottom : -1,
+          metaToArticle:
+            metaBox && articleBox ? articleBox.top - metaBox.bottom : -1,
+        };
+      });
+
+      expect(spacing.titleToMeta).toBeGreaterThanOrEqual(16);
+      expect(spacing.titleToMeta).toBeLessThanOrEqual(48);
+      expect(spacing.metaToArticle).toBeGreaterThanOrEqual(40);
+    }
+  });
 });
