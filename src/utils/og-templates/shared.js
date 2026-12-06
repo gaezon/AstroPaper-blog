@@ -177,7 +177,6 @@ export function createFooter(siteName) {
 
 export const OG_INK = "#1f1e1f";
 export const OG_ACCENT = "#006cac";
-export const OG_MUTED = "#6b6f78";
 
 const SMALL_SITE_LOGO_SVG = {
   ...SITE_LOGO_SVG,
@@ -234,5 +233,3 @@ export function createPostFooter(authorText, siteNameText) {
     },
   };
 }
-
-export { SITE_LOGO_SVG };

@@ -7,6 +7,9 @@
  * requires updating this file.
  */
 
+/** Relative path to the blog content root. */
+export const BLOG_PATH = "src/data/blog";
+
 /** Lowercase extensions, including the leading dot. */
 export const POST_EXTENSIONS = [".md", ".mdx"] as const;
 

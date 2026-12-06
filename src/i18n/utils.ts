@@ -12,7 +12,7 @@ export function getCurrentLocale(Astro: AstroGlobal): string {
 /**
  * Get translations for the current locale
  */
-export function getTranslations(Astro: AstroGlobal) {
+function getTranslations(Astro: AstroGlobal) {
   const locale = getCurrentLocale(Astro);
   const profile = getLocaleProfile(locale);
   return profile.messages;
@@ -156,7 +156,6 @@ export function getAvailableLocales() {
   return I18N_CONFIG.supportedLocales.map(locale => ({
     code: locale,
     name: I18N_CONFIG.localesToNames[locale],
-    isDefault: locale === I18N_CONFIG.defaultLocale,
     profile: getLocaleProfile(locale),
   }));
 }
@@ -177,88 +176,4 @@ export function getTextDirection(Astro: AstroGlobal): "ltr" | "rtl" {
   const locale = getCurrentLocale(Astro);
   const profile = getLocaleProfile(locale);
   return profile.direction;
-}
-
-/**
- * Format date
- */
-export function formatDate(
-  Astro: AstroGlobal,
-  date: Date | string,
-  format: "short" | "long" | "full" = "long"
-): string {
-  const locale = getCurrentLocale(Astro);
-  const profile = getLocaleProfile(locale);
-
-  if (typeof date === "string") {
-    date = new Date(date);
-  }
-
-  const localeCode = profile.langTag;
-
-  switch (format) {
-    case "short":
-      return date.toLocaleDateString(localeCode, {
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-      });
-    case "long":
-      return date.toLocaleDateString(localeCode, {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      });
-    case "full":
-      return date.toLocaleDateString(localeCode, {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      });
-    default:
-      return date.toLocaleDateString(localeCode);
-  }
-}
-
-/**
- * Get relative time
- */
-export function getRelativeTime(
-  Astro: AstroGlobal,
-  date: Date | string
-): string {
-  const messages = getTranslations(Astro);
-
-  if (typeof date === "string") {
-    date = new Date(date);
-  }
-
-  const now = new Date();
-  const diffMs = now.getTime() - date.getTime();
-  const diffMins = Math.floor(diffMs / (1000 * 60));
-  const diffHours = Math.floor(diffMins / 60);
-  const diffDays = Math.floor(diffHours / 24);
-  const diffWeeks = Math.floor(diffDays / 7);
-  const diffMonths = Math.floor(diffDays / 30);
-  const diffYears = Math.floor(diffDays / 365);
-
-  const relative =
-    (messages.datetime as { relative?: Record<string, unknown> })?.relative ||
-    {};
-
-  if (diffMins < 1)
-    return (relative.justNow as string | undefined) || "Just now";
-  if (diffMins < 60)
-    return t(Astro, "datetime.relative.minutesAgo", { count: diffMins });
-  if (diffHours < 24)
-    return t(Astro, "datetime.relative.hoursAgo", { count: diffHours });
-  if (diffDays < 7)
-    return t(Astro, "datetime.relative.daysAgo", { count: diffDays });
-  if (diffWeeks < 4)
-    return t(Astro, "datetime.relative.weeksAgo", { count: diffWeeks });
-  if (diffMonths < 12)
-    return t(Astro, "datetime.relative.monthsAgo", { count: diffMonths });
-  return t(Astro, "datetime.relative.yearsAgo", { count: diffYears });
 }

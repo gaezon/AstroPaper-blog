@@ -3,22 +3,16 @@ import { t } from "@/i18n/utils";
 
 export interface Props {
   targetLocale: string;
-  currentPostTitle: string;
-  currentPath: string;
   postTitleByPath: Record<string, string>;
 }
 
-const { targetLocale, currentPostTitle, currentPath, postTitleByPath } =
-  Astro.props;
+const { targetLocale, postTitleByPath } = Astro.props;
 const tr = (key: string, params?: Record<string, string | number>) =>
   t(Astro, key, params);
 
-const normalizeTargetLocale = (locale: string) =>
-  locale === "zh-CN" ? "zh-CN" : "en";
-const normalizedTargetLocale = normalizeTargetLocale(targetLocale);
+const normalizedTargetLocale = targetLocale === "zh-CN" ? "zh-CN" : "en";
 const isMissingEnglish = normalizedTargetLocale === "en";
 
-// Dynamic content based on missing language
 const missingLanguageName = isMissingEnglish
   ? tr("language.missing.english")
   : tr("language.missing.chinese");
@@ -26,29 +20,34 @@ const availableLanguageName = isMissingEnglish
   ? tr("language.missing.chinese")
   : tr("language.missing.english");
 const fallbackTitle = tr("language.missing.currentArticleFallback");
-const displayTitle = currentPostTitle.trim() || fallbackTitle;
 const browseAllLink = isMissingEnglish ? "/posts/" : "/en/posts/";
-const safeCurrentPath = currentPath || "/";
 
-const copy = {
-  english: tr("language.missing.english"),
-  chinese: tr("language.missing.chinese"),
-  fallbackTitle,
-  titleTemplate: tr("language.missing.title", { language: "__LANGUAGE__" }),
-  descriptionTemplate: tr("language.missing.description", {
-    title: "__TITLE__",
-    language: "__LANGUAGE__",
-  }),
-  readAvailableTemplate: tr("language.missing.readAvailable", {
-    language: "__LANGUAGE__",
-  }),
-  browseAllTemplate: tr("language.missing.browseAll", {
-    language: "__LANGUAGE__",
-  }),
-};
+const payloadJson = JSON.stringify({
+  copy: {
+    english: tr("language.missing.english"),
+    chinese: tr("language.missing.chinese"),
+    fallbackTitle,
+    titleTemplate: tr("language.missing.title", { language: "__LANGUAGE__" }),
+    descriptionTemplate: tr("language.missing.description", {
+      title: "__TITLE__",
+      language: "__LANGUAGE__",
+    }),
+    readAvailableTemplate: tr("language.missing.readAvailable", {
+      language: "__LANGUAGE__",
+    }),
+    browseAllTemplate: tr("language.missing.browseAll", {
+      language: "__LANGUAGE__",
+    }),
+  },
+  postTitleByPath,
+}).replace(/</g, "\\u003c");
 ---
 
-<div class="flex min-h-[80vh] flex-col items-center justify-center px-4 text-center">
+<div
+  data-translation-missing
+  data-default-target={normalizedTargetLocale}
+  class="flex min-h-[80vh] flex-col items-center justify-center px-4 text-center"
+>
   <div class="mb-8 rounded-full bg-accent/10 p-6">
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -79,7 +78,7 @@ const copy = {
   <div class="mb-8 max-w-lg space-y-2 text-muted-foreground/80">
     <p class="text-sm" data-missing-description>
       {tr("language.missing.description", {
-        title: displayTitle,
+        title: fallbackTitle,
         language: missingLanguageName,
       })}
     </p>
@@ -87,9 +86,10 @@ const copy = {
 
   <div class="flex flex-col gap-3 sm:flex-row sm:gap-4">
     <button
-      onclick="history.back()"
+      type="button"
+      data-back-trigger
       aria-label={tr("language.missing.back")}
-      class="inline-flex items-center justify-center rounded-lg bg-accent px-6 py-3 text-base font-medium text-white transition-colors hover:bg-accent/90"
+      class="inline-flex items-center justify-center rounded-lg bg-accent px-6 py-3 text-base font-medium text-accent-foreground transition-colors hover:bg-accent/90"
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -110,7 +110,7 @@ const copy = {
     </button>
 
     <a
-      href={safeCurrentPath}
+      href="/"
       aria-label={tr("language.missing.readAvailable", {
         language: availableLanguageName,
       })}
@@ -132,103 +132,13 @@ const copy = {
       {tr("language.missing.browseAll", { language: availableLanguageName })}
     </a>
   </p>
+
+  <script
+    is:inline
+    type="application/json"
+    data-missing-payload
+    set:html={payloadJson}
+  ></script>
 </div>
 
-<script
-  is:inline
-  define:vars={{
-    copy,
-    postTitleByPath,
-    defaultTargetLocale: normalizedTargetLocale,
-    defaultCurrentPath: safeCurrentPath,
-  }}
->
-  (() => {
-    const root = document.currentScript?.previousElementSibling;
-    if (!(root instanceof HTMLElement)) return;
-
-    const params = new URLSearchParams(window.location.search);
-    const targetLocale =
-      params.get("target") === "zh-CN" ? "zh-CN" : defaultTargetLocale;
-    const rawPath = params.get("path") || defaultCurrentPath;
-
-    let decodedPath = rawPath;
-    try {
-      decodedPath = decodeURIComponent(rawPath);
-    } catch {}
-
-    const sanitizePath = path => {
-      const trimmed = path.trim();
-      if (!trimmed.startsWith("/") || trimmed.startsWith("//")) return "/";
-      const lowerPath = trimmed.toLowerCase();
-      if (
-        lowerPath.includes("javascript:") ||
-        lowerPath.includes("data:") ||
-        lowerPath.includes("vbscript:")
-      ) {
-        return "/";
-      }
-      return trimmed;
-    };
-
-    const ensureTrailingSlash = path =>
-      path === "/" || path.endsWith("/") ? path : `${path}/`;
-    const currentPath = ensureTrailingSlash(sanitizePath(decodedPath));
-    const missingLanguage =
-      targetLocale === "zh-CN" ? copy.chinese : copy.english;
-    const availableLanguage =
-      targetLocale === "zh-CN" ? copy.english : copy.chinese;
-    const title = postTitleByPath[currentPath] || copy.fallbackTitle;
-    const browseAllLink = targetLocale === "zh-CN" ? "/en/posts/" : "/posts/";
-
-    const renderTemplate = (template, values) =>
-      Object.entries(values).reduce(
-        (output, [key, value]) => output.replaceAll(key, value),
-        template
-      );
-
-    const heading = root.querySelector("[data-missing-title]");
-    const description = root.querySelector("[data-missing-description]");
-    const availableLink = root.querySelector("[data-available-link]");
-    const browseLink = root.querySelector("[data-browse-link]");
-    const readAvailable = renderTemplate(copy.readAvailableTemplate, {
-      __LANGUAGE__: availableLanguage,
-    });
-    const browseAll = renderTemplate(copy.browseAllTemplate, {
-      __LANGUAGE__: availableLanguage,
-    });
-
-    if (heading) {
-      heading.textContent = renderTemplate(copy.titleTemplate, {
-        __LANGUAGE__: missingLanguage,
-      });
-    }
-    if (description) {
-      description.textContent = renderTemplate(copy.descriptionTemplate, {
-        __TITLE__: title,
-        __LANGUAGE__: missingLanguage,
-      });
-    }
-    if (availableLink instanceof HTMLAnchorElement) {
-      availableLink.href = currentPath;
-      availableLink.setAttribute("aria-label", readAvailable);
-      availableLink.textContent = readAvailable;
-    }
-    if (browseLink instanceof HTMLAnchorElement) {
-      browseLink.href = browseAllLink;
-      browseLink.textContent = browseAll;
-    }
-
-    document
-      .querySelectorAll(".language-switcher-dropdown a[data-locale]")
-      .forEach(link => {
-        if (!(link instanceof HTMLAnchorElement)) return;
-        const locale = link.dataset.locale;
-        link.href =
-          locale === targetLocale
-            ? `${window.location.pathname}${window.location.search}`
-            : currentPath;
-        link.dataset.baseHref = link.href;
-      });
-  })();
-</script>
+<script src="@/scripts/translation-not-found.ts"></script>

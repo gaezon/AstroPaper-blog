@@ -11,7 +11,10 @@ import {
 } from "@/utils/i18n-pages";
 import postOgImage from "./og-templates/post";
 import siteOgImage from "./og-templates/site";
-import { validateAndGetDiskCacheDir } from "./og-cache-validator";
+import {
+  DEFAULT_OG_CACHE_DIR,
+  validateAndGetDiskCacheDir,
+} from "./og-cache-validator";
 
 const TRANSPARENT_PNG_FALLBACK = new Uint8Array([
   0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49,
@@ -26,19 +29,19 @@ const OG_CACHE_VERSION = 1;
 
 let memoizedCacheDir: string | null = null;
 
-export function getDiskCacheDir(): string {
+function getDiskCacheDir(): string {
   if (memoizedCacheDir) {
     return memoizedCacheDir;
   }
   const rawDir = process.env.OG_IMAGE_CACHE_DIR
     ? path.resolve(process.env.OG_IMAGE_CACHE_DIR)
-    : path.resolve(process.cwd(), "tmp", "og-image-cache");
+    : DEFAULT_OG_CACHE_DIR;
 
   try {
     memoizedCacheDir = validateAndGetDiskCacheDir(rawDir);
   } catch (err) {
     console.warn(`${(err as Error).message} Falling back to safe default.`);
-    memoizedCacheDir = path.resolve(process.cwd(), "tmp", "og-image-cache");
+    memoizedCacheDir = DEFAULT_OG_CACHE_DIR;
   }
   return memoizedCacheDir;
 }
@@ -149,19 +152,7 @@ export async function getTemplateFingerprint() {
           const content = await fs.readFile(filePath);
           hasher.update(content);
         } catch {
-          // 针对构建后的生产/Serverless环境，.ts 源码文件被剥离不复存在，
-          // 尝试动态解析并读取其编译后对应的 .js 物理产物以捕获真实的字体与渲染逻辑哈希变动。
-          if (filePath.endsWith(".ts")) {
-            const fallbackJsPath = filePath.slice(0, -3) + ".js";
-            try {
-              const content = await fs.readFile(fallbackJsPath);
-              hasher.update(content);
-            } catch {
-              hasher.update("missing");
-            }
-          } else {
-            hasher.update("missing");
-          }
+          hasher.update("missing");
         }
       }
 

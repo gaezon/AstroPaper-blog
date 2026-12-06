@@ -16,8 +16,6 @@ const { class: className = "", override } = Astro.props;
 const currentLocale = getCurrentLocale(Astro);
 const availableLocales = getAvailableLocales();
 const currentLocaleInfo = availableLocales.find(l => l.code === currentLocale);
-const tr = (key: string, params?: Record<string, string | number>) =>
-  t(Astro, key, params);
 
 function withCurrentSearch(href: string) {
   if (!Astro.url.search) return href;
@@ -34,7 +32,7 @@ function withCurrentSearch(href: string) {
 <div class={`language-switcher-dropdown ${className}`} data-open="false">
   <button
     type="button"
-    class="lang-dropdown-btn focus-outline"
+    class="lang-dropdown-btn"
     aria-expanded="false"
     aria-haspopup="menu"
     data-dropdown-toggle
@@ -56,7 +54,7 @@ function withCurrentSearch(href: string) {
     <span class="current-lang">
       {currentLocaleInfo?.profile.label || currentLocaleInfo?.name}
     </span>
-    <span class="sr-only">{tr("language.selectLanguage")}</span>
+    <span class="sr-only">{t(Astro, "language.selectLanguage")}</span>
     <svg
       class="chevron-icon"
       fill="none"
@@ -76,10 +74,8 @@ function withCurrentSearch(href: string) {
   {/* Language switcher dropdown menu */}
   <div class="lang-dropdown-menu" role="menu">
     {/*
-      Note: data-astro-reload is intentionally used to force full page reload.
-      This ensures proper event binding on mobile devices and prevents issues
-      with View Transitions not reinitializing JavaScript handlers after language switch.
-      See docs/i18n-language-switcher.md for the language-switching behavior.
+      data-astro-reload forces full page reload so locale-specific runtime
+      state and handlers reinitialize cleanly. See docs/i18n-language-switcher.md.
     */}
     {availableLocales.map(locale => {
       const baseHref =
@@ -121,7 +117,6 @@ function withCurrentSearch(href: string) {
 </div>
 
 <style>
-  /* ========== Dropdown styles - Liquid Glass design ========== */
   .language-switcher-dropdown {
     position: relative;
     display: inline-block;
@@ -132,37 +127,32 @@ function withCurrentSearch(href: string) {
     align-items: center;
     gap: 0.625rem;
     padding: 0.5rem 0.875rem;
-
-    /* Liquid Glass style */
-    background: hsl(var(--background) / 0.75);
+    min-width: 120px;
+    background: color-mix(in srgb, var(--background) 75%, transparent);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    border: 1px solid hsl(var(--border) / 0.5);
+    border: 1px solid color-mix(in srgb, var(--border) 50%, transparent);
     border-radius: 0.625rem;
-
     font-size: 0.875rem;
     font-weight: 500;
-    color: hsl(var(--foreground) / 0.85);
+    color: color-mix(in srgb, var(--foreground) 85%, transparent);
     cursor: pointer;
-
     box-shadow:
-      0 1px 2px hsl(var(--foreground) / 0.04),
-      0 2px 8px hsl(var(--foreground) / 0.06),
-      inset 0 1px 0 hsl(var(--background) / 0.5);
-
+      0 1px 2px color-mix(in srgb, var(--foreground) 4%, transparent),
+      0 2px 8px color-mix(in srgb, var(--foreground) 6%, transparent),
+      inset 0 1px 0 color-mix(in srgb, var(--background) 50%, transparent);
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    min-width: 120px;
   }
 
   .lang-dropdown-btn:hover {
-    background: hsl(var(--background) / 0.85);
+    background: color-mix(in srgb, var(--background) 85%, transparent);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    border-color: hsl(var(--accent) / 0.6);
+    border-color: color-mix(in srgb, var(--accent) 60%, transparent);
     box-shadow:
-      0 2px 4px hsl(var(--foreground) / 0.06),
-      0 8px 16px hsl(var(--foreground) / 0.1),
-      inset 0 1px 0 hsl(var(--background) / 0.7);
+      0 2px 4px color-mix(in srgb, var(--foreground) 6%, transparent),
+      0 8px 16px color-mix(in srgb, var(--foreground) 10%, transparent),
+      inset 0 1px 0 color-mix(in srgb, var(--background) 70%, transparent);
     transform: translateY(-1px);
   }
 
@@ -170,21 +160,26 @@ function withCurrentSearch(href: string) {
     width: 1.125rem;
     height: 1.125rem;
     flex-shrink: 0;
-    color: hsl(var(--accent));
+    color: var(--accent);
     opacity: 0.75;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    filter: drop-shadow(0 0 4px hsl(var(--accent) / 0.2));
+    filter: drop-shadow(
+      0 0 4px color-mix(in srgb, var(--accent) 20%, transparent)
+    );
   }
 
   .lang-dropdown-btn:hover .globe-icon {
     opacity: 0.95;
     transform: rotate(20deg) scale(1.05);
-    filter: drop-shadow(0 0 8px hsl(var(--accent) / 0.3));
+    filter: drop-shadow(
+      0 0 8px color-mix(in srgb, var(--accent) 30%, transparent)
+    );
   }
 
   .current-lang {
     white-space: nowrap;
     flex: 1;
+    text-align: start;
   }
 
   .chevron-icon {
@@ -207,20 +202,16 @@ function withCurrentSearch(href: string) {
     z-index: 50;
     min-width: 100%;
     padding: 0.5rem;
-
-    /* Liquid Glass menu */
-    background: hsl(var(--background) / 0.85);
+    background: color-mix(in srgb, var(--background) 85%, transparent);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
-    border: 1px solid hsl(var(--border) / 0.6);
+    border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
     border-radius: 0.75rem;
-
     box-shadow:
-      0 4px 12px hsl(var(--foreground) / 0.08),
-      0 12px 32px hsl(var(--foreground) / 0.12),
-      0 0 0 1px hsl(var(--background) / 0.1),
-      inset 0 1px 0 hsl(var(--background) / 0.8);
-
+      0 4px 12px color-mix(in srgb, var(--foreground) 8%, transparent),
+      0 12px 32px color-mix(in srgb, var(--foreground) 12%, transparent),
+      0 0 0 1px color-mix(in srgb, var(--background) 10%, transparent),
+      inset 0 1px 0 color-mix(in srgb, var(--background) 80%, transparent);
     opacity: 0;
     visibility: hidden;
     transform: translateY(-0.5rem) scale(0.95);
@@ -241,7 +232,7 @@ function withCurrentSearch(href: string) {
     padding: 0.75rem 1rem;
     border-radius: 0.5rem;
     font-size: 0.875rem;
-    color: hsl(var(--foreground) / 0.85);
+    color: color-mix(in srgb, var(--foreground) 85%, transparent);
     text-decoration: none;
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     backdrop-filter: blur(2px);
@@ -258,8 +249,8 @@ function withCurrentSearch(href: string) {
     width: 0;
     background: linear-gradient(
       90deg,
-      hsl(var(--accent) / 0.15) 0%,
-      hsl(var(--accent) / 0.05) 100%
+      color-mix(in srgb, var(--accent) 15%, transparent) 0%,
+      color-mix(in srgb, var(--accent) 5%, transparent) 100%
     );
     transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
@@ -269,21 +260,22 @@ function withCurrentSearch(href: string) {
   }
 
   .lang-dropdown-item:hover {
-    background: hsl(var(--muted) / 0.5);
+    background: color-mix(in srgb, var(--muted) 50%, transparent);
     backdrop-filter: blur(8px);
-    color: hsl(var(--foreground));
+    color: var(--foreground);
     transform: translateX(3px);
   }
 
   .lang-dropdown-item.active {
-    background: hsl(var(--accent) / 0.9);
+    background: color-mix(in srgb, var(--accent) 90%, transparent);
     backdrop-filter: blur(12px);
-    color: hsl(var(--accent-foreground));
+    color: var(--accent-foreground);
     font-weight: 600;
     box-shadow:
-      0 2px 8px hsl(var(--accent) / 0.25),
-      0 0 16px hsl(var(--accent) / 0.15),
-      inset 0 1px 0 hsl(var(--accent-foreground) / 0.15);
+      0 2px 8px color-mix(in srgb, var(--accent) 25%, transparent),
+      0 0 16px color-mix(in srgb, var(--accent) 15%, transparent),
+      inset 0 1px 0
+        color-mix(in srgb, var(--accent-foreground) 15%, transparent);
   }
 
   .lang-dropdown-item.active::before {
@@ -291,7 +283,7 @@ function withCurrentSearch(href: string) {
   }
 
   .lang-dropdown-item.active:hover {
-    background: hsl(var(--accent));
+    background: var(--accent);
     transform: translateX(4px);
   }
 
@@ -309,38 +301,34 @@ function withCurrentSearch(href: string) {
     width: 1.125rem;
     height: 1.125rem;
     flex-shrink: 0;
-    filter: drop-shadow(0 0 4px hsl(var(--accent-foreground) / 0.3));
+    filter: drop-shadow(
+      0 0 4px color-mix(in srgb, var(--accent-foreground) 30%, transparent)
+    );
     position: relative;
     z-index: 1;
   }
 
   @media (max-width: 639px) {
-    /* Mobile dropdown optimizations */
+    .language-switcher-dropdown {
+      display: block;
+      width: 100%;
+    }
+
     .lang-dropdown-btn {
-      min-width: 100%;
+      width: 100%;
+      justify-content: space-between;
       padding: 0.875rem 1.25rem;
     }
 
     .lang-dropdown-menu {
       left: 0;
       right: 0;
-      min-width: 100%;
-    }
-
-    .lang-dropdown-btn .current-lang {
-      display: inline; /* Show full language name on mobile */
+      width: 100%;
     }
 
     .globe-icon {
       width: 1.25rem;
       height: 1.25rem;
-    }
-  }
-
-  @media (max-width: 375px) {
-    .lang-dropdown-btn {
-      padding: 0.75rem 1rem;
-      font-size: 0.875rem;
     }
   }
 </style>

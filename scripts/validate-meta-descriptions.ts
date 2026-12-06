@@ -2,16 +2,16 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { styleText } from "node:util";
+import { SITE } from "../src/config";
 import { isPostFile } from "../src/utils/post-extensions";
+import { parseMarkdownFrontmatter } from "./lib/frontmatter";
 
 const SCRIPT_DIR = import.meta.dirname;
-
-// SEO best practice: Meta description should be 150-160 characters
 const MIN_LENGTH = 120;
 const MAX_LENGTH = 160;
 const OPTIMAL_LENGTH = 155;
 
-// Type definitions
 interface ValidationIssue {
   file: string;
   issue: string;
@@ -20,103 +20,87 @@ interface ValidationIssue {
   severity: "error" | "warning" | "good";
 }
 
-interface Colors {
-  red: string;
-  green: string;
-  yellow: string;
-  blue: string;
-  reset: string;
-  bold: string;
-}
+function collectMarkdownFiles(
+  dir: string,
+  predicate: (name: string) => boolean
+): string[] {
+  const results: string[] = [];
+  if (!fs.existsSync(dir)) return results;
 
-// Color output
-const colors: Colors = {
-  red: "\x1b[31m",
-  green: "\x1b[32m",
-  yellow: "\x1b[33m",
-  blue: "\x1b[34m",
-  reset: "\x1b[0m",
-  bold: "\x1b[1m",
-};
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const fullPath = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (!entry.name.startsWith("_")) {
+        results.push(...collectMarkdownFiles(fullPath, predicate));
+      }
+    } else if (
+      entry.isFile() &&
+      !entry.name.startsWith("_") &&
+      predicate(entry.name)
+    ) {
+      results.push(fullPath);
+    }
+  }
 
-function colorize(text: string, color: keyof Colors): string {
-  return `${colors[color]}${text}${colors.reset}`;
+  return results.sort();
 }
 
 function checkMarkdownFiles(): boolean {
   const blogDir = path.join(SCRIPT_DIR, "../src/data/blog");
-  const staticPages: string[] = [
-    path.join(SCRIPT_DIR, "../src/pages/about.md"),
-    path.join(SCRIPT_DIR, "../src/pages/contact.md"),
+  const pagesDir = path.join(SCRIPT_DIR, "../src/pages");
+  const allFiles = [
+    ...collectMarkdownFiles(blogDir, isPostFile),
+    ...collectMarkdownFiles(pagesDir, name => name.endsWith(".md")),
   ];
 
   const issues: ValidationIssue[] = [];
-  const allFiles: string[] = [];
 
-  // Collect all blog posts
-  function collectBlogFiles(dir: string): void {
-    const files = fs.readdirSync(dir);
-    for (const file of files) {
-      const filePath = path.join(dir, file);
-      const stat = fs.statSync(filePath);
-
-      if (stat.isDirectory()) {
-        collectBlogFiles(filePath);
-      } else if (isPostFile(file)) {
-        allFiles.push(filePath);
-      }
-    }
-  }
-
-  collectBlogFiles(blogDir);
-  allFiles.push(...staticPages.filter(file => fs.existsSync(file)));
-
-  console.log(colorize("📝 Meta Description 验证报告", "bold"));
-  console.log(colorize("=".repeat(50), "blue"));
+  console.log(styleText("bold", "📝 Meta Description 验证报告"));
+  console.log(styleText("blue", "=".repeat(50)));
   console.log(
-    `${colorize("✅ 最佳长度:", "green")} ${MIN_LENGTH}-${MAX_LENGTH} 字符`
+    `${styleText("green", "✅ 最佳长度:")} ${MIN_LENGTH}-${MAX_LENGTH} 字符`
   );
-  console.log(`${colorize("🎯 推荐长度:", "blue")} ${OPTIMAL_LENGTH} 字符左右`);
+  console.log(
+    `${styleText("blue", "🎯 推荐长度:")} ${OPTIMAL_LENGTH} 字符左右`
+  );
   console.log("");
 
   let totalFiles = 0;
   let passedFiles = 0;
 
   for (const filePath of allFiles) {
+    const fileName = path.relative(process.cwd(), filePath);
     try {
       const content = fs.readFileSync(filePath, "utf-8");
-      const frontmatterMatch = content.match(/^---\n([\s\S]*?)\n---/);
+      const { data, hasFrontmatter } = parseMarkdownFrontmatter(content);
 
-      if (!frontmatterMatch) {
+      if (!hasFrontmatter) {
         issues.push({
-          file: path.relative(process.cwd(), filePath),
+          file: fileName,
           issue: "No frontmatter found",
           severity: "error",
         });
         continue;
       }
 
-      const frontmatter = frontmatterMatch[1];
-      const descriptionMatch = frontmatter.match(
-        /description:\s*["']?(.*?)["']?$/m
-      );
+      if (data.draft === true) continue;
 
       totalFiles++;
 
-      if (!descriptionMatch) {
+      if (typeof data.description !== "string" || !data.description.trim()) {
         issues.push({
-          file: path.relative(process.cwd(), filePath),
+          file: fileName,
           issue: "No description field",
           severity: "error",
         });
         continue;
       }
 
-      const description = descriptionMatch[1].trim();
+      const description = data.description.trim();
       const length = description.length;
 
-      let status = "";
-      let severity: ValidationIssue["severity"] = "good";
+      let status: string;
+      let severity: ValidationIssue["severity"];
 
       if (length < MIN_LENGTH) {
         status = `太短 (${length} 字符)`;
@@ -130,118 +114,106 @@ function checkMarkdownFiles(): boolean {
         passedFiles++;
       }
 
-      const fileName = path.relative(process.cwd(), filePath);
-
       if (severity === "good") {
-        console.log(`${colorize("✅", "green")} ${fileName}`);
-        console.log(`   ${colorize(status, "green")}`);
+        console.log(`${styleText("green", "✅")} ${fileName}`);
+        console.log(`   ${styleText("green", status)}`);
       } else {
-        console.log(`${colorize("⚠️", "yellow")} ${fileName}`);
-        console.log(`   ${colorize(status, "yellow")}`);
+        console.log(`${styleText("yellow", "⚠️")} ${fileName}`);
+        console.log(`   ${styleText("yellow", status)}`);
         console.log(
-          `   ${colorize('"' + description.substring(0, 100) + (description.length > 100 ? "..." : "") + '"', "blue")}`
+          `   ${styleText("blue", `"${description.substring(0, 100)}${description.length > 100 ? "..." : ""}"`)}`
         );
 
         issues.push({
           file: fileName,
           issue: status,
-          description: description,
-          length: length,
+          description,
+          length,
           severity: "warning",
         });
       }
       console.log("");
     } catch (error) {
       issues.push({
-        file: path.relative(process.cwd(), filePath),
+        file: fileName,
         issue: `Error reading file: ${(error as Error).message}`,
         severity: "error",
       });
     }
   }
 
-  // Summary report
-  console.log(colorize("📊 汇总报告", "bold"));
-  console.log(colorize("=".repeat(50), "blue"));
-  console.log(`${colorize("总文件数:", "blue")} ${totalFiles}`);
-  console.log(`${colorize("通过检查:", "green")} ${passedFiles}`);
+  const passRate =
+    totalFiles > 0 ? ((passedFiles / totalFiles) * 100).toFixed(1) : "0.0";
+
+  console.log(styleText("bold", "📊 汇总报告"));
+  console.log(styleText("blue", "=".repeat(50)));
+  console.log(`${styleText("blue", "总文件数:")} ${totalFiles}`);
+  console.log(`${styleText("green", "通过检查:")} ${passedFiles}`);
   console.log(
-    `${colorize("需要优化:", "yellow")} ${issues.filter(i => i.severity === "warning").length}`
+    `${styleText("yellow", "需要优化:")} ${issues.filter(i => i.severity === "warning").length}`
   );
   console.log(
-    `${colorize("错误:", "red")} ${issues.filter(i => i.severity === "error").length}`
+    `${styleText("red", "错误:")} ${issues.filter(i => i.severity === "error").length}`
   );
   console.log(
-    `${colorize("通过率:", passedFiles >= totalFiles * 0.8 ? "green" : "yellow")} ${((passedFiles / totalFiles) * 100).toFixed(1)}%`
+    `${styleText(passedFiles >= totalFiles * 0.8 ? "green" : "yellow", "通过率:")} ${passRate}%`
   );
 
   if (issues.length > 0) {
-    console.log("\n" + colorize("🔍 需要关注的问题:", "bold"));
-    console.log(colorize("-".repeat(50), "blue"));
+    console.log("\n" + styleText("bold", "🔍 需要关注的问题:"));
+    console.log(styleText("blue", "-".repeat(50)));
 
-    issues.forEach(issue => {
+    for (const issue of issues) {
       const color = issue.severity === "error" ? "red" : "yellow";
-      console.log(`${colorize("▶", color)} ${issue.file}`);
-      console.log(`  ${colorize(issue.issue, color)}`);
+      console.log(`${styleText(color, "▶")} ${issue.file}`);
+      console.log(`  ${styleText(color, issue.issue)}`);
       if (issue.description && issue.length !== undefined) {
         console.log(
           `  建议: ${issue.length < MIN_LENGTH ? "增加更多描述性内容" : "精简描述内容"}`
         );
       }
       console.log("");
-    });
+    }
   }
 
   return issues.length === 0;
 }
 
-// Check Astro page configuration
-function checkAstroPages(): void {
-  const configPath = path.join(SCRIPT_DIR, "../src/config.ts");
+function checkSiteDefaults(): void {
+  console.log(styleText("bold", "🔧 默认配置检查"));
+  console.log(styleText("blue", "=".repeat(50)));
+  console.log(`默认描述长度: ${SITE.desc.length} 字符`);
 
-  if (fs.existsSync(configPath)) {
-    const content = fs.readFileSync(configPath, "utf-8");
-    const descMatch = content.match(/desc:\s*["'](.*?)["']/);
-
-    if (descMatch) {
-      const desc = descMatch[1];
-      console.log(colorize("🔧 默认配置检查", "bold"));
-      console.log(colorize("=".repeat(50), "blue"));
-      console.log(`默认描述长度: ${desc.length} 字符`);
-
-      if (desc.length < MIN_LENGTH) {
-        console.log(
-          colorize("⚠️  默认描述太短，建议增加到 150-160 字符", "yellow")
-        );
-      } else if (desc.length > MAX_LENGTH) {
-        console.log(
-          colorize("⚠️  默认描述太长，建议控制在 150-160 字符", "yellow")
-        );
-      } else {
-        console.log(colorize("✅ 默认描述长度合适", "green"));
-      }
-      console.log("");
-    }
+  if (SITE.desc.length < MIN_LENGTH) {
+    console.log(
+      styleText("yellow", "⚠️  默认描述太短，建议增加到 150-160 字符")
+    );
+  } else if (SITE.desc.length > MAX_LENGTH) {
+    console.log(
+      styleText("yellow", "⚠️  默认描述太长，建议控制在 150-160 字符")
+    );
+  } else {
+    console.log(styleText("green", "✅ 默认描述长度合适"));
   }
+  console.log("");
 }
 
-// Main function
 function main(): void {
-  console.log(colorize("🚀 开始验证 Meta Descriptions...", "bold"));
+  console.log(styleText("bold", "🚀 开始验证 Meta Descriptions..."));
   console.log("");
 
-  checkAstroPages();
+  checkSiteDefaults();
   const allPassed = checkMarkdownFiles();
 
-  console.log(colorize("🎉 验证完成！", "bold"));
+  console.log(styleText("bold", "🎉 验证完成！"));
 
   if (allPassed) {
     console.log(
-      colorize("所有页面的 Meta descriptions 都符合 SEO 最佳实践！", "green")
+      styleText("green", "所有页面的 Meta descriptions 都符合 SEO 最佳实践！")
     );
     process.exit(0);
   } else {
-    console.log(colorize("部分页面需要优化，请查看上方详细信息。", "yellow"));
+    console.log(styleText("yellow", "部分页面需要优化，请查看上方详细信息。"));
     process.exit(1);
   }
 }

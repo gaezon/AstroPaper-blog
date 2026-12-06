@@ -4,7 +4,7 @@ import { SITE } from "@/config";
 import { getBlogPosts } from "@/utils/i18n-pages";
 
 if (!SITE.showArchives) {
-  return Astro.redirect("/404");
+  return Astro.redirect("/en/404/");
 }
 
 const posts = await getBlogPosts("en");

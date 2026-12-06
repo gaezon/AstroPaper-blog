@@ -1,14 +1,7 @@
 /**
- * Lazy Twikoo comment loader. Triggers on button click, IntersectionObserver
- * proximity, or a scroll fallback; loads the bundled same-origin Twikoo
- * script and inits Twikoo into the per-page container.
- *
- * Bundled module: state that previously lived on window (dedupe flags, active
- * loader registry, script promise) is module-scoped — the module instance
- * persists across ClientRouter navigations.
- *
- * Config (script URL, labels, and the locale-specific placeholder) is read from
- * data attributes on the comment root (see Comment.astro).
+ * Lazy Twikoo comment loader. Triggers on button click or IntersectionObserver
+ * proximity (with scroll fallback when IntersectionObserver is unavailable);
+ * loads the bundled same-origin Twikoo script and inits Twikoo into #tcomment.
  */
 
 type TwikooGlobal = {
@@ -44,27 +37,17 @@ const ensureTwikooScript = (
   }
 
   twikooScriptPromise = new Promise((resolve, reject) => {
-    const existingScript = document.querySelector(
-      'script[data-twikoo-script="true"]'
-    );
-
-    if (existingScript) {
-      existingScript.remove();
-    }
+    document.querySelector('script[data-twikoo-script="true"]')?.remove();
 
     const script = document.createElement("script");
     script.src = twikooScriptUrl;
     script.async = true;
     script.dataset.twikooScript = "true";
-    script.dataset.twikooState = "loading";
 
     script.onload = () => {
-      script.dataset.twikooState = "loaded";
-
       if (window.twikoo && typeof window.twikoo.init === "function") {
         resolve(window.twikoo);
       } else {
-        script.dataset.twikooState = "error";
         script.remove();
         twikooScriptPromise = null;
         reject(new Error("Twikoo loaded but init is unavailable"));
@@ -72,7 +55,6 @@ const ensureTwikooScript = (
     };
 
     script.onerror = () => {
-      script.dataset.twikooState = "error";
       script.remove();
       twikooScriptPromise = null;
       reject(new Error("Failed to load Twikoo script"));
@@ -85,44 +67,23 @@ const ensureTwikooScript = (
 };
 
 const setupCommentLoader = (commentsContainer: Element) => {
-  if (!(commentsContainer instanceof HTMLElement)) {
-    return;
-  }
-
-  if (commentsContainer.dataset.commentLoaderBound === "true") {
-    return;
-  }
+  if (!(commentsContainer instanceof HTMLElement)) return;
+  if (commentsContainer.dataset.commentLoaderBound === "true") return;
 
   commentsContainer.dataset.commentLoaderBound = "true";
 
-  if (!commentsContainer.id) {
-    commentsContainer.id = "tcomment";
-  }
-
-  if (
-    commentsContainer.id === "tcomment" &&
-    document.querySelectorAll("#tcomment").length > 1
-  ) {
-    const uniqueSuffix = Math.random().toString(36).slice(2, 8);
-    commentsContainer.id = `tcomment-${Date.now().toString(36)}-${uniqueSuffix}`;
-  }
-
-  const twikooElementSelector = `#${commentsContainer.id}`;
-
   const langTag = commentsContainer.dataset.langTag || "zh-CN";
-  const commentId = commentsContainer.dataset.commentId;
   const commentPath = commentsContainer.dataset.commentPath;
   const loadingMessage =
     commentsContainer.dataset.commentLoading || "Loading comments...";
-  const observerOffset = Number(
+  const prefetchDistance = Number(
     commentsContainer.dataset.twikooObserverOffset || 400
   );
-  const prefetchDistance = Math.min(500, Math.max(300, observerOffset));
-
   const loadErrorMessage =
-    langTag === "zh-CN"
+    commentsContainer.dataset.commentError ||
+    (langTag === "zh-CN"
       ? "评论系统加载失败，请稍后重试。"
-      : "Failed to load the comment system. Please try again later.";
+      : "Failed to load the comment system. Please try again later.");
 
   const triggerUi = commentsContainer.querySelector(
     "[data-comment-trigger-ui]"
@@ -147,28 +108,18 @@ const setupCommentLoader = (commentsContainer: Element) => {
     if (triggerUi) {
       triggerUi.setAttribute("role", "status");
       triggerUi.textContent = loadingMessage;
-    } else {
-      commentsContainer.setAttribute("role", "status");
-      commentsContainer.textContent = loadingMessage;
     }
   };
 
   const cleanupTriggers = () => {
-    if (observer) {
-      observer.disconnect();
-      observer = null;
-    }
-
-    if (cleanupFallbackListener) {
-      cleanupFallbackListener();
-      cleanupFallbackListener = null;
-    }
+    observer?.disconnect();
+    observer = null;
+    cleanupFallbackListener?.();
+    cleanupFallbackListener = null;
   };
 
   const startLoadingTwikoo = () => {
-    if (hasStarted) {
-      return;
-    }
+    if (hasStarted) return;
 
     hasStarted = true;
     cleanupTriggers();
@@ -179,50 +130,33 @@ const setupCommentLoader = (commentsContainer: Element) => {
 
     showLoadingState();
 
-    // Read load-time attributes after the trigger fires. This keeps the script
-    // URL and locale-specific options in sync if the page updates them first.
     const twikooScriptUrl = commentsContainer.dataset.twikooSrc;
     const twikooPlaceholder = commentsContainer.dataset.twikooPlaceholder;
 
     ensureTwikooScript(twikooScriptUrl)
       .then(() => {
-        if (isDisposed || !commentsContainer.isConnected) {
-          return;
-        }
+        if (isDisposed || !commentsContainer.isConnected) return;
 
         const twikooConfig: Record<string, unknown> = {
           envId: "https://comment.gaazeon.com/",
-          el: twikooElementSelector,
+          el: `#${commentsContainer.id}`,
           lang: langTag,
           placeholder: twikooPlaceholder,
+          ...(commentPath && { path: commentPath }),
         };
-
-        if (commentId && commentPath) {
-          twikooConfig.id = commentId;
-          twikooConfig.path = commentPath;
-        }
 
         const twikoo = window.twikoo;
         if (twikoo && typeof twikoo.init === "function") {
           Promise.resolve()
             .then(() => twikoo.init(twikooConfig))
             .then(() => {
-              if (isDisposed || !commentsContainer.isConnected) {
-                return;
-              }
-
-              if (triggerUi) {
-                triggerUi.remove();
-              }
-
+              if (isDisposed || !commentsContainer.isConnected) return;
+              triggerUi?.remove();
               commentsContainer.removeAttribute("role");
               commentsContainer.removeAttribute("aria-busy");
             })
             .catch(() => {
-              if (isDisposed || !commentsContainer.isConnected) {
-                return;
-              }
-
+              if (isDisposed || !commentsContainer.isConnected) return;
               showCommentLoadError();
             });
         } else {
@@ -230,10 +164,7 @@ const setupCommentLoader = (commentsContainer: Element) => {
         }
       })
       .catch(() => {
-        if (isDisposed || !commentsContainer.isConnected) {
-          return;
-        }
-
+        if (isDisposed || !commentsContainer.isConnected) return;
         showCommentLoadError();
       });
   };
@@ -241,38 +172,29 @@ const setupCommentLoader = (commentsContainer: Element) => {
   const setupScrollFallbackTrigger = () => {
     let scrollRafId: number | null = null;
 
-    const maybeLoadByScroll = () => {
-      const distanceToViewport =
-        commentsContainer.getBoundingClientRect().top - window.innerHeight;
-
-      if (distanceToViewport <= prefetchDistance) {
-        startLoadingTwikoo();
-      }
-    };
-
     const scheduleMaybeLoadByScroll = () => {
-      if (scrollRafId !== null) {
-        return;
-      }
-
+      if (scrollRafId !== null) return;
       scrollRafId = window.requestAnimationFrame(() => {
         scrollRafId = null;
-        maybeLoadByScroll();
+        const distanceToViewport =
+          commentsContainer.getBoundingClientRect().top - window.innerHeight;
+        if (distanceToViewport <= prefetchDistance) {
+          startLoadingTwikoo();
+        }
       });
     };
 
-    const onScroll = () => {
-      scheduleMaybeLoadByScroll();
-    };
-
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
+    window.addEventListener("scroll", scheduleMaybeLoadByScroll, {
+      passive: true,
+    });
+    window.addEventListener("resize", scheduleMaybeLoadByScroll, {
+      passive: true,
+    });
     scheduleMaybeLoadByScroll();
 
     cleanupFallbackListener = () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-
+      window.removeEventListener("scroll", scheduleMaybeLoadByScroll);
+      window.removeEventListener("resize", scheduleMaybeLoadByScroll);
       if (scrollRafId !== null) {
         window.cancelAnimationFrame(scrollRafId);
         scrollRafId = null;
@@ -280,31 +202,24 @@ const setupCommentLoader = (commentsContainer: Element) => {
     };
   };
 
-  const clickTriggerHandler = () => {
-    startLoadingTwikoo();
-  };
-
   const disposeCommentLoader = () => {
-    if (isDisposed) {
-      return;
-    }
+    if (isDisposed) return;
 
     isDisposed = true;
     cleanupTriggers();
 
     if (loadButton instanceof HTMLButtonElement) {
-      loadButton.removeEventListener("click", clickTriggerHandler);
+      loadButton.removeEventListener("click", startLoadingTwikoo);
     }
 
     delete commentsContainer.dataset.commentLoaderBound;
-
     activeCommentLoaders.delete(disposeCommentLoader);
   };
 
   activeCommentLoaders.add(disposeCommentLoader);
 
   if (loadButton instanceof HTMLButtonElement) {
-    loadButton.addEventListener("click", clickTriggerHandler, { once: true });
+    loadButton.addEventListener("click", startLoadingTwikoo, { once: true });
   }
 
   if ("IntersectionObserver" in window) {
@@ -321,27 +236,21 @@ const setupCommentLoader = (commentsContainer: Element) => {
     );
 
     observer.observe(commentsContainer);
+  } else {
+    setupScrollFallbackTrigger();
   }
-
-  setupScrollFallbackTrigger();
 };
 
 const initCommentLoaders = () => {
-  const commentRoots = document.querySelectorAll(COMMENT_ROOT_SELECTOR);
-  for (const commentRoot of commentRoots) {
-    setupCommentLoader(commentRoot);
-  }
+  document.querySelectorAll(COMMENT_ROOT_SELECTOR).forEach(setupCommentLoader);
 };
 
 document.addEventListener("astro:before-swap", () => {
   for (const disposeLoader of Array.from(activeCommentLoaders)) {
     disposeLoader();
   }
-
   activeCommentLoaders.clear();
 });
 
 document.addEventListener("astro:page-load", initCommentLoaders);
-document.addEventListener("astro:after-swap", initCommentLoaders);
-
 initCommentLoaders();

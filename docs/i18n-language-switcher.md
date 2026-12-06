@@ -22,7 +22,7 @@
 <LanguageSwitcher override={{ en: "/en/about/", "zh-CN": "/about/" }} />
 ```
 
-- 文章页：[PostDetails.astro](../src/layouts/PostDetails.astro) 按 `originalTitle` 查找非草稿译文并覆盖目标；未命中时，默认逻辑指向目标语言的「暂无译文」页面。该查找不单独检查发布时间，仍需确认目标页面实际可用。
+- 文章页：[PostDetails.astro](../src/layouts/PostDetails.astro) 优先从生成的双语映射读取对应语言路径，未命中时按 `originalTitle` 实时查找非草稿译文；仍未命中时，默认逻辑指向目标语言的「暂无译文」页面。因此新增或修改文章配对后需同步运行映射生成并确认目标页面可用。
 - 标签详情页：[getTagSwitchOverride.ts](../src/utils/getTagSwitchOverride.ts) 处理已翻译 / 共享标签；不存在对应标签时回退到目标语言标签索引。
 - 默认 URL 逻辑不检查目标页面是否存在。新增页面、列表分页或路径规则时，应确认对应静态路由及需要的 `switchOverride`，不能只替换语言前缀。
 - 当前查询参数与 hash 会在目标 URL 未自带相应部分时补全；「暂无译文」页的目标参数应保持其自身语义。

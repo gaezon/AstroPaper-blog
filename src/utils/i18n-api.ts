@@ -64,15 +64,7 @@ export async function createLocalizedPostOgResponse(
   }
 
   try {
-    let entry = props as BlogEntry | undefined;
-
-    if (!entry) {
-      const posts = await getBlogPosts(locale);
-      entry = posts.find(p => {
-        const path = getPath(p.id, p.filePath, false, p.data.slug);
-        return !p.data.ogImage && path === requestedSlug;
-      });
-    }
+    const entry = props as BlogEntry | undefined;
 
     if (!entry) {
       return new Response(null, { status: 404, statusText: "Not found" });

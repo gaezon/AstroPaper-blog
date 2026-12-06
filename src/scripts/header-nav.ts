@@ -5,6 +5,34 @@
 
 type NavWithCleanup = HTMLElement & { __headerNavCleanup?: () => void };
 
+export function isVisibleFocusable(element: Element): boolean {
+  if (typeof HTMLElement !== "undefined" && !(element instanceof HTMLElement)) {
+    return false;
+  }
+
+  const htmlEl = element as HTMLElement;
+  if (
+    htmlEl.hasAttribute("disabled") ||
+    htmlEl.getAttribute("aria-hidden") === "true"
+  ) {
+    return false;
+  }
+
+  if (typeof htmlEl.checkVisibility === "function") {
+    return htmlEl.checkVisibility({
+      checkOpacity: false,
+      checkVisibilityCSS: true,
+    });
+  }
+
+  const style = window.getComputedStyle(htmlEl);
+  return (
+    style.display !== "none" &&
+    style.visibility !== "hidden" &&
+    htmlEl.getClientRects().length > 0
+  );
+}
+
 function toggleNav() {
   const menuBtn = document.querySelector<HTMLButtonElement>("#menu-btn");
   const menuNav = document.querySelector<NavWithCleanup>("#nav-menu");
@@ -119,37 +147,13 @@ function toggleNav() {
     }
   };
 
-  const isVisibleFocusable = (element: Element) => {
-    if (!(element instanceof HTMLElement)) return false;
-    if (
-      element.hasAttribute("disabled") ||
-      element.getAttribute("aria-hidden") === "true"
-    ) {
-      return false;
-    }
-
-    if (typeof element.checkVisibility === "function") {
-      return element.checkVisibility({
-        checkOpacity: false,
-        checkVisibilityCSS: true,
-      });
-    }
-
-    const style = window.getComputedStyle(element);
-    return (
-      style.display !== "none" &&
-      style.visibility !== "hidden" &&
-      element.getClientRects().length > 0
-    );
-  };
+  const isMenuOpen = () =>
+    mobileQuery.matches && menuBtn.getAttribute("aria-expanded") === "true";
 
   const getFocusableElements = () =>
     Array.from(
       menuPanel.querySelectorAll<HTMLElement>(focusableSelector)
     ).filter(isVisibleFocusable);
-
-  const isMenuOpen = () =>
-    mobileQuery.matches && menuBtn.getAttribute("aria-expanded") === "true";
 
   const trapMenuFocus = (event: KeyboardEvent) => {
     if (event.key !== "Tab") return;
@@ -215,7 +219,9 @@ function toggleNav() {
   };
 }
 
-toggleNav();
+if (typeof document !== "undefined") {
+  toggleNav();
 
-// Runs on view transitions navigation
-document.addEventListener("astro:after-swap", toggleNav);
+  // Runs on view transitions navigation
+  document.addEventListener("astro:after-swap", toggleNav);
+}

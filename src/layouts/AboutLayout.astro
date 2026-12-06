@@ -4,7 +4,9 @@ import Footer from "@/components/Footer.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
 import Layout from "./Layout.astro";
 import "@/styles/typography.css";
-import { SITE } from "@/config";
+import { getCurrentLocale } from "@/i18n/utils";
+import { normalizeBlogLocale } from "@/utils/blog-locale";
+import { getLocalizedSiteTitle } from "@/utils/i18n-pages";
 
 export interface Props {
   frontmatter: {
@@ -14,10 +16,11 @@ export interface Props {
 }
 
 const { frontmatter } = Astro.props;
+const currentLocale = normalizeBlogLocale(getCurrentLocale(Astro));
 ---
 
 <Layout
-  title={`${frontmatter.title} | ${SITE.title}`}
+  title={`${frontmatter.title} | ${getLocalizedSiteTitle(currentLocale)}`}
   description={frontmatter.description}
 >
   <Header />

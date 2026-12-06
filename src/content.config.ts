@@ -2,9 +2,9 @@ import { defineCollection, type SchemaContext } from "astro:content";
 import { z } from "astro/zod";
 import { glob } from "astro/loaders";
 import { SITE } from "@/config";
-import { POST_GLOB_EXT } from "@/utils/post-extensions";
+import { BLOG_PATH, POST_GLOB_EXT } from "@/utils/post-extensions";
 
-export const BLOG_PATH = "src/data/blog";
+export { BLOG_PATH };
 
 function createBlogSchema(localeDefault: string) {
   return ({ image }: SchemaContext) =>

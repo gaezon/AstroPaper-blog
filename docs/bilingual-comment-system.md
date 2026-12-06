@@ -17,24 +17,20 @@ title: "English article title"
 originalTitle: "中文原文标题"
 ```
 
-当前有两条独立的处理链：
+当前配对统一由构建期映射驱动：
 
-| 用途         | 来源与行为                                                                                                                  |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| 构建期映射   | [auto-discover-bilingual.ts](../scripts/auto-discover-bilingual.ts) 优先按 `originalTitle` 匹配，再以 slug/title 相似度兜底 |
-| 文章语言切换 | [PostDetails.astro](../src/layouts/PostDetails.astro) 直接查找非草稿文章，使用 `en.originalTitle === zh.title` 生成目标链接 |
+| 用途         | 来源与行为                                                                                                                    |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| 构建期映射   | [auto-discover-bilingual.ts](../scripts/auto-discover-bilingual.ts) 递归扫描非草稿文章并按 `originalTitle` / `title` 精确配对 |
+| 文章语言切换 | [PostDetails.astro](../src/layouts/PostDetails.astro) 优先读取生成的映射，未命中时再按 `originalTitle` 实时查找非草稿译文     |
 
-因此，相似度配对成功不能证明文章语言切换正确。页面查找只过滤 `draft`，不单独检查 `pubDatetime`；维护内容时使用明确的 `originalTitle`，并确认译文目标路由实际可用。
-
-生成器扫描 `src/data/blog/` 与 `src/data/blog/en/` 的直接 `.md`、`.mdx` 文件，忽略以下划线开头的文件；当前不会过滤 `draft`。相似度得分为 slug 的 70% 加标题的 30%，须大于 `0.6` 才匹配。得分低于 `0.8` 的结果会在普通本地运行中提示人工检查；CI / production 模式会抑制这些日志。
+生成器递归扫描 `src/data/blog/` 与 `src/data/blog/en/` 下的非草稿 `.md`、`.mdx` 文件，忽略以 `.` 开头的隐藏目录及以 `_` 开头的文件；它不单独检查 `pubDatetime`，维护内容时使用明确的 `originalTitle`，并确认译文目标路由实际可用。
 
 ## 生成产物与兼容路径
 
 [bilingualMapping.ts](../src/utils/generated/bilingualMapping.ts) 由脚本生成，包含：
 
-- `dynamicSlugMapping`：英文 slug 到中文 slug。
-- `unifiedCommentPaths`：配对页面路径、共享评论路径、匹配类型与置信度。
-- `mappingMetadata`：生成时间与配对统计。
+- `unifiedCommentPaths`：按中文标题索引配对文章的 `zhPath` 与 `enPath`。
 
 不要手工修改产物。修改文章标题、slug 或配对逻辑后运行：
 
@@ -44,7 +40,7 @@ pnpm generate:bilingual-mapping
 
 `pnpm build` 与 `pnpm build:strict` 已包含此步骤。审阅生成差异时，确认配对、大小写和尾部斜杠符合现有页面路径。
 
-[Comment.astro](../src/components/Comment.astro) 为兼容历史评论，优先使用映射中的中文文章路径 `zhPath`，其次为 `enPath`，最后才使用 `unifiedCommentPath`。未命中映射时，组件按 `originalTitle`，或标题 / 内容 ID 生成 `/comments/<slug>/`。已有评论的文章改名或改 slug 时，需要核对最终 `data-comment-path`，避免把评论指向新的讨论串。
+[Comment.astro](../src/components/Comment.astro) 为兼容历史评论，优先使用映射中的中文文章路径 `zhPath`。未命中映射时，组件按 `originalTitle`，或标题 / 内容 ID 生成 `/comments/<slug>/`。已有评论的文章改名或改 slug 时，需要核对最终 `data-comment-path`，避免把评论指向新的讨论串。
 
 同一映射还被 [astro.config.ts](../astro.config.ts)、[Layout.astro](../src/layouts/Layout.astro) 和 [article-view-paths.ts](../src/utils/article-view-paths.ts) 用于站点地图、页面关联及浏览量路径归并，变更时应检查这些使用方。
 

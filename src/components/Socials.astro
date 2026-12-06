@@ -3,16 +3,11 @@ import { SOCIALS } from "@/constants";
 import LinkButton from "./LinkButton.astro";
 import { t } from "@/i18n/utils";
 
-export interface Props {
-  centered?: boolean;
-}
-
-const { centered = false } = Astro.props;
 const tr = (key: string, params?: Record<string, string | number>) =>
   t(Astro, key, params);
 ---
 
-<div class:list={["flex-wrap justify-center gap-1", { flex: centered }]}>
+<div class="flex-wrap justify-center gap-1">
   {SOCIALS.map(social => {
     const label =
       social.name === "Mail"

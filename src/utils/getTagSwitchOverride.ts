@@ -1,9 +1,9 @@
 import type { AstroGlobal } from "astro";
-import { getCollection, type CollectionEntry } from "astro:content";
+import type { CollectionEntry } from "astro:content";
 import { getCurrentLocale } from "@/i18n/utils";
 import type { BlogLocale } from "@/utils/blog-locale";
+import { getBlogPosts } from "@/utils/i18n-pages";
 import { slugifyStr } from "@/utils/slugify";
-import postFilter from "@/utils/postFilter";
 
 type OverrideMap = Record<string, string | undefined>;
 type BlogEntry = CollectionEntry<"blog">;
@@ -78,8 +78,7 @@ function normalizeSegments(
 }
 
 async function buildTagSlugSet(locale: BlogLocale): Promise<Set<string>> {
-  const collection = locale === "en" ? "blog-en" : "blog";
-  const posts = (await getCollection(collection)).filter(postFilter);
+  const posts = await getBlogPosts(locale);
   const slugSet = new Set<string>();
 
   for (const post of posts) {
@@ -143,7 +142,7 @@ function getBestMappings(
   return resolved;
 }
 
-function getLcsAnchors(source: string[], target: string[]): string[] {
+export function getLcsAnchors(source: string[], target: string[]): string[] {
   const dp = Array.from({ length: source.length + 1 }, () =>
     Array<number>(target.length + 1).fill(0)
   );
@@ -179,7 +178,10 @@ function getLcsAnchors(source: string[], target: string[]): string[] {
   return anchors;
 }
 
-function alignTagSegments(sourceTags: string[], targetTags: string[]) {
+export function alignTagSegments(
+  sourceTags: string[],
+  targetTags: string[]
+): Array<[string, string]> {
   const anchors = getLcsAnchors(sourceTags, targetTags);
   const pairs: Array<[string, string]> = [];
 
@@ -219,9 +221,16 @@ function getSlugTags(entry: BlogEntry | BlogEnEntry): string[] {
   return (entry.data.tags ?? []).map(tag => slugifyStr(tag)).filter(Boolean);
 }
 
+export function resetTagSwitchCaches(): void {
+  bilingualTagMapsPromise = undefined;
+  tagSlugSetCache.clear();
+}
+
 async function buildBilingualTagMaps(): Promise<BilingualTagMaps> {
-  const zhPosts = (await getCollection("blog")).filter(postFilter);
-  const enPosts = (await getCollection("blog-en")).filter(postFilter);
+  const [zhPosts, enPosts] = await Promise.all([
+    getBlogPosts("zh-CN") as Promise<BlogEntry[]>,
+    getBlogPosts("en") as Promise<BlogEnEntry[]>,
+  ]);
 
   const enByOriginalTitle = new Map<string, BlogEnEntry>();
   for (const post of enPosts) {

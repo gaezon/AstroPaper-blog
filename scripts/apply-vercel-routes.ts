@@ -1,6 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { UMAMI } from "../src/config/umami";
 import { SECURITY_HEADERS } from "../src/utils/http-headers";
 
 type VercelRoute = {
@@ -31,8 +32,8 @@ export const SECURITY_HEADERS_ROUTE = {
 } as const satisfies VercelRoute;
 
 export const ARTICLE_VIEWS_REWRITE_ROUTE = {
-  src: "^/api/article-views/$",
-  dest: "https://umami.gaazeon.com/api/public/article-views",
+  src: `^${UMAMI.articleViewsProxyPath}$`,
+  dest: `${UMAMI.origin}${UMAMI.articleViewsPath}`,
   headers: {
     "CDN-Cache-Control": "public, max-age=1800, stale-while-revalidate=21600",
   },
@@ -172,38 +173,22 @@ export function applySecurityHeaders(config: VercelConfig): VercelConfig {
   };
 }
 
-const isAstroCacheRoute = (route: VercelRoute) =>
-  typeof route.src === "string" &&
-  route.src.startsWith("^/_astro/") &&
-  route.continue === true &&
-  !!route.headers &&
-  Object.keys(route.headers).some(key => key.toLowerCase() === "cache-control");
-
-/**
- * The Astro Vercel adapter emits its immutable cache-control route for
- * hashed /_astro/ assets after the `handle: "filesystem"` marker. Routes in
- * that phase only run when the filesystem does NOT match, so the header never
- * applies to the very files it targets (production serves them with Vercel's
- * default max-age=0). Hoist the route into the main phase, where header
- * routes with `continue: true` apply before filesystem serving.
- */
-export function hoistAstroCacheRoute(config: VercelConfig): VercelConfig {
-  const cacheRouteIndex = config.routes.findIndex(isAstroCacheRoute);
-  const filesystemIndex = config.routes.findIndex(
+function insertBeforeFilesystem(
+  config: VercelConfig,
+  routeToInsert: VercelRoute
+): VercelConfig {
+  const routes = config.routes.filter(
+    route => !hasSameRouteShape(route, routeToInsert)
+  );
+  const filesystemIndex = routes.findIndex(
     route => route.handle === "filesystem"
   );
 
-  if (
-    cacheRouteIndex === -1 ||
-    filesystemIndex === -1 ||
-    cacheRouteIndex < filesystemIndex
-  ) {
-    return config;
+  if (filesystemIndex === -1) {
+    throw new Error("Could not find Vercel filesystem route.");
   }
 
-  const routes = [...config.routes];
-  const [cacheRoute] = routes.splice(cacheRouteIndex, 1);
-  routes.splice(filesystemIndex, 0, cacheRoute);
+  routes.splice(filesystemIndex, 0, routeToInsert);
 
   return {
     ...config,
@@ -212,43 +197,11 @@ export function hoistAstroCacheRoute(config: VercelConfig): VercelConfig {
 }
 
 export function applyArticleViewsRewrite(config: VercelConfig): VercelConfig {
-  const routes = config.routes.filter(
-    route => !hasSameRouteShape(route, ARTICLE_VIEWS_REWRITE_ROUTE)
-  );
-  const filesystemIndex = routes.findIndex(
-    route => route.handle === "filesystem"
-  );
-
-  if (filesystemIndex === -1) {
-    throw new Error("Could not find Vercel filesystem route.");
-  }
-
-  routes.splice(filesystemIndex, 0, ARTICLE_VIEWS_REWRITE_ROUTE);
-
-  return {
-    ...config,
-    routes,
-  };
+  return insertBeforeFilesystem(config, ARTICLE_VIEWS_REWRITE_ROUTE);
 }
 
 export function applyHtmlDocumentCache(config: VercelConfig): VercelConfig {
-  const routes = config.routes.filter(
-    route => !hasSameRouteShape(route, HTML_DOCUMENT_CACHE_ROUTE)
-  );
-  const filesystemIndex = routes.findIndex(
-    route => route.handle === "filesystem"
-  );
-
-  if (filesystemIndex === -1) {
-    throw new Error("Could not find Vercel filesystem route.");
-  }
-
-  routes.splice(filesystemIndex, 0, HTML_DOCUMENT_CACHE_ROUTE);
-
-  return {
-    ...config,
-    routes,
-  };
+  return insertBeforeFilesystem(config, HTML_DOCUMENT_CACHE_ROUTE);
 }
 
 const NON_ASCII = /[^\x00-\x7F]/;
@@ -311,7 +264,6 @@ export function encodeNonAsciiRedirects(config: VercelConfig): VercelConfig {
 export function applyVercelRoutesConfig(config: VercelConfig): VercelConfig {
   const steps = [
     applySecurityHeaders,
-    hoistAstroCacheRoute,
     applyHtmlDocumentCache,
     applyArticleViewsRewrite,
     applyLocalized404Routes,

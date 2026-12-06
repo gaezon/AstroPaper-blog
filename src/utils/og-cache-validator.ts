@@ -1,6 +1,12 @@
 import os from "node:os";
 import path from "node:path";
 
+export const DEFAULT_OG_CACHE_DIR = path.resolve(
+  process.cwd(),
+  "tmp",
+  "og-image-cache"
+);
+
 /**
  * 校验并返回安全的磁盘缓存目录绝对路径。
  * 强力安全保障：

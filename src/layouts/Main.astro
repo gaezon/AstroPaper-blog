@@ -42,13 +42,4 @@ const backUrl = SITE.showBackButton ? Astro.url.pathname : "/";
   <slot />
 </main>
 
-<script>
-  document.addEventListener("astro:page-load", () => {
-    const mainContent: HTMLElement | null =
-      document.querySelector("#main-content");
-    const backUrl = mainContent?.dataset?.backurl;
-    if (backUrl) {
-      sessionStorage.setItem("backUrl", backUrl);
-    }
-  });
-</script>
+<script src="@/scripts/back-navigation.ts"></script>

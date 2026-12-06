@@ -1,27 +1,8 @@
 ---
-import { getLangTag } from "@/i18n/utils";
+import { getLangTag, t } from "@/i18n/utils";
 import { TWIKOO_SCRIPT_URL } from "@/config/twikoo";
+import { unifiedCommentPaths } from "@/utils/generated/bilingualMapping";
 import type { CollectionEntry } from "astro:content";
-
-// Try to import dynamically generated mapping (Phase II)
-let unifiedPaths: Record<
-  string,
-  {
-    zhPath: string;
-    enPath: string;
-    unifiedCommentPath: string;
-    confidence: number;
-    matchType: string;
-  }
-> | null = null;
-
-try {
-  const mappingModule = await import("@/utils/generated/bilingualMapping.ts");
-  unifiedPaths = mappingModule.unifiedCommentPaths;
-} catch {
-  // If dynamic mapping doesn't exist, fall back to originalTitle method (Phase I)
-  // Silent fallback for CI environments
-}
 
 interface Props {
   post?: CollectionEntry<"blog" | "blog-en">;
@@ -29,64 +10,17 @@ interface Props {
 
 const { post } = Astro.props;
 const langTag = getLangTag(Astro);
-const twikooPlaceholder =
-  langTag === "zh-CN"
-    ? "可输入 QQ 邮箱显示 QQ 头像，也可匿名评论。"
-    : "Enter a QQ email to show a QQ avatar, or comment anonymously.";
+const tr = (key: string) => t(Astro, key);
 
-// Generate a unified comment ID with fallback hierarchy
-const getCommentId = () => {
-  if (!post) return null;
-
-  // Phase II: Prefer unified path from the dynamic mapping
-  const lookupKey = post.data.originalTitle || post.data.title;
-  if (unifiedPaths && lookupKey) {
-    const unifiedInfo = unifiedPaths[lookupKey];
-    if (unifiedInfo) {
-      return lookupKey;
-    }
-  }
-
-  // Phase I: Use originalTitle as the unified identifier
-  if (post.data.originalTitle) {
-    return post.data.originalTitle;
-  }
-
-  // Fallback: Use title or file ID
-  return post.data.title || post.id;
-};
-
-const commentId = getCommentId();
-
-// Generate a comment path with automatic mapping
-// Prefer historical canonical paths (zh/en) for backward compatibility
 const getCommentPath = () => {
   if (!post) return null;
 
-  // Phase II: Use dynamically generated mapping; prefer historical page paths (compatible with old comments)
   const lookupKey = post.data.originalTitle || post.data.title;
-  if (unifiedPaths && lookupKey) {
-    const unifiedInfo = unifiedPaths[lookupKey];
-    if (unifiedInfo) {
-      // Compatibility strategy: prefer Chinese path (most existing comments), otherwise English path
-      if (unifiedInfo.zhPath) return unifiedInfo.zhPath;
-      if (unifiedInfo.enPath) return unifiedInfo.enPath;
-      if (unifiedInfo.unifiedCommentPath) return unifiedInfo.unifiedCommentPath;
-    }
+  if (lookupKey && unifiedCommentPaths[lookupKey]?.zhPath) {
+    return unifiedCommentPaths[lookupKey].zhPath;
   }
 
-  // Phase I: Generate a unified path based on originalTitle (when no dynamic mapping)
-  if (post.data.originalTitle) {
-    // Create a URL-friendly slug from originalTitle
-    const unifiedSlug = post.data.originalTitle
-      .toLowerCase()
-      .replace(/[^a-z0-9\u4e00-\u9fa5]+/g, "-")
-      .replace(/^-+|-+$/g, "");
-    return `/comments/${unifiedSlug}/`;
-  }
-
-  // Fallback: Generate a default path
-  const fallbackId = post.data.title || post.id;
+  const fallbackId = lookupKey || post.id;
   const fallbackSlug = fallbackId
     .toLowerCase()
     .replace(/[^a-z0-9\u4e00-\u9fa5]+/g, "-")
@@ -95,14 +29,7 @@ const getCommentPath = () => {
 };
 
 const commentPath = getCommentPath();
-const commentLoadTriggerLabel =
-  langTag === "zh-CN" ? "点击加载评论" : "Load comments";
-const commentAutoLoadHint =
-  langTag === "zh-CN"
-    ? "或滚动到评论区附近自动加载"
-    : "Or scroll near this section to load automatically";
-const commentLoadingMessage =
-  langTag === "zh-CN" ? "正在加载评论..." : "Loading comments...";
+const commentLoadTriggerLabel = tr("comment.loadTrigger");
 const twikooObserverOffset = 400;
 ---
 
@@ -116,10 +43,10 @@ of the page, and browsers drop unused preconnect sockets after ~10s. -->
   data-comment-root="true"
   data-twikoo-src={TWIKOO_SCRIPT_URL}
   data-lang-tag={langTag}
-  data-twikoo-placeholder={twikooPlaceholder}
-  data-comment-id={commentId ?? ""}
+  data-twikoo-placeholder={tr("comment.placeholder")}
   data-comment-path={commentPath ?? ""}
-  data-comment-loading={commentLoadingMessage}
+  data-comment-loading={tr("comment.loading")}
+  data-comment-error={tr("comment.loadError")}
   data-twikoo-observer-offset={String(twikooObserverOffset)}
   class="min-h-[140px]"
 >
@@ -135,7 +62,7 @@ of the page, and browsers drop unused preconnect sockets after ~10s. -->
     >
       {commentLoadTriggerLabel}
     </button>
-    <p>{commentAutoLoadHint}</p>
+    <p>{tr("comment.autoLoadHint")}</p>
   </div>
 </div>
 

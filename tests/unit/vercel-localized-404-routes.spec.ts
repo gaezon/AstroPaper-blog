@@ -5,9 +5,9 @@ import {
   applyLocalized404Routes,
   applyArticleViewsRewrite,
   applyHtmlDocumentCache,
+  applySecurityHeaders,
   applyVercelRoutesConfig,
   encodeNonAsciiRedirects,
-  hoistAstroCacheRoute,
   ARTICLE_VIEWS_REWRITE_ROUTE,
   HTML_DOCUMENT_CACHE_ROUTE,
   HTML_DOCUMENT_CACHE_PATH_PATTERN,
@@ -16,7 +16,7 @@ import {
 } from "../../scripts/apply-vercel-routes";
 
 const astroCacheRoute = {
-  src: "^/_astro/(.*)$",
+  src: "^/_astro(?:/(.*))$",
   headers: {
     "cache-control": "public, max-age=31536000, immutable",
   },
@@ -63,40 +63,80 @@ describe("applyLocalized404Routes", () => {
   });
 });
 
-describe("hoistAstroCacheRoute", () => {
-  it("moves the adapter's cache route from the filesystem phase into the main phase", () => {
-    const config = {
-      version: 3,
-      routes: [
-        { handle: "filesystem" },
-        astroCacheRoute,
-        { src: "^/.*$", dest: "/404.html", status: 404 },
-      ],
-    };
-
-    expect(hoistAstroCacheRoute(config).routes).toEqual([
-      astroCacheRoute,
-      { handle: "filesystem" },
-      { src: "^/.*$", dest: "/404.html", status: 404 },
-    ]);
-  });
-
-  it("stays idempotent when the cache route is already in the main phase", () => {
-    const config = {
-      version: 3,
-      routes: [astroCacheRoute, { handle: "filesystem" }],
-    };
-
-    expect(hoistAstroCacheRoute(config).routes).toEqual(config.routes);
-  });
-
-  it("leaves configs without a cache route untouched", () => {
+describe("applySecurityHeaders", () => {
+  it("prepends SECURITY_HEADERS_ROUTE when absent", () => {
     const config = {
       version: 3,
       routes: [{ handle: "filesystem" }],
     };
 
-    expect(hoistAstroCacheRoute(config).routes).toEqual(config.routes);
+    expect(applySecurityHeaders(config).routes).toEqual([
+      SECURITY_HEADERS_ROUTE,
+      { handle: "filesystem" },
+    ]);
+  });
+
+  it("upgrades legacy routes missing Link while preserving extra platform headers", () => {
+    const legacyRoute = {
+      src: "^/(.*)$",
+      continue: true,
+      headers: {
+        ...Object.fromEntries(
+          Object.entries(SECURITY_HEADERS_ROUTE.headers).filter(
+            ([key]) => key !== "Link"
+          )
+        ),
+        "x-platform-header": "keep-me",
+      },
+    };
+
+    expect(
+      applySecurityHeaders({
+        version: 3,
+        routes: [legacyRoute, { handle: "filesystem" }],
+      }).routes
+    ).toEqual([
+      {
+        ...SECURITY_HEADERS_ROUTE,
+        headers: {
+          "x-platform-header": "keep-me",
+          ...SECURITY_HEADERS_ROUTE.headers,
+        },
+      },
+      { handle: "filesystem" },
+    ]);
+  });
+
+  it("deduplicates case-variant security headers when upgrading", () => {
+    const lowercasedRoute = {
+      src: "^/(.*)$",
+      continue: true,
+      headers: {
+        ...Object.fromEntries(
+          Object.entries(SECURITY_HEADERS_ROUTE.headers).map(([key, value]) => [
+            key.toLowerCase(),
+            value,
+          ])
+        ),
+        "x-extra-header": "preserved",
+      },
+    };
+
+    expect(
+      applySecurityHeaders({
+        version: 3,
+        routes: [lowercasedRoute, { handle: "filesystem" }],
+      }).routes
+    ).toEqual([
+      {
+        ...SECURITY_HEADERS_ROUTE,
+        headers: {
+          "x-extra-header": "preserved",
+          ...SECURITY_HEADERS_ROUTE.headers,
+        },
+      },
+      { handle: "filesystem" },
+    ]);
   });
 });
 
@@ -225,12 +265,12 @@ describe("applyArticleViewsRewrite", () => {
 });
 
 describe("applyVercelRoutesConfig", () => {
-  it("inserts security headers, hoists asset cache, caches HTML, and localizes 404 routes", () => {
+  it("inserts security headers, caches HTML, proxies views, and localizes 404 routes", () => {
     const config = {
       version: 3,
       routes: [
-        { handle: "filesystem" },
         astroCacheRoute,
+        { handle: "filesystem" },
         { src: "^/.*$", dest: "/404.html", status: 404 },
       ],
     };

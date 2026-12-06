@@ -4,11 +4,11 @@
 
 ## 工作流职责
 
-| 工作流                                                   | 触发条件                                 | 检查或产物                                                      |
-| -------------------------------------------------------- | ---------------------------------------- | --------------------------------------------------------------- |
-| [CI](../.github/workflows/ci.yml)                        | `main` push、PR 打开/更新/重开、复用调用 | lint、format、Vitest、Twikoo SRI、严格构建、Playwright、sitemap |
-| [Preview](../.github/workflows/deploy-preview.yml)       | 同仓库 PR 打开/更新/重开，或手动触发     | 严格构建、上传预构建产物、更新 PR 预览链接                      |
-| [Production](../.github/workflows/deploy-production.yml) | `main` push，或在 `main` 手动触发        | 严格构建、上传生产产物                                          |
+| 工作流                                                   | 触发条件                                 | 检查或产物                                          |
+| -------------------------------------------------------- | ---------------------------------------- | --------------------------------------------------- |
+| [CI](../.github/workflows/ci.yml)                        | `main` push、PR 打开/更新/重开、复用调用 | lint、format、Vitest、严格构建、Playwright、sitemap |
+| [Preview](../.github/workflows/deploy-preview.yml)       | 同仓库 PR 打开/更新/重开，或手动触发     | 严格构建、上传预构建产物、更新 PR 预览链接          |
+| [Production](../.github/workflows/deploy-production.yml) | `main` push，或在 `main` 手动触发        | 严格构建、上传生产产物                              |
 
 三个工作流都使用 `ubuntu-latest`、Node 24 和锁文件安装。GitHub Actions 中 Mermaid 使用系统 Chrome，路径通过 `MERMAID_CHROMIUM_EXECUTABLE_PATH` 指定；详情见 [Mermaid](mermaid-rendering.md)。
 
@@ -26,10 +26,11 @@ Preview 与 CI 独立运行，预览成功不代表 CI 已通过。fork PR 不�
 
 [`scripts/apply-vercel-routes.ts`](../scripts/apply-vercel-routes.ts) 在 Astro 构建后更新 `.vercel/output/config.json`：
 
-- 应用 [`src/utils/http-headers.ts`](../src/utils/http-headers.ts) 中的安全与发现响应头。
-- 将哈希静态资源缓存规则移至文件系统匹配前，并为 HTML 设置浏览器重验证及 CDN 缓存。
+- 应用、合并并升级 [`src/utils/http-headers.ts`](../src/utils/http-headers.ts) 中的安全与发现响应头（保留平台附加的额外响应头）。
+- 依赖 `@astrojs/vercel` 已在 `filesystem` 之前输出 `/_astro/*` 的 `immutable` 缓存路由，同时为 HTML 文档路由设置浏览器重验证及 CDN 缓存。
 - 转发 `/api/article-views/` 到外部 Umami 服务并配置 CDN 缓存。
 - 为 `/en/` 下的缺失页面选择英文 404，其余使用默认 404，保留 HTTP 404 状态。
+- 为包含非 ASCII 字符的重定向规则补齐 percent-encoded 匹配与 `Location` 编码。
 
 Pagefind 随后为 `.vercel/output/static/` 建立搜索索引。不要直接编辑构建输出；更新源配置或后处理脚本再构建。
 

@@ -3,23 +3,30 @@ import { getRelativeLocaleUrl } from "astro:i18n";
 import { getCollection } from "astro:content";
 import { SITE } from "@/config";
 import type { BlogLocale } from "@/utils/blog-locale";
+import { getPath } from "@/utils/getPath";
 import getPostsByTag from "@/utils/getPostsByTag";
 import getSortedPosts from "@/utils/getSortedPosts";
 import getUniqueTags from "@/utils/getUniqueTags";
+import postFilter from "@/utils/postFilter";
 import { ensureTrailingSlash } from "@/utils/url";
 
 // Keep this module focused on locale-aware page and path helpers.
-export type BlogCollectionName = "blog" | "blog-en";
+type BlogCollectionName = "blog" | "blog-en";
 
-export function getBlogCollectionName(locale: BlogLocale): BlogCollectionName {
+function getBlogCollectionName(locale: BlogLocale): BlogCollectionName {
   return locale === "en" ? "blog-en" : "blog";
 }
 
 export async function getBlogPosts(locale: BlogLocale) {
-  return getCollection(
-    getBlogCollectionName(locale),
-    ({ data }) => !data.draft
-  );
+  return getCollection(getBlogCollectionName(locale), postFilter);
+}
+
+export async function getPostDetailStaticPaths(locale: BlogLocale) {
+  const posts = getSortedPosts(await getBlogPosts(locale));
+  return posts.map(post => ({
+    params: { slug: getPath(post.id, post.filePath, false, post.data.slug) },
+    props: { post, posts },
+  }));
 }
 
 export async function getPaginatedPostPaths(

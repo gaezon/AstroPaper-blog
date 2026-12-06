@@ -81,7 +81,7 @@ h6 {
 /* Mermaid diagrams */
 picture > img[id^="mermaid-"],
 picture > source[id^="mermaid-"],
-svg[id^="mermaid-"] {
+:not(.mermaid-dev-preview) > svg[id^="mermaid-"] {
   @apply mx-auto my-6;
 }
 

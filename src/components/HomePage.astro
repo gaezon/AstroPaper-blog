@@ -41,7 +41,13 @@ const pageDescription = t(Astro, "site.description");
   enableLocaleRedirect={currentLocale === "zh-CN"}
 >
   <Header />
-  <main id="main-content" tabindex="-1" data-layout="index" class="my-1">
+  <main
+    id="main-content"
+    tabindex="-1"
+    data-layout="index"
+    data-backurl={SITE.showBackButton ? Astro.url.pathname : undefined}
+    class="my-1"
+  >
     <section id="hero" class="pt-8 pb-6">
       <div class="flex items-center gap-2">
         <h1
@@ -137,18 +143,4 @@ const pageDescription = t(Astro, "site.description");
   <Footer />
 </Layout>
 
-<script>
-  import { ensureTrailingSlash, sanitizePath } from "@/utils/url";
-
-  document.addEventListener("astro:page-load", () => {
-    const indexLayout = (document.querySelector("#main-content") as HTMLElement)
-      ?.dataset?.layout;
-
-    if (indexLayout) {
-      const backUrl = ensureTrailingSlash(
-        sanitizePath(window.location.pathname)
-      );
-      sessionStorage.setItem("backUrl", backUrl);
-    }
-  });
-</script>
+<script src="@/scripts/back-navigation.ts"></script>

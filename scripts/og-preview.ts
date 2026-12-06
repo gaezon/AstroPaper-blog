@@ -1,33 +1,25 @@
 import { Resvg } from "@resvg/resvg-js";
 import fs from "node:fs/promises";
 import path from "node:path";
+import { SITE } from "../src/config";
 import postOgImage from "../src/utils/og-templates/post.js";
 
-function svgToPng(svg: string): Uint8Array {
-  const resvg = new Resvg(svg, { fitTo: { mode: "width", value: 1200 } });
-  return resvg.render().asPng();
-}
-
 async function main() {
-  const [titleArg, localeArg = "zh-CN", authorArg = "Gaazeon"] =
+  const [titleArg, localeArg = "zh-CN", authorArg = SITE.author] =
     process.argv.slice(2);
-  const title = titleArg ?? "Preview: IBM Plex Sans 渲染测试";
-  const locale = localeArg;
-  const author = authorArg;
+  const title = titleArg ?? "Preview: Newsreader & Noto Serif SC 渲染测试";
 
-  const fakePost = {
+  const svg = await postOgImage({
     data: {
       title,
-      author,
-      locale,
+      author: authorArg,
+      locale: localeArg,
     },
-  };
-
-  const svg = await postOgImage(fakePost);
-  const png = svgToPng(svg);
+  });
+  const png = new Resvg(svg).render().asPng();
 
   const outDir = path.resolve(process.cwd(), "tmp");
-  const outPath = path.join(outDir, `og-preview-${locale}.png`);
+  const outPath = path.join(outDir, `og-preview-${localeArg}.png`);
   await fs.mkdir(outDir, { recursive: true });
   await fs.writeFile(outPath, png);
   console.log(`OG preview written to: ${outPath}`);

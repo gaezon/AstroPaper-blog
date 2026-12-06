@@ -24,19 +24,11 @@ import {
   lightThemeColors,
 } from "./src/utils/mermaidTheme";
 import { unifiedCommentPaths } from "./src/utils/generated/bilingualMapping";
+import { buildBilingualPostMap } from "./src/utils/i18n-seo";
 
-// Create a lookup map for bilingual posts
-// Key: path without trailing slash
-// Value: { zh: string, en: string } paths with trailing slashes
-const bilingualPostMap = new Map<string, { zh: string; en: string }>();
-
-if (typeof unifiedCommentPaths === "object") {
-  Object.values(unifiedCommentPaths).forEach(({ zhPath, enPath }) => {
-    // Store paths without trailing slash for matching
-    bilingualPostMap.set(zhPath.replace(/\/$/, ""), { zh: zhPath, en: enPath });
-    bilingualPostMap.set(enPath.replace(/\/$/, ""), { zh: zhPath, en: enPath });
-  });
-}
+const bilingualPostMap = buildBilingualPostMap(
+  Object.values(unifiedCommentPaths)
+);
 
 // https://astro.build/config
 // Enable build-time Mermaid rendering only in GitHub Actions where a browser is available.

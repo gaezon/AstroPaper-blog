@@ -10,7 +10,7 @@ function splitPathAndSuffix(input: string): [string, string] {
   return [path, suffix];
 }
 
-export function ensureLeadingSlash(path: string): string {
+function ensureLeadingSlash(path: string): string {
   if (!path) return "/";
   return path.startsWith("/") ? path : `/${path}`;
 }

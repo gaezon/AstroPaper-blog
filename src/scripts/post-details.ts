@@ -38,8 +38,12 @@ function addHeadingLinks(article: HTMLElement) {
 
 /** Attaches copy buttons to code blocks in the document,
  * allowing users to copy code easily. */
-function attachCopyButtons(copyCodeLabel: string, copiedCodeLabel: string) {
-  const codeBlocks = Array.from(document.querySelectorAll("pre"));
+function attachCopyButtons(
+  article: HTMLElement,
+  copyCodeLabel: string,
+  copiedCodeLabel: string
+) {
+  const codeBlocks = Array.from(article.querySelectorAll("pre"));
 
   const copyCode = async (block: HTMLPreElement, button: HTMLButtonElement) => {
     const code = block.querySelector("code");
@@ -342,7 +346,7 @@ function initLightbox(article: HTMLElement, labels: LightboxLabels) {
   });
 
   article.addEventListener("keydown", e => {
-    if (e.key !== "Enter" && e.key !== " " && e.key !== "Spacebar") return;
+    if (e.key !== "Enter" && e.key !== " ") return;
     const image = triggerFromEvent(e);
     if (!image) return;
     e.preventDefault();
@@ -363,7 +367,7 @@ function initPostDetails() {
   } = article.dataset;
 
   addHeadingLinks(article);
-  attachCopyButtons(copyCodeLabel, copiedCodeLabel);
+  attachCopyButtons(article, copyCodeLabel, copiedCodeLabel);
   initLightbox(article, {
     zoomImage: zoomImageLabel,
     imagePreview: imagePreviewLabel,

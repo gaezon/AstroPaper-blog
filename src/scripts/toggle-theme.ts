@@ -4,10 +4,9 @@ type AstroBeforeSwapEvent = Event & {
   newDocument: Document;
 };
 
-const primaryColorScheme: Theme | "" = "";
 const storageKey = "theme";
 const themeMediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-const themeColorFallback: Record<Theme, string> = {
+const themeColorByMode: Record<Theme, string> = {
   light: "#fdfdfd",
   dark: "#212737",
 };
@@ -33,28 +32,11 @@ function writeStoredTheme(theme: Theme) {
   }
 }
 
-function clearStoredTheme() {
-  try {
-    localStorage.removeItem(storageKey);
-  } catch {
-    // noop
-  }
-}
-
-function getPreferredTheme(): Theme {
-  const currentTheme = readStoredTheme();
-  if (currentTheme) return currentTheme;
-
-  if (primaryColorScheme === "light" || primaryColorScheme === "dark") {
-    return primaryColorScheme;
-  }
-
-  return themeMediaQuery.matches ? "dark" : "light";
-}
-
 function getDocumentTheme(): Theme {
   const themeValue = document.documentElement.getAttribute("data-theme");
-  return isTheme(themeValue) ? themeValue : getPreferredTheme();
+  if (isTheme(themeValue)) return themeValue;
+
+  return readStoredTheme() ?? (themeMediaQuery.matches ? "dark" : "light");
 }
 
 let themeValue: Theme = getDocumentTheme();
@@ -75,19 +57,9 @@ function updateThemeButtonLabel() {
 }
 
 function updateThemeColorMeta() {
-  const fallbackColor = themeColorFallback[themeValue];
-  const bgColor =
-    document.body && window.getComputedStyle(document.body).backgroundColor;
-  const resolvedColor =
-    bgColor && bgColor !== "rgba(0, 0, 0, 0)" ? bgColor : fallbackColor;
-
   document
     .querySelector<HTMLMetaElement>("meta[name='theme-color']")
-    ?.setAttribute("content", resolvedColor);
-}
-
-function syncThemeColorAfterPaint() {
-  window.requestAnimationFrame(updateThemeColorMeta);
+    ?.setAttribute("content", themeColorByMode[themeValue]);
 }
 
 function updateMermaidMedia(theme: Theme) {
@@ -111,26 +83,17 @@ function reflectPreference() {
   );
 }
 
-function setPreference(persist = true) {
-  if (persist) {
-    writeStoredTheme(themeValue);
-  } else {
-    clearStoredTheme();
-  }
-
-  reflectPreference();
-}
-
 function handleThemeToggleClick() {
   themeValue = themeValue === "light" ? "dark" : "light";
-  setPreference();
+  writeStoredTheme(themeValue);
+  reflectPreference();
 }
 
 function bindThemeButton() {
   const themeBtn = document.querySelector<HTMLButtonElement>("#theme-btn");
-  if (!themeBtn) return;
-
-  if (themeBtn.getAttribute("data-theme-bound") === "true") return;
+  if (!themeBtn || themeBtn.getAttribute("data-theme-bound") === "true") {
+    return;
+  }
 
   themeBtn.setAttribute("data-theme-bound", "true");
   themeBtn.addEventListener("click", handleThemeToggleClick);
@@ -140,33 +103,23 @@ function initThemeFeature() {
   themeValue = getDocumentTheme();
   reflectPreference();
   bindThemeButton();
-  syncThemeColorAfterPaint();
 }
 
 initThemeFeature();
 
 document.addEventListener("astro:after-swap", initThemeFeature);
 
-if (document.readyState === "complete") {
-  syncThemeColorAfterPaint();
-} else {
-  window.addEventListener("load", syncThemeColorAfterPaint, { once: true });
-}
-
 document.addEventListener("astro:before-swap", event => {
   const { newDocument } = event as AstroBeforeSwapEvent;
-  const bgColor = document
-    .querySelector<HTMLMetaElement>("meta[name='theme-color']")
-    ?.getAttribute("content");
-
+  newDocument.documentElement.setAttribute("data-theme", themeValue);
   newDocument
     .querySelector<HTMLMetaElement>("meta[name='theme-color']")
-    ?.setAttribute("content", bgColor ?? themeColorFallback[themeValue]);
+    ?.setAttribute("content", themeColorByMode[themeValue]);
 });
 
 themeMediaQuery.addEventListener("change", event => {
   if (readStoredTheme()) return;
 
   themeValue = event.matches ? "dark" : "light";
-  setPreference(false);
+  reflectPreference();
 });

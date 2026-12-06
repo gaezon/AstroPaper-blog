@@ -1,23 +1,12 @@
 const PREFERRED_LOCALE_KEY = "preferred-locale";
 const cleanupFns: (() => void)[] = [];
 
-function scheduleMicrotask(callback: () => void): void {
-  if (typeof queueMicrotask === "function") {
-    queueMicrotask(callback);
-  } else {
-    Promise.resolve().then(callback);
-  }
-}
-
-if (typeof window !== "undefined") {
-  document.addEventListener("astro:before-swap", () => {
-    cleanupFns.forEach(fn => fn());
-    cleanupFns.length = 0;
-  });
-}
+document.addEventListener("astro:before-swap", () => {
+  cleanupFns.forEach(fn => fn());
+  cleanupFns.length = 0;
+});
 
 export function persistPreferredLocale(locale: string): boolean {
-  if (typeof window === "undefined") return false;
   try {
     window.localStorage.setItem(PREFERRED_LOCALE_KEY, locale);
     return true;
@@ -51,8 +40,6 @@ function openDropdown(dropdown: Element) {
 }
 
 function preserveCurrentUrlParts(dropdown: Element) {
-  if (typeof window === "undefined") return;
-
   const links = dropdown.querySelectorAll<HTMLAnchorElement>(
     ".lang-dropdown-item[data-base-href]"
   );
@@ -88,7 +75,7 @@ export function initLanguageSwitcher() {
       pointerDownDropdown = null;
       // Delay close to microtask so that the link's click handler
       // (and default navigation) fires before the dropdown is hidden.
-      scheduleMicrotask(() => {
+      queueMicrotask(() => {
         if (
           dropdown.getAttribute("data-open") === "true" &&
           !dropdown.contains(document.activeElement)
@@ -109,9 +96,9 @@ export function initLanguageSwitcher() {
   dropdowns.forEach(dropdown => {
     preserveCurrentUrlParts(dropdown);
 
-    const button = dropdown.querySelector(
+    const button = dropdown.querySelector<HTMLElement>(
       "[data-dropdown-toggle]"
-    ) as HTMLElement;
+    );
     if (!button) return;
 
     const localeLinks = dropdown.querySelectorAll<HTMLAnchorElement>(
@@ -157,8 +144,7 @@ export function initLanguageSwitcher() {
     };
 
     const pointerdownHandler: EventListener = e => {
-      const pointerEvent = e as PointerEvent;
-      const target = pointerEvent.target as Node | null;
+      const target = (e as PointerEvent).target as Node | null;
       pointerDownDropdown =
         target && dropdown.contains(target) ? dropdown : null;
     };

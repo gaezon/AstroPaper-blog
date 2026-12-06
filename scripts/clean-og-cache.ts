@@ -1,10 +1,10 @@
 import fs from "node:fs";
-import path from "node:path";
-import { validateAndGetDiskCacheDir } from "../src/utils/og-cache-validator";
+import {
+  DEFAULT_OG_CACHE_DIR,
+  validateAndGetDiskCacheDir,
+} from "../src/utils/og-cache-validator";
 
-const rawDir =
-  process.env.OG_IMAGE_CACHE_DIR ||
-  path.resolve(process.cwd(), "tmp", "og-image-cache");
+const rawDir = process.env.OG_IMAGE_CACHE_DIR || DEFAULT_OG_CACHE_DIR;
 const logPrefix = "clean-og:";
 
 try {

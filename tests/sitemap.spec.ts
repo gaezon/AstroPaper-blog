@@ -136,3 +136,64 @@ test.describe("Sitemap hreflang 验证", () => {
     }
   });
 });
+
+test.describe("Vercel 构建产物静态资源缓存契约", () => {
+  type VercelRoute = {
+    src?: string;
+    dest?: string;
+    status?: number;
+    handle?: string;
+    continue?: boolean;
+    headers?: Record<string, string>;
+  };
+
+  type VercelConfig = {
+    version: number;
+    routes: VercelRoute[];
+  };
+
+  test("真实 _astro 哈希静态资源在 filesystem 之前匹配 immutable cache-control", () => {
+    const configPath = path.resolve(".vercel/output/config.json");
+    const astroDir = path.resolve(".vercel/output/static/_astro");
+
+    expect(fs.existsSync(configPath)).toBe(true);
+    expect(fs.existsSync(astroDir)).toBe(true);
+
+    const assets = fs.readdirSync(astroDir);
+    const sampleJs = assets.find(name => name.endsWith(".js"));
+    const sampleCss = assets.find(name => name.endsWith(".css"));
+    expect(sampleJs).toBeDefined();
+    expect(sampleCss).toBeDefined();
+
+    const config = JSON.parse(
+      fs.readFileSync(configPath, "utf-8")
+    ) as VercelConfig;
+    const filesystemIndex = config.routes.findIndex(
+      route => route.handle === "filesystem"
+    );
+    expect(filesystemIndex).toBeGreaterThan(-1);
+
+    const preFilesystemRoutes = config.routes.slice(0, filesystemIndex);
+    const computePreFilesystemHeaders = (pathname: string) => {
+      const merged = new Map<string, string>();
+      for (const route of preFilesystemRoutes) {
+        if (!route.src || !new RegExp(route.src).test(pathname)) continue;
+        for (const [key, value] of Object.entries(route.headers ?? {})) {
+          merged.set(key.toLowerCase(), value);
+        }
+        if (!route.continue) {
+          break;
+        }
+      }
+      return merged;
+    };
+
+    for (const assetName of [sampleJs!, sampleCss!]) {
+      const headers = computePreFilesystemHeaders(`/_astro/${assetName}`);
+      expect(headers.get("cache-control")).toBe(
+        "public, max-age=31536000, immutable"
+      );
+      expect(headers.get("x-content-type-options")).toBe("nosniff");
+    }
+  });
+});

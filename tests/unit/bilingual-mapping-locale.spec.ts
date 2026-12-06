@@ -1,16 +1,8 @@
 // Feature: agent-readiness-optimization, Property 18: Generated bilingual mapping never emits the `zh` alias
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect } from "vitest";
 import fc from "fast-check";
 
-// bilingualMapping.ts has no `@/` imports, so the mock block is minimal.
-// But test structure benefits from pinning fc + vi for future maintainers.
-void vi;
-
-import {
-  dynamicSlugMapping,
-  unifiedCommentPaths,
-  mappingMetadata,
-} from "../../src/utils/generated/bilingualMapping";
+import { unifiedCommentPaths } from "../../src/utils/generated/bilingualMapping";
 
 function collectStrings(value: unknown, acc: string[] = []): string[] {
   if (typeof value === "string") {
@@ -58,11 +50,7 @@ describe("bilingual mapping locale invariants (P18)", () => {
 
   it("no value anywhere in the mapping equals the bare string 'zh'", () => {
     // Validates: Requirements 6.6
-    const allStrings = [
-      ...collectStrings(dynamicSlugMapping),
-      ...collectStrings(unifiedCommentPaths),
-      ...collectStrings(mappingMetadata),
-    ];
+    const allStrings = collectStrings(unifiedCommentPaths);
     const offenders = allStrings.filter(s => s === "zh");
     expect(offenders, `mapping contains "zh" alias`).toEqual([]);
   });
@@ -72,7 +60,6 @@ describe("bilingual mapping locale invariants (P18)", () => {
     const pathStrings = Object.values(unifiedCommentPaths).flatMap(e => [
       e.zhPath,
       e.enPath,
-      e.unifiedCommentPath,
     ]);
     for (const p of pathStrings) {
       expect(p.includes("/zh/"), `path contains /zh/: ${p}`).toBe(false);

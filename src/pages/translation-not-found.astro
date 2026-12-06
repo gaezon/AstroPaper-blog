@@ -1,41 +1,36 @@
 ---
-import { getCollection } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
 import TranslationNotFoundComponent from "@/components/TranslationNotFound.astro";
-import { t } from "@/i18n/utils";
+import { getCurrentLocale, t } from "@/i18n/utils";
+import { getBlogPosts } from "@/utils/i18n-pages";
 import { getPath } from "@/utils/getPath";
 
 const [zhPosts, enPosts] = await Promise.all([
-  getCollection("blog"),
-  getCollection("blog-en"),
+  getBlogPosts("zh-CN"),
+  getBlogPosts("en"),
 ]);
 
 const postTitleByPath = Object.fromEntries(
-  [...zhPosts, ...enPosts]
-    .filter(post => !post.data.draft)
-    .map(post => [
-      getPath(post.id, post.filePath, true, post.data.slug),
-      post.data.title,
-    ])
+  [...zhPosts, ...enPosts].map(post => [
+    getPath(post.id, post.filePath, true, post.data.slug),
+    post.data.title,
+  ])
 );
 
-const tr = (key: string, params?: Record<string, string | number>) =>
-  t(Astro, key, params);
+const defaultTargetLocale = getCurrentLocale(Astro) === "en" ? "zh-CN" : "en";
 ---
 
 <Layout
-  title={tr("language.translationNotFound")}
+  title={t(Astro, "language.translationNotFound")}
   disableHreflangAlternates={true}
   robots="noindex,follow"
 >
   <Header activeNav="posts" />
   <main id="main-content" tabindex="-1" class="min-h-screen pt-16">
     <TranslationNotFoundComponent
-      targetLocale="en"
-      currentPostTitle=""
-      currentPath="/"
+      targetLocale={defaultTargetLocale}
       postTitleByPath={postTitleByPath}
     />
   </main>

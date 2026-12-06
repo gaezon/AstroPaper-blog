@@ -138,4 +138,41 @@ test.describe("Mobile navigation layout", () => {
 
     expect(topLayerOwner).toBe("nav-menu");
   });
+
+  test("traps focus without throwing when Element.prototype.checkVisibility is unavailable", async ({
+    page,
+  }) => {
+    const pageErrors: string[] = [];
+    page.on("pageerror", error => pageErrors.push(error.message));
+
+    await page.addInitScript(() => {
+      window.localStorage.setItem("preferred-locale", "zh-CN");
+      // Simulate older browsers without Element.prototype.checkVisibility
+      delete (
+        Element.prototype as {
+          checkVisibility?: unknown;
+        }
+      ).checkVisibility;
+    });
+    await page.goto("/");
+
+    const menuButton = page.getByRole("button", { name: "菜单" });
+    await menuButton.click();
+    await expect(page.locator("#nav-menu")).toBeVisible();
+    await expect(page.locator("#menu-close")).toBeFocused();
+
+    await page.keyboard.press("Shift+Tab");
+    const wrappedToLast = await page.evaluate(() => {
+      const panel = document.querySelector("#menu-panel");
+      return Boolean(
+        panel?.contains(document.activeElement) &&
+        document.activeElement?.id !== "menu-close"
+      );
+    });
+    expect(wrappedToLast).toBe(true);
+
+    await page.keyboard.press("Tab");
+    await expect(page.locator("#menu-close")).toBeFocused();
+    expect(pageErrors).toEqual([]);
+  });
 });

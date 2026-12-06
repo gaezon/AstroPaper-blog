@@ -23,11 +23,8 @@ export const SITE: Site = {
   showToc: true, // show table of contents on posts with 2+ h2/h3 headings
   editPost: {
     enabled: true,
-    text: "Suggest Changes",
     url: `${GITHUB_REPOSITORY_URL}/edit/main/`,
   },
   dynamicOgImage: true,
-  dir: "ltr", // "rtl" | "auto"
-  lang: "zh-CN", // html lang code. Set this empty and default will be "en"
   timezone: "Asia/Shanghai", // Default global timezone (IANA format) https://en.wikipedia.org/wiki/List_of_tz_database_time_zones
 } as const;

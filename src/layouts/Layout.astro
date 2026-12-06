@@ -12,6 +12,12 @@ import {
   t,
 } from "@/i18n/utils";
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from "@/i18n/config";
+import { normalizeBlogLocale } from "@/utils/blog-locale";
+import {
+  getLocalizedRssPath,
+  getLocalizedSiteDescription,
+  getLocalizedSiteTitle,
+} from "@/utils/i18n-pages";
 import { ensureTrailingSlash } from "@/utils/url";
 import {
   toBreadcrumbListJsonLd,
@@ -31,7 +37,8 @@ const bilingualPostMap = buildBilingualPostMap(
 );
 
 // I18n variables
-const currentLocale = getCurrentLocale(Astro);
+const rawLocale = getCurrentLocale(Astro);
+const currentLocale = normalizeBlogLocale(rawLocale);
 const langTag = getLangTag(Astro);
 const textDirection = getTextDirection(Astro);
 
@@ -44,7 +51,6 @@ export interface Props {
   canonicalURL?: string;
   pubDatetime?: Date;
   modDatetime?: Date | null;
-  scrollSmooth?: boolean;
   alternateURLs?: Record<string, string | undefined>;
   disableAutoAlternates?: boolean;
   disableHreflangAlternates?: boolean;
@@ -56,15 +62,14 @@ export interface Props {
 }
 
 const {
-  title = currentLocale === "en" ? SITE.titleEn || SITE.title : SITE.title,
+  title = getLocalizedSiteTitle(currentLocale),
   author = SITE.author,
   profile = SITE.profile,
-  description = currentLocale === "en" ? SITE.descEn || SITE.desc : SITE.desc,
+  description = getLocalizedSiteDescription(currentLocale),
   ogImage = SITE.ogImage,
   canonicalURL: canonicalURLProp = new URL(Astro.url.pathname, Astro.site).href,
   pubDatetime,
   modDatetime,
-  scrollSmooth = false,
   alternateURLs = {},
   disableAutoAlternates = false,
   disableHreflangAlternates = false,
@@ -221,11 +226,7 @@ const enableMermaidClientFallback = !process.env.GITHUB_ACTIONS;
 ---
 
 <!doctype html>
-<html
-  dir={textDirection}
-  lang={langTag}
-  class:list={[{ "motion-safe:scroll-smooth": scrollSmooth }]}
->
+<html dir={textDirection} lang={langTag}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
@@ -234,8 +235,6 @@ const enableMermaidClientFallback = !process.env.GITHUB_ACTIONS;
     <script is:inline>
       (() => {
         const storageKey = "theme";
-        const root = document.documentElement;
-        const primaryColorScheme = "";
         const darkThemeColor = "#212737";
         const lightThemeColor = "#fdfdfd";
 
@@ -250,21 +249,13 @@ const enableMermaidClientFallback = !process.env.GITHUB_ACTIONS;
           theme = "";
         }
 
-        if (
-          !theme &&
-          (primaryColorScheme === "light" || primaryColorScheme === "dark")
-        ) {
-          theme = primaryColorScheme;
-        }
-
         if (!theme) {
           theme = window.matchMedia("(prefers-color-scheme: dark)").matches
             ? "dark"
             : "light";
         }
 
-        root.setAttribute("data-theme", theme);
-
+        document.documentElement.setAttribute("data-theme", theme);
         document
           .querySelector("meta[name='theme-color']")
           ?.setAttribute(
@@ -345,12 +336,7 @@ const enableMermaidClientFallback = !process.env.GITHUB_ACTIONS;
       rel="alternate"
       type="application/rss+xml"
       title={t(Astro, "site.title")}
-      href={
-        new URL(
-          `rss${currentLocale !== "zh-CN" ? "." + currentLocale : ""}.xml`,
-          Astro.site
-        )
-      }
+      href={new URL(getLocalizedRssPath(currentLocale), Astro.site)}
     />
 
     <ClientRouter />

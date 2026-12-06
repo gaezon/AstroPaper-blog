@@ -10,46 +10,25 @@
 
 <script is:inline>
   (function () {
-    if (typeof window === "undefined") return;
-
     // ClientRouter sets this on <html> before executing newly added
     // inline scripts. Direct loads of `/` do not have the attribute.
     if (document.documentElement.hasAttribute("data-astro-transition")) {
       return;
     }
 
+    if (window.location.pathname !== "/") return;
+
     const DEFAULT_LOCALE = "zh-CN";
     const FALLBACK_LOCALE = "en";
-    const SUPPORTED_LOCALES = [DEFAULT_LOCALE, "en"];
     const STORAGE_KEY = "preferred-locale";
 
-    const path = window.location.pathname || "/";
-
-    const hasLocalePrefix = SUPPORTED_LOCALES.some(locale => {
-      if (locale === DEFAULT_LOCALE) return false;
-      return path === `/${locale}` || path.startsWith(`/${locale}/`);
-    });
-
-    if (hasLocalePrefix) return;
-
-    if (path !== "/") return;
-
-    const safeStorage = {
-      get() {
-        try {
-          return window.localStorage.getItem(STORAGE_KEY);
-        } catch {
-          return null;
-        }
-      },
-      set(value) {
-        try {
-          window.localStorage.setItem(STORAGE_KEY, value);
-        } catch {
-          /* noop */
-        }
-      },
-    };
+    function readPreferredLocale() {
+      try {
+        return window.localStorage.getItem(STORAGE_KEY);
+      } catch {
+        return null;
+      }
+    }
 
     function resolveLocale(candidate) {
       if (!candidate) return null;
@@ -73,25 +52,13 @@
       return FALLBACK_LOCALE;
     }
 
-    const storedLocale = safeStorage.get();
-    const resolvedStoredLocale = storedLocale && resolveLocale(storedLocale);
-    const preferredLocale = resolvedStoredLocale || detectLocaleFromNavigator();
+    const preferredLocale =
+      resolveLocale(readPreferredLocale()) || detectLocaleFromNavigator();
 
     if (!preferredLocale || preferredLocale === DEFAULT_LOCALE) return;
 
-    // Only store the locale if it was loaded from storage (i.e., user-set), not if detected from browser
-    if (resolvedStoredLocale) {
-      safeStorage.set(preferredLocale);
-    }
-
-    const nextPath = `/${preferredLocale}${path}`;
-    const nextUrl = `${nextPath}${window.location.search}${window.location.hash}`;
-
-    if (
-      nextUrl !==
-      window.location.pathname + window.location.search + window.location.hash
-    ) {
-      window.location.replace(nextUrl);
-    }
+    window.location.replace(
+      `/${preferredLocale}/${window.location.search}${window.location.hash}`
+    );
   })();
 </script>

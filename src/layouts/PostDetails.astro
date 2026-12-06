@@ -1,5 +1,5 @@
 ---
-import { render, getCollection, type CollectionEntry } from "astro:content";
+import { render, type CollectionEntry } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
 import "@/styles/typography.css";
 import Header from "@/components/Header.astro";
@@ -20,8 +20,11 @@ import IconChevronRight from "@/assets/icons/IconChevronRight.svg";
 import { SITE } from "@/config";
 import { getPath } from "@/utils/getPath";
 import { getArticleViewPaths } from "@/utils/article-view-paths";
-import { getCurrentLocale } from "@/i18n/utils";
-import { t } from "@/i18n/utils";
+import { getCurrentLocale, t } from "@/i18n/utils";
+import { normalizeBlogLocale } from "@/utils/blog-locale";
+import { getBlogPosts, getLocalizedSiteTitle } from "@/utils/i18n-pages";
+import { unifiedCommentPaths } from "@/utils/generated/bilingualMapping";
+import { buildBilingualPostMap } from "@/utils/i18n-seo";
 import { buildBreadcrumbs } from "@/utils/breadcrumbs";
 
 type PostEntry = CollectionEntry<"blog" | "blog-en">;
@@ -52,6 +55,9 @@ const {
 const { Content, headings } = await render(post);
 const tocHeadings = SITE.showToc && !hideToc ? headings : [];
 
+const currentLocale = normalizeBlogLocale(getCurrentLocale(Astro));
+const currentPostPath = getPath(post.id, post.filePath, true, post.data.slug);
+
 let ogImageUrl: string | undefined;
 
 // Determine OG image source
@@ -64,7 +70,7 @@ if (typeof initOgImage === "string") {
 // Use dynamic OG image if enabled and no remote|local ogImage
 if (!ogImageUrl && SITE.dynamicOgImage) {
   // getPath returns a trailing slash, so don't insert another slash
-  ogImageUrl = `${getPath(post.id, post.filePath)}index.png`;
+  ogImageUrl = `${currentPostPath}index.png`;
 }
 
 // Resolve OG image URL (or fallback to SITE.ogImage / default `og.png`)
@@ -74,76 +80,77 @@ const ogImage = ogImageUrl
 
 /* ========== Prev/Next Posts ========== */
 
-// Helper function to get adjacent posts with proper boundary checking.
-// `allPosts` is newest-first, so "previous" (older) is a higher index
+// `posts` is newest-first, so "previous" (older) is a higher index
 // and "next" (newer) is a lower index.
-const getAdjacentPosts = (
-  allPosts: Array<{ id: string; title: string; filePath: string | undefined }>,
-  currentIndex: number
-) => {
-  const prevPost =
-    currentIndex < allPosts.length - 1 ? allPosts[currentIndex + 1] : null;
-  const nextPost = currentIndex > 0 ? allPosts[currentIndex - 1] : null;
-  return { prevPost, nextPost };
-};
-
-const allPosts = posts.map(({ data: { title }, id, filePath }) => ({
+const allPosts = posts.map(({ data: { title, slug }, id, filePath }) => ({
   id,
   title,
   filePath,
+  slug,
 }));
 
 const currentPostIndex = allPosts.findIndex(a => a.id === post.id);
-
-const { prevPost, nextPost } = getAdjacentPosts(allPosts, currentPostIndex);
+const prevPost =
+  currentPostIndex < allPosts.length - 1
+    ? allPosts[currentPostIndex + 1]
+    : null;
+const nextPost = currentPostIndex > 0 ? allPosts[currentPostIndex - 1] : null;
 
 // ===== Language switch: cross-link overrides (precomputed before template) =====
-const currentLocale = getCurrentLocale(Astro);
 const articleMeasureClass =
   currentLocale === "zh-CN" ? "max-w-[40em]" : "max-w-prose";
+const bilingualPostMap = buildBilingualPostMap(
+  Object.values(unifiedCommentPaths)
+);
+const bilingualPair = bilingualPostMap.get(currentPostPath.replace(/\/$/, ""));
 const switchOverride: Record<string, string | undefined> = {};
-const currentPostPath = getPath(post.id, post.filePath, true, post.data.slug);
-try {
+if (bilingualPair) {
   if (currentLocale === "zh-CN") {
-    const enPosts = await getCollection("blog-en");
-    const matched = enPosts.find(
-      p => p.data.originalTitle === post.data.title && !p.data.draft
-    );
-    if (matched) {
-      switchOverride["en"] = getPath(matched.id, matched.filePath);
-    }
+    switchOverride["en"] = bilingualPair.en;
   } else {
-    const zhPosts = await getCollection("blog");
-    const originTitle = post.data.originalTitle as string | undefined;
-    if (originTitle) {
-      const matched = zhPosts.find(
-        p => p.data.title === originTitle && !p.data.draft
-      );
-      if (matched) {
-        switchOverride["zh-CN"] = getPath(matched.id, matched.filePath);
-      }
-    }
+    switchOverride["zh-CN"] = bilingualPair.zh;
   }
-} catch {}
+} else if (currentLocale === "zh-CN") {
+  const enPosts = await getBlogPosts("en");
+  const matched = enPosts.find(p => p.data.originalTitle === post.data.title);
+  if (matched) {
+    switchOverride["en"] = getPath(
+      matched.id,
+      matched.filePath,
+      true,
+      matched.data.slug
+    );
+  }
+} else if (post.data.originalTitle) {
+  const zhPosts = await getBlogPosts("zh-CN");
+  const matched = zhPosts.find(p => p.data.title === post.data.originalTitle);
+  if (matched) {
+    switchOverride["zh-CN"] = getPath(
+      matched.id,
+      matched.filePath,
+      true,
+      matched.data.slug
+    );
+  }
+}
 
 const articleViewPaths = getArticleViewPaths(currentPostPath);
 
 const crumbs = buildBreadcrumbs({
-  locale: currentLocale as "zh-CN" | "en",
+  locale: currentLocale,
   pathname: Astro.url.pathname,
   pageTitle: post.data.title,
   siteOrigin: SITE.website,
 });
 
 const layoutProps = {
-  title: `${title} | ${SITE.title}`,
+  title: `${title} | ${getLocalizedSiteTitle(currentLocale)}`,
   author,
   description,
   pubDatetime,
   modDatetime,
   canonicalURL,
   ogImage,
-  scrollSmooth: true,
   alternateURLs: switchOverride,
   breadcrumbs: crumbs,
 };
@@ -202,7 +209,6 @@ const layoutProps = {
               "app-prose prose-pre:bg-(--shiki-light-bg) dark:prose-pre:bg-(--shiki-dark-bg)",
               articleMeasureClass,
             ]}
-            role="main"
             aria-labelledby="article-title"
             tabindex="-1"
             data-copy-code-label={tr("ui.copyCode")}
@@ -239,7 +245,12 @@ const layoutProps = {
         <div data-pagefind-ignore class="grid grid-cols-1 gap-6 sm:grid-cols-2">
           {prevPost && (
             <a
-              href={getPath(prevPost.id, prevPost.filePath)}
+              href={getPath(
+                prevPost.id,
+                prevPost.filePath,
+                true,
+                prevPost.slug
+              )}
               class="flex w-full gap-1 hover:opacity-75"
             >
               <IconChevronLeft class="inline-block flex-none rtl:rotate-180" />
@@ -251,7 +262,12 @@ const layoutProps = {
           )}
           {nextPost && (
             <a
-              href={getPath(nextPost.id, nextPost.filePath)}
+              href={getPath(
+                nextPost.id,
+                nextPost.filePath,
+                true,
+                nextPost.slug
+              )}
               class="flex w-full justify-end gap-1 text-end hover:opacity-75 sm:col-start-2"
             >
               <div>
