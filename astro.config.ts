@@ -224,6 +224,11 @@ export default defineConfig({
         context: "client",
         optional: true,
       }),
+      UMAMI_PROXY_SECRET: envField.string({
+        access: "secret",
+        context: "server",
+        optional: true,
+      }),
     },
   },
 });

@@ -25,4 +25,28 @@ describe("Umami public article views configuration", () => {
       "At least one Umami article path is required"
     );
   });
+
+  it("uses neutral first-party proxy paths without umami keywords", () => {
+    expect(UMAMI.trackerProxyPath).toBe("/p/v.js");
+    expect(UMAMI.trackerBuiltCollectEndpoint).toBe("/e.json");
+    expect(UMAMI.collectProxyPath).toBe("/p/e.json");
+    expect(UMAMI.trackerProxyPath.toLowerCase()).not.toContain("umami");
+    expect(UMAMI.collectProxyPath.toLowerCase()).not.toContain("umami");
+  });
+
+  it("aligns tracker script dirname + COLLECT_API_ENDPOINT with collectProxyPath", () => {
+    const trackerUrl = new URL(
+      UMAMI.trackerProxyPath,
+      "https://blog.gaazeon.com"
+    );
+    const derivedCollectUrl =
+      trackerUrl.href.split("/").slice(0, -1).join("/") +
+      UMAMI.trackerBuiltCollectEndpoint;
+    const expectedCollectUrl = new URL(
+      UMAMI.collectProxyPath,
+      "https://blog.gaazeon.com"
+    ).href;
+
+    expect(derivedCollectUrl).toBe(expectedCollectUrl);
+  });
 });

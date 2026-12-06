@@ -22,6 +22,7 @@ export default [
       ".vercel/**",
       "test-results/**",
       "playwright-report/**",
+      "tests/fixtures/**",
     ],
   },
   {

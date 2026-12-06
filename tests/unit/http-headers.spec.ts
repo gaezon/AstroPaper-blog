@@ -25,4 +25,14 @@ describe("CONTENT_SECURITY_POLICY", () => {
       expect(directive).not.toContain("cdn.jsdelivr.net");
     }
   });
+
+  it("does not expose umami.gaazeon.com in script-src or connect-src", () => {
+    for (const name of ["script-src", "connect-src"]) {
+      const directive = CONTENT_SECURITY_POLICY.split("; ").find(d =>
+        d.startsWith(`${name} `)
+      );
+      expect(directive).toBeDefined();
+      expect(directive).not.toContain("umami.gaazeon.com");
+    }
+  });
 });

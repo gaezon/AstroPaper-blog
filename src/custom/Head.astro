@@ -18,8 +18,6 @@ void pageMeta;
 const siteHostname = new URL(SITE.website).hostname;
 ---
 
-<link rel="dns-prefetch" href={UMAMI.origin} />
-<link rel="preconnect" href={UMAMI.origin} crossorigin="anonymous" />
 {PUBLIC_GOOGLE_SITE_VERIFICATION && (
   <meta
     name="google-site-verification"
@@ -32,8 +30,7 @@ const siteHostname = new URL(SITE.website).hostname;
     <script
       is:inline
       defer
-      src={`${UMAMI.origin}${UMAMI.trackerPath}`}
-      crossorigin="anonymous"
+      src={UMAMI.trackerProxyPath}
       data-website-id={UMAMI.websiteId}
       data-domains={siteHostname}
       data-exclude-hash="true"

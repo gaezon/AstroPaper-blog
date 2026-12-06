@@ -39,13 +39,22 @@ export const ARTICLE_VIEWS_REWRITE_ROUTE = {
   },
 } as const satisfies VercelRoute;
 
+export const TRACKER_SCRIPT_REWRITE_ROUTE = {
+  src: `^${UMAMI.trackerProxyPath.replace(/\./g, "\\.")}$`,
+  dest: `${UMAMI.origin}${UMAMI.trackerUpstreamPath}`,
+  headers: {
+    "Cache-Control": "public, max-age=86400, must-revalidate",
+    "CDN-Cache-Control": "public, max-age=86400, stale-while-revalidate=604800",
+  },
+} as const satisfies VercelRoute;
+
 /**
  * HTML documents use trailing slashes. Keep browser Cache-Control at
  * max-age=0 without SWR so a deploy cannot strand clients on HTML that
  * points at replaced `/_astro/` hashes. Edge caches may still HIT/SWR.
  */
 export const HTML_DOCUMENT_CACHE_ROUTE = {
-  src: "^/(?!_astro/|_vercel/|api/|pagefind/)(?:[^.]*?/)*$",
+  src: "^/(?!_astro/|_vercel/|api/|p/|pagefind/)(?:[^.]*?/)*$",
   headers: {
     "Cache-Control": "public, max-age=0, must-revalidate",
     "CDN-Cache-Control": "public, s-maxage=600, stale-while-revalidate=86400",
@@ -200,6 +209,10 @@ export function applyArticleViewsRewrite(config: VercelConfig): VercelConfig {
   return insertBeforeFilesystem(config, ARTICLE_VIEWS_REWRITE_ROUTE);
 }
 
+export function applyTrackerScriptRewrite(config: VercelConfig): VercelConfig {
+  return insertBeforeFilesystem(config, TRACKER_SCRIPT_REWRITE_ROUTE);
+}
+
 export function applyHtmlDocumentCache(config: VercelConfig): VercelConfig {
   return insertBeforeFilesystem(config, HTML_DOCUMENT_CACHE_ROUTE);
 }
@@ -266,6 +279,7 @@ export function applyVercelRoutesConfig(config: VercelConfig): VercelConfig {
     applySecurityHeaders,
     applyHtmlDocumentCache,
     applyArticleViewsRewrite,
+    applyTrackerScriptRewrite,
     applyLocalized404Routes,
     encodeNonAsciiRedirects,
   ];

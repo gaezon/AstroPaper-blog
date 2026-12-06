@@ -4,11 +4,13 @@ import { describe, expect, it } from "vitest";
 import {
   applyLocalized404Routes,
   applyArticleViewsRewrite,
+  applyTrackerScriptRewrite,
   applyHtmlDocumentCache,
   applySecurityHeaders,
   applyVercelRoutesConfig,
   encodeNonAsciiRedirects,
   ARTICLE_VIEWS_REWRITE_ROUTE,
+  TRACKER_SCRIPT_REWRITE_ROUTE,
   HTML_DOCUMENT_CACHE_ROUTE,
   HTML_DOCUMENT_CACHE_PATH_PATTERN,
   LOCALIZED_NOT_FOUND_ROUTES,
@@ -210,6 +212,8 @@ describe("applyHtmlDocumentCache", () => {
     "/posts/hoarder-app-replace-cubox/index.png/",
     "/_astro/dummy-logo.BkuKyzzX.svg",
     "/api/article-views/",
+    "/p/v.js",
+    "/p/e.json",
     "/pagefind/pagefind.js",
     "/pagefind/",
     "/twikoo/owo.json",
@@ -264,8 +268,68 @@ describe("applyArticleViewsRewrite", () => {
   });
 });
 
+describe("applyTrackerScriptRewrite", () => {
+  it("inserts the tracker script proxy before filesystem handling", () => {
+    const config = {
+      version: 3,
+      routes: [{ handle: "filesystem" }, ...LOCALIZED_NOT_FOUND_ROUTES],
+    };
+
+    expect(applyTrackerScriptRewrite(config).routes).toEqual([
+      TRACKER_SCRIPT_REWRITE_ROUTE,
+      { handle: "filesystem" },
+      ...LOCALIZED_NOT_FOUND_ROUTES,
+    ]);
+  });
+
+  it("stays idempotent when the tracker proxy route is already present", () => {
+    const config = {
+      version: 3,
+      routes: [TRACKER_SCRIPT_REWRITE_ROUTE, { handle: "filesystem" }],
+    };
+
+    expect(applyTrackerScriptRewrite(config).routes).toEqual(config.routes);
+  });
+
+  it("matches the /p/v.js rewrite and headers in vercel.json to prevent silent config drift", () => {
+    type VercelJsonRewrite = { source: string; destination: string };
+    type VercelJsonHeader = { key: string; value: string };
+    type VercelJsonHeaderRule = { source: string; headers: VercelJsonHeader[] };
+    type VercelJson = {
+      rewrites?: VercelJsonRewrite[];
+      headers?: VercelJsonHeaderRule[];
+    };
+
+    const vercelJson = JSON.parse(
+      readFileSync(resolve(__dirname, "../../vercel.json"), "utf8")
+    ) as VercelJson;
+
+    const trackerRewrite = vercelJson.rewrites?.find(
+      rule => rule.source === "/p/v.js"
+    );
+    expect(trackerRewrite?.destination).toBe(TRACKER_SCRIPT_REWRITE_ROUTE.dest);
+
+    const trackerHeaderRule = vercelJson.headers?.find(
+      rule => rule.source === "/p/v.js"
+    );
+    const cacheHeader = trackerHeaderRule?.headers.find(
+      h => h.key === "Cache-Control"
+    );
+    const cdnHeader = trackerHeaderRule?.headers.find(
+      h => h.key === "CDN-Cache-Control"
+    );
+
+    expect(cacheHeader?.value).toBe(
+      TRACKER_SCRIPT_REWRITE_ROUTE.headers["Cache-Control"]
+    );
+    expect(cdnHeader?.value).toBe(
+      TRACKER_SCRIPT_REWRITE_ROUTE.headers["CDN-Cache-Control"]
+    );
+  });
+});
+
 describe("applyVercelRoutesConfig", () => {
-  it("inserts security headers, caches HTML, proxies views, and localizes 404 routes", () => {
+  it("inserts security headers, caches HTML, proxies views and tracker, and localizes 404 routes", () => {
     const config = {
       version: 3,
       routes: [
@@ -280,6 +344,7 @@ describe("applyVercelRoutesConfig", () => {
       astroCacheRoute,
       HTML_DOCUMENT_CACHE_ROUTE,
       ARTICLE_VIEWS_REWRITE_ROUTE,
+      TRACKER_SCRIPT_REWRITE_ROUTE,
       { handle: "filesystem" },
       ...LOCALIZED_NOT_FOUND_ROUTES,
     ]);
@@ -296,6 +361,7 @@ describe("applyVercelRoutesConfig", () => {
         astroCacheRoute,
         HTML_DOCUMENT_CACHE_ROUTE,
         ARTICLE_VIEWS_REWRITE_ROUTE,
+        TRACKER_SCRIPT_REWRITE_ROUTE,
         { handle: "filesystem" },
         ...LOCALIZED_NOT_FOUND_ROUTES,
       ],
@@ -331,6 +397,7 @@ describe("applyVercelRoutesConfig", () => {
       },
       HTML_DOCUMENT_CACHE_ROUTE,
       ARTICLE_VIEWS_REWRITE_ROUTE,
+      TRACKER_SCRIPT_REWRITE_ROUTE,
       { handle: "filesystem" },
       ...LOCALIZED_NOT_FOUND_ROUTES,
     ]);
@@ -354,6 +421,7 @@ describe("applyVercelRoutesConfig", () => {
         serializedSecurityHeadersRoute,
         { handle: "filesystem" },
         ARTICLE_VIEWS_REWRITE_ROUTE,
+        TRACKER_SCRIPT_REWRITE_ROUTE,
         ...LOCALIZED_NOT_FOUND_ROUTES,
       ],
     };
@@ -368,6 +436,7 @@ describe("applyVercelRoutesConfig", () => {
       },
       HTML_DOCUMENT_CACHE_ROUTE,
       ARTICLE_VIEWS_REWRITE_ROUTE,
+      TRACKER_SCRIPT_REWRITE_ROUTE,
       { handle: "filesystem" },
       ...LOCALIZED_NOT_FOUND_ROUTES,
     ]);

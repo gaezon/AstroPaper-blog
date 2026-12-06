@@ -8,6 +8,10 @@
     {
       "source": "/api/article-views/",
       "destination": "https://umami.gaazeon.com/api/public/article-views"
+    },
+    {
+      "source": "/p/v.js",
+      "destination": "https://umami.gaazeon.com/script.js"
     }
   ],
   "headers": [
@@ -17,6 +21,19 @@
         {
           "key": "CDN-Cache-Control",
           "value": "public, max-age=1800, stale-while-revalidate=21600"
+        }
+      ]
+    },
+    {
+      "source": "/p/v.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, must-revalidate"
+        },
+        {
+          "key": "CDN-Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
         }
       ]
     }

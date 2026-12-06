@@ -58,6 +58,6 @@ Mermaid 在 GitHub Actions 中构建为 SVG 图片；其他环境使用浏览器
 ## 外部服务与响应边界
 
 - 评论：[`PostEnd.astro`](../src/custom/PostEnd.astro) 在文章页、分享链接之前挂载 [`Comment.astro`](../src/components/Comment.astro)。加载逻辑在 `src/scripts/comment-loader.ts` 与 `src/config/twikoo.ts`；服务端配置另有部署归属，见 [双语评论](bilingual-comment-system.md)。
-- 统计：[`Head.astro`](../src/custom/Head.astro) 放 Umami 预连接、站点验证和正式环境追踪脚本；[`BodyEnd.astro`](../src/custom/BodyEnd.astro) 放正式环境的 Vercel Speed Insights。[`src/config/umami.ts`](../src/config/umami.ts) 定义追踪和阅读量端点；`ArticleViews.astro` 请求同源 `/api/article-views/`，由 Vercel 转发到外部 Umami 服务。
+- 统计：[`Head.astro`](../src/custom/Head.astro) 放站点验证和正式环境同源追踪脚本 `/p/v.js`；[`BodyEnd.astro`](../src/custom/BodyEnd.astro) 放正式环境的 Vercel Speed Insights。[`src/config/umami.ts`](../src/config/umami.ts) 定义追踪脚本、构建期上报路径（`COLLECT_API_ENDPOINT=/e.json`）、上报代理与阅读量端点；追踪脚本由 Vercel 重写到外部 Umami，上报请求经 [`src/pages/p/e.json.ts`](../src/pages/p/e.json.ts) 与 [`src/utils/umami-proxy.ts`](../src/utils/umami-proxy.ts) 按对称 fail-closed 策略校验 `UMAMI_PROXY_SECRET`（博客缺失返回 `503`；Umami 对携带代理鉴权头但密钥缺失或不匹配的请求返回 `403` 且不回退第二跳 IP/Geo，同时保留无代理鉴权头的直连采集兼容性），流式限制 64 KiB 请求体后附带首跳 IP/地理头转发至 Umami，`ArticleViews.astro` 请求同源 `/api/article-views/`。因此站点无需向浏览器暴露 `umami.gaazeon.com` 的预连接或 CSP 白名单。
 - 响应头：[`src/utils/http-headers.ts`](../src/utils/http-headers.ts) 是安全与发现头的共同来源，开发期由 [`src/middleware.ts`](../src/middleware.ts) 应用，部署产物由 [`scripts/apply-vercel-routes.ts`](../scripts/apply-vercel-routes.ts) 补齐。
 - 路由与缓存：后处理还处理本地化 404、HTML/静态资源缓存及阅读量转发。修改这些行为应检查构建产物和 [部署验证边界](deployment.md#部署验证边界)，不能只依赖开发服务器。

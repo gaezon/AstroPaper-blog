@@ -33,6 +33,7 @@
     "pretest:sitemap": "node scripts/check-toolchain.mjs",
     "test:sitemap": "pnpm build && pnpm exec playwright test --config=playwright.sitemap.config.ts",
     "smoke:article-views": "node scripts/smoke-article-views.mjs",
+    "smoke:umami-proxy": "node scripts/smoke-umami-proxy.mjs",
     "prepare": "husky"
   },
   "dependencies": {
