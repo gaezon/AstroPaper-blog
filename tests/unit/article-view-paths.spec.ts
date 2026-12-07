@@ -1,17 +1,30 @@
 import { describe, expect, it } from "vitest";
-import { getArticleViewPaths } from "../../src/utils/article-view-paths";
+import {
+  createArticleViewPathResolver,
+  getArticleViewPaths,
+} from "../../src/utils/article-view-paths";
 
 describe("article view paths", () => {
-  const zhPath = "/posts/hoarder-app-replace-cubox/";
-  const enPath = "/en/posts/self-host-hoarder-replace-cubox/";
+  const zhPath = "/posts/sample-zh-post/";
+  const enPath = "/en/posts/sample-en-post/";
+  const resolvePaths = createArticleViewPathResolver({
+    示例文章: { zhPath, enPath },
+  });
 
   it("returns the same Chinese-first pair for both locales", () => {
-    expect(getArticleViewPaths(zhPath)).toEqual([zhPath, enPath]);
-    expect(getArticleViewPaths(enPath)).toEqual([zhPath, enPath]);
+    expect(resolvePaths(zhPath)).toEqual([zhPath, enPath]);
+    expect(resolvePaths(enPath)).toEqual([zhPath, enPath]);
+  });
+
+  it("returns a fresh array copy so caller mutations do not corrupt cached pairs", () => {
+    const first = resolvePaths(zhPath);
+    first.push("/extra/");
+    expect(resolvePaths(enPath)).toEqual([zhPath, enPath]);
   });
 
   it("returns only the current path for an unpaired article", () => {
-    const path = "/posts/upgrade-astropaper-git/";
-    expect(getArticleViewPaths(path)).toEqual([path]);
+    const unpaired = "/posts/__nonexistent-unpaired-test__/";
+    expect(resolvePaths(unpaired)).toEqual([unpaired]);
+    expect(getArticleViewPaths(unpaired)).toEqual([unpaired]);
   });
 });

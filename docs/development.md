@@ -30,6 +30,13 @@ pnpm exec playwright test --config=playwright.sitemap.config.ts
 
 浏览器检查中的接口 mock 只能证明前端行为；评论、CDN 和统计后端的真实可用性需要单独观察。CI 的完整检查顺序见 [部署指南](deployment.md#工作流职责)。
 
+### 单元测试编写准则
+
+- 单元测试必须导入并执行真实生产模块，禁止用本地复制的假函数或全量 Mock 替代被测逻辑。
+- 避免逐字镜像纯配置、色板或静态模板字面量；改为断言行为契约、键集合完整性或非突变性等结构不变量。
+- 优先测试运行时行为或构建产物契约，避免用脆弱的源码文本正则扫描代替行为验证。
+- 修复 bug 时同步补充能复现该回归的用例；定期对 `src/utils/` 与 `scripts/` 的核心逻辑评估测试强度（例如抽样变异测试）。
+
 ## 格式与修改范围
 
 `pnpm format:check` 使用仓库的 [Prettier 配置](../.prettierrc.mjs) 和 [忽略规则](../.prettierignore)。检查指定文档可使用 `pnpm exec prettier --check <files>`；根目录部分指令文件默认被忽略，显式检查它们时加 `--ignore-path /dev/null`。`pnpm format` 会格式化整个允许范围，局部任务优先只格式化修改文件。

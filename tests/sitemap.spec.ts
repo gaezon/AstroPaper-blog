@@ -196,4 +196,49 @@ test.describe("Vercel 构建产物静态资源缓存契约", () => {
       expect(headers.get("x-content-type-options")).toBe("nosniff");
     }
   });
+
+  test("Pagefind UI CSS 不泄漏到非搜索页共享样式表中且在搜索页按需加载", () => {
+    const staticRoot = path.resolve(".vercel/output/static");
+    const astroDir = path.resolve(staticRoot, "_astro");
+    const extractStylesheetHrefs = (html: string) =>
+      Array.from(
+        html.matchAll(/<link[^>]+rel="stylesheet"[^>]+href="([^"]+)"/g),
+        match => match[1]
+      );
+
+    for (const page of ["index.html", "en/index.html"]) {
+      const html = fs.readFileSync(path.join(staticRoot, page), "utf-8");
+      const hrefs = extractStylesheetHrefs(html);
+      expect(hrefs.length).toBeGreaterThan(0);
+
+      for (const href of hrefs) {
+        const cssPath = path.join(staticRoot, href.replace(/^\//, ""));
+        expect(fs.existsSync(cssPath)).toBe(true);
+        const css = fs.readFileSync(cssPath, "utf-8");
+        expect(css).not.toContain(".pagefind-ui");
+      }
+    }
+
+    for (const page of ["search/index.html", "en/search/index.html"]) {
+      const html = fs.readFileSync(path.join(staticRoot, page), "utf-8");
+      expect(html).toContain("#pagefind-search");
+      expect(html).toContain("--pagefind-ui-font:");
+
+      for (const href of extractStylesheetHrefs(html)) {
+        const cssPath = path.join(staticRoot, href.replace(/^\//, ""));
+        const css = fs.readFileSync(cssPath, "utf-8");
+        expect(css).not.toContain(".pagefind-ui__search-input");
+      }
+    }
+
+    const pagefindCssAssets = fs
+      .readdirSync(astroDir)
+      .filter(name => name.endsWith(".css"))
+      .filter(name =>
+        fs
+          .readFileSync(path.join(astroDir, name), "utf-8")
+          .includes(".pagefind-ui__search-input")
+      );
+    expect(pagefindCssAssets.length).toBeGreaterThan(0);
+  });
 });

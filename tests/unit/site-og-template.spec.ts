@@ -1,12 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { mockSatori, mockLoadGoogleFonts, mockCreateOgFrame, mockCreateFooter } =
-  vi.hoisted(() => ({
-    mockSatori: vi.fn(),
-    mockLoadGoogleFonts: vi.fn(),
-    mockCreateOgFrame: vi.fn(),
-    mockCreateFooter: vi.fn(),
-  }));
+const { mockSatori, mockLoadGoogleFonts } = vi.hoisted(() => ({
+  mockSatori: vi.fn(),
+  mockLoadGoogleFonts: vi.fn(),
+}));
 
 vi.mock("satori", () => ({
   default: mockSatori,
@@ -16,31 +13,60 @@ vi.mock("../../src/utils/loadGoogleFont", () => ({
   default: mockLoadGoogleFonts,
 }));
 
-vi.mock("../../src/utils/og-templates/shared", () => ({
-  createOgFrame: mockCreateOgFrame,
-  createFooter: mockCreateFooter,
-}));
-
 import renderSiteOg from "../../src/utils/og-templates/site";
+import {
+  DESCENDER_SAFE_LINE_HEIGHT,
+  DESCENDER_SAFE_PADDING_BOTTOM,
+} from "../../src/utils/og-templates/shared";
+
+interface VNode {
+  type?: string;
+  props?: {
+    style?: Record<string, unknown>;
+    children?: unknown;
+  };
+}
+
+function collectNodes(node: unknown, out: VNode[] = []): VNode[] {
+  if (!node || typeof node !== "object") return out;
+  if (Array.isArray(node)) {
+    for (const child of node) collectNodes(child, out);
+    return out;
+  }
+  const vnode = node as VNode;
+  if (vnode.type || vnode.props) {
+    out.push(vnode);
+  }
+  if (vnode.props?.children !== undefined) {
+    collectNodes(vnode.props.children, out);
+  }
+  return out;
+}
+
+function collectText(node: unknown, out: string[] = []): string[] {
+  if (typeof node === "string") {
+    out.push(node);
+    return out;
+  }
+  if (!node || typeof node !== "object") return out;
+  if (Array.isArray(node)) {
+    for (const child of node) collectText(child, out);
+    return out;
+  }
+  const vnode = node as VNode;
+  if (vnode.props?.children !== undefined) {
+    collectText(vnode.props.children, out);
+  }
+  return out;
+}
 
 describe("site OG template", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-
-    mockCreateFooter.mockImplementation(siteName => ({
-      type: "footer",
-      siteName,
-    }));
-
-    mockCreateOgFrame.mockImplementation(children => ({
-      type: "frame",
-      children,
-    }));
-
     mockSatori.mockResolvedValue("<svg />");
   });
 
-  it("renders localized content and uses website hostname in footer", async () => {
+  it("renders title, description, hostname, and real shared frame/footer invariants", async () => {
     const fonts = [
       {
         name: "Mock Sans",
@@ -58,30 +84,49 @@ describe("site OG template", () => {
     });
 
     expect(result).toBe("<svg />");
-    expect(mockCreateFooter).toHaveBeenCalledWith("example.com");
     expect(mockLoadGoogleFonts).toHaveBeenCalledWith(
       "AstroPaperBilingual bloghttps://example.com/blog"
     );
 
-    const [mainContent] = mockCreateOgFrame.mock.calls[0];
-    expect(mainContent[0].props.children[0].props.children).toBe("AstroPaper");
-    expect(mainContent[0].props.children[1].props.children).toBe(
-      "Bilingual blog"
-    );
-    expect(mainContent[1]).toEqual({ type: "footer", siteName: "example.com" });
+    expect(mockSatori).toHaveBeenCalledTimes(1);
+    const [tree, options] = mockSatori.mock.calls[0];
 
-    expect(mockSatori).toHaveBeenCalledWith(
-      { type: "frame", children: mainContent },
-      {
-        width: 1200,
-        height: 630,
-        embedFont: true,
-        fonts,
-      }
+    expect(options).toEqual({
+      width: 1200,
+      height: 630,
+      embedFont: true,
+      fonts,
+    });
+
+    const texts = collectText(tree);
+    expect(texts).toContain("AstroPaper");
+    expect(texts).toContain("Bilingual blog");
+    expect(texts).toContain("example.com");
+
+    const nodes = collectNodes(tree);
+    const shadowLayerIdx = nodes.findIndex(
+      n => n.props?.style?.position === "absolute"
     );
+    const foregroundLayerIdx = nodes.findIndex(
+      n =>
+        n.props?.style?.position === "relative" && n.props?.style?.zIndex === 1
+    );
+    expect(shadowLayerIdx).toBeGreaterThan(-1);
+    expect(foregroundLayerIdx).toBeGreaterThan(shadowLayerIdx);
+
+    const footerHostnameSpan = nodes.find(
+      n =>
+        n.type === "span" &&
+        Array.isArray(n.props?.children) &&
+        n.props.children.includes("example.com")
+    );
+    expect(footerHostnameSpan?.props?.style).toMatchObject({
+      lineHeight: DESCENDER_SAFE_LINE_HEIGHT,
+      paddingBottom: DESCENDER_SAFE_PADDING_BOTTOM,
+    });
   });
 
-  it("throws for a non-absolute website URL", async () => {
+  it("throws for a non-absolute website URL before calling satori", async () => {
     await expect(
       renderSiteOg({
         title: "AstroPaper",
@@ -90,7 +135,6 @@ describe("site OG template", () => {
       })
     ).rejects.toThrow("Invalid URL");
 
-    expect(mockCreateFooter).not.toHaveBeenCalled();
     expect(mockSatori).not.toHaveBeenCalled();
   });
 });

@@ -73,7 +73,6 @@
     "@types/probe-image-size": "^7.2.5",
     "eslint": "^10.15.0",
     "eslint-plugin-astro": "^3.2.2",
-    "fast-check": "^4.11.0",
     "globals": "^17.14.0",
     "husky": "^9.1.7",
     "lint-staged": "^17.6.2",

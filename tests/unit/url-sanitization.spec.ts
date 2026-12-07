@@ -1,5 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { sanitizePath } from "../../src/utils/url";
+import {
+  ensureTrailingSlash,
+  normalizePathWithLocale,
+  sanitizePath,
+} from "../../src/utils/url";
 
 describe("sanitizePath", () => {
   describe("valid paths", () => {
@@ -97,5 +101,44 @@ describe("sanitizePath", () => {
         "/en/posts/javascript-basics/"
       );
     });
+  });
+});
+
+describe("ensureTrailingSlash", () => {
+  it("normalizes empty, root, and bare paths", () => {
+    expect(ensureTrailingSlash("")).toBe("/");
+    expect(ensureTrailingSlash("/")).toBe("/");
+    expect(ensureTrailingSlash("/posts")).toBe("/posts/");
+    expect(ensureTrailingSlash("/posts/")).toBe("/posts/");
+  });
+
+  it("inserts trailing slash before query strings and fragments", () => {
+    expect(ensureTrailingSlash("/search?q=test")).toBe("/search/?q=test");
+    expect(ensureTrailingSlash("/posts/a#top")).toBe("/posts/a/#top");
+    expect(ensureTrailingSlash("/posts/a/?q=1#top")).toBe("/posts/a/?q=1#top");
+    expect(ensureTrailingSlash("?q=1")).toBe("/?q=1");
+  });
+});
+
+describe("normalizePathWithLocale", () => {
+  it("adds leading and trailing slashes when localePrefix is omitted", () => {
+    expect(normalizePathWithLocale("")).toBe("/");
+    expect(normalizePathWithLocale("posts/hello")).toBe("/posts/hello/");
+    expect(normalizePathWithLocale("/posts/hello/?q=1#sec")).toBe(
+      "/posts/hello/?q=1#sec"
+    );
+  });
+
+  it("prepends normalized localePrefix without duplicate slashes", () => {
+    expect(normalizePathWithLocale("posts/hello", "en")).toBe(
+      "/en/posts/hello/"
+    );
+    expect(normalizePathWithLocale("/posts/hello", "/en/")).toBe(
+      "/en/posts/hello/"
+    );
+    expect(normalizePathWithLocale("/", "/en")).toBe("/en/");
+    expect(normalizePathWithLocale("/search?q=astro#res", "/en/")).toBe(
+      "/en/search/?q=astro#res"
+    );
   });
 });

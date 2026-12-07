@@ -6,6 +6,8 @@ import {
   resolveBilingualCounterpartUrl,
   stripLocalePrefix,
 } from "../../src/utils/i18n-seo";
+import { toOgLocale } from "../../src/utils/og-locale";
+import { isBlogLocale, normalizeBlogLocale } from "../../src/utils/blog-locale";
 
 const SITE = "https://blog.gaazeon.com/";
 const SUPPORTED_LOCALES = ["zh-CN", "en"] as const;
@@ -180,5 +182,56 @@ describe("i18n SEO helpers", () => {
 
     expect(node.sameAs).toBeUndefined();
     expect(node.translationOfWork).toBeUndefined();
+  });
+
+  it("uses explicit modDatetime instead of pubDatetime when provided", () => {
+    const pubDatetime = new Date("2024-08-13T19:45:16.000+08:00");
+    const modDatetime = new Date("2025-01-10T08:30:00.000+08:00");
+    const [node] = buildBlogPostingStructuredData({
+      canonicalURL: "https://blog.gaazeon.com/posts/upgrade-astropaper-git/",
+      title: "使用 git 升级更新 Astropaper theme 主题",
+      description: "desc",
+      socialImageURL: "https://blog.gaazeon.com/og.png",
+      pubDatetime,
+      modDatetime,
+      langTag: "zh-CN",
+      author: "Gaazeon",
+      graphIds: {
+        blog: "https://blog.gaazeon.com/#blog",
+        author: "https://blog.gaazeon.com/#author",
+      },
+      bilingualPostMap,
+      siteWebsite: SITE,
+    });
+
+    expect(node.datePublished).toBe(pubDatetime.toISOString());
+    expect(node.dateModified).toBe(modDatetime.toISOString());
+    expect(node.dateModified).not.toBe(node.datePublished);
+  });
+});
+
+describe("blog locale and OpenGraph locale helpers", () => {
+  it("maps supported locales and falls back to hyphen-to-underscore formatting", () => {
+    expect(toOgLocale("zh-CN")).toBe("zh_CN");
+    expect(toOgLocale("en")).toBe("en_US");
+    expect(toOgLocale("zh-Hant-TW")).toBe("zh_Hant_TW");
+  });
+
+  it("accepts only supported blog locales in isBlogLocale", () => {
+    expect(isBlogLocale("zh-CN")).toBe(true);
+    expect(isBlogLocale("en")).toBe(true);
+    expect(isBlogLocale("zh")).toBe(false);
+    expect(isBlogLocale("fr")).toBe(false);
+  });
+
+  it("normalizes supported locales and rejects unsupported ones explicitly", () => {
+    expect(normalizeBlogLocale("zh-CN")).toBe("zh-CN");
+    expect(normalizeBlogLocale("en")).toBe("en");
+    expect(() => normalizeBlogLocale("zh")).toThrow(
+      "Unsupported blog locale: zh. Expected one of: zh-CN, en."
+    );
+    expect(() => normalizeBlogLocale("fr")).toThrow(
+      "Unsupported blog locale: fr. Expected one of: zh-CN, en."
+    );
   });
 });

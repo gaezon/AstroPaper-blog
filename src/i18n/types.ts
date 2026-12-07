@@ -21,3 +21,13 @@ export interface I18nConfig {
   /** Locale-to-name mapping */
   localesToNames: Record<string, string>;
 }
+
+/**
+ * Recursive structural contract for locale message dictionaries so
+ * TypeScript checks key parity at compile time.
+ */
+export type DeepStringRecord<T> = {
+  readonly [K in keyof T]: T[K] extends string
+    ? string
+    : DeepStringRecord<T[K]>;
+};

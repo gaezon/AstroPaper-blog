@@ -2,25 +2,50 @@ import { describe, expect, it } from "vitest";
 import enMessages from "../../src/i18n/locales/en";
 import zhCNMessages from "../../src/i18n/locales/zh-CN";
 
-function collectLeafKeys(value: unknown, prefix = ""): string[] {
+function collectLeafEntries(
+  value: unknown,
+  prefix = "",
+  out = new Map<string, string>()
+): Map<string, string> {
   if (typeof value === "string") {
-    return [prefix];
+    out.set(prefix, value);
+    return out;
   }
 
   if (!value || typeof value !== "object") {
-    return [];
+    return out;
   }
 
-  return Object.entries(value).flatMap(([key, child]) =>
-    collectLeafKeys(child, prefix ? `${prefix}.${key}` : key)
-  );
+  for (const [key, child] of Object.entries(value)) {
+    collectLeafEntries(child, prefix ? `${prefix}.${key}` : key, out);
+  }
+
+  return out;
+}
+
+function extractPlaceholders(template: string): string[] {
+  return Array.from(template.matchAll(/\{\{(\w+)\}\}/g), m => m[1]).sort();
 }
 
 describe("i18n message dictionaries", () => {
-  it("keeps zh-CN and en leaf keys in sync", () => {
-    const zhKeys = collectLeafKeys(zhCNMessages).sort();
-    const enKeys = collectLeafKeys(enMessages).sort();
+  const zhEntries = collectLeafEntries(zhCNMessages);
+  const enEntries = collectLeafEntries(enMessages);
 
-    expect(zhKeys).toEqual(enKeys);
+  it("keeps zh-CN and en leaf keys in sync", () => {
+    expect([...zhEntries.keys()].sort()).toEqual([...enEntries.keys()].sort());
+  });
+
+  it("keeps interpolation placeholders identical between zh-CN and en for every key", () => {
+    for (const [key, zhValue] of zhEntries) {
+      const enValue = enEntries.get(key);
+      expect(
+        enValue,
+        `Missing English translation for key: ${key}`
+      ).toBeDefined();
+      expect(
+        extractPlaceholders(enValue!),
+        `Placeholder mismatch for key: ${key}`
+      ).toEqual(extractPlaceholders(zhValue));
+    }
   });
 });

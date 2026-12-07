@@ -1,4 +1,7 @@
-export default {
+import type zhCNMessages from "./zh-CN";
+import type { DeepStringRecord } from "../types";
+
+const enMessages = {
   // Site basic information
   site: {
     title: "Gaazeon's Blog",
@@ -192,4 +195,6 @@ export default {
       backHome: "Return to Home",
     },
   },
-};
+} satisfies DeepStringRecord<typeof zhCNMessages>;
+
+export default enMessages;

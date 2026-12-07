@@ -14,6 +14,7 @@ import {
   readArticles,
 } from "../../scripts/auto-discover-bilingual";
 import { scaffoldEnglishDrafts } from "../../scripts/create-english-drafts";
+import { unifiedCommentPaths } from "../../src/utils/generated/bilingualMapping";
 
 const tempDirs: string[] = [];
 
@@ -204,5 +205,32 @@ describe("bilingual nested directory support", () => {
     expect(readFileSync(join(enRoot, "2026/notes.md"), "utf-8")).toContain(
       "originalTitle: 嵌套笔记"
     );
+  });
+});
+
+describe("generated bilingualMapping locale invariants", () => {
+  it("keeps zh/en routes properly prefixed, trailing-slashed, distinct, and free of zh aliases", () => {
+    const entries = Object.entries(unifiedCommentPaths);
+    expect(entries.length).toBeGreaterThan(0);
+
+    for (const [title, entry] of entries) {
+      expect(
+        entry.zhPath.startsWith("/posts/"),
+        `zhPath for ${title}: ${entry.zhPath}`
+      ).toBe(true);
+      expect(
+        entry.enPath.startsWith("/en/posts/"),
+        `enPath for ${title}: ${entry.enPath}`
+      ).toBe(true);
+      expect(entry.zhPath.endsWith("/")).toBe(true);
+      expect(entry.enPath.endsWith("/")).toBe(true);
+      expect(entry.zhPath).not.toBe(entry.enPath);
+
+      for (const value of Object.values(entry)) {
+        expect(value).not.toBe("zh");
+        expect(value).not.toContain("/zh/");
+        expect(value).not.toContain("/zh-CN/");
+      }
+    }
   });
 });
