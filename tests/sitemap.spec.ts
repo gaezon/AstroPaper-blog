@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
+import { INDEXNOW_KEY, INDEXNOW_KEY_FILE } from "../src/config/indexnow";
 
 /**
  * Sitemap 测试
@@ -143,6 +144,15 @@ test.describe("Sitemap hreflang 验证", () => {
       );
       expect(body).toContain("https://blog.gaazeon.com/en/posts/ibkr-drip/");
     }
+  });
+
+  test("构建产物包含 IndexNow 验证密钥文件", async () => {
+    const staticRoot = path.resolve(".vercel/output/static");
+    const keyFilePath = path.join(staticRoot, INDEXNOW_KEY_FILE);
+    expect(fs.existsSync(keyFilePath), `Missing ${INDEXNOW_KEY_FILE}`).toBe(
+      true
+    );
+    expect(fs.readFileSync(keyFilePath, "utf-8").trim()).toBe(INDEXNOW_KEY);
   });
 
   test("noindex 的译文缺失提示页不进入 sitemap", async () => {
