@@ -77,25 +77,21 @@ test.describe("public GitHub and analytics repositories", () => {
     ).toHaveAttribute("href", UMAMI_REPOSITORY_URL);
   });
 
-  test("post pages offer a GitHub edit link", async ({ page }) => {
+  test("post pages do not render a GitHub edit link", async ({ page }) => {
     await page.goto("/posts/Why-did-I-start-blogging/");
 
-    const editLink = page.getByRole("link", { name: "建议修改" }).first();
-    await expect(editLink).toBeVisible();
-    await expect(editLink).toHaveAttribute(
-      "href",
-      `${GITHUB_REPOSITORY_URL}/edit/main/src/data/blog/Why%20did%20I%20start%20blogging.md`
-    );
+    await expect(page.getByRole("link", { name: "建议修改" })).toHaveCount(0);
+    await expect(
+      page.locator(`a[href^="${GITHUB_REPOSITORY_URL}/edit/"]`)
+    ).toHaveCount(0);
 
     await page.goto("/en/posts/why-i-started-blogging/");
-    const englishEditLink = page
-      .getByRole("link", { name: "Suggest Changes" })
-      .first();
-    await expect(englishEditLink).toBeVisible();
-    await expect(englishEditLink).toHaveAttribute(
-      "href",
-      `${GITHUB_REPOSITORY_URL}/edit/main/src/data/blog/en/Why%20did%20I%20start%20blogging.md`
-    );
+    await expect(
+      page.getByRole("link", { name: "Suggest Changes" })
+    ).toHaveCount(0);
+    await expect(
+      page.locator(`a[href^="${GITHUB_REPOSITORY_URL}/edit/"]`)
+    ).toHaveCount(0);
   });
 
   test("Person sameAs is only the GitHub profile", async ({ page }) => {

@@ -46,7 +46,7 @@ draft: true
 | `timezone`      | 可选，覆盖页面日期显示时区，默认是站点配置的 `Asia/Shanghai`。                                |
 | `ogImage`       | 可选，指定分享图，如 `/assets/my-first-post/cover.png`；省略时使用动态 OG。                   |
 | `canonicalURL`  | 可选，文章的规范 URL；通常省略，由当前文章地址生成。                                          |
-| `hideEditPost`  | 可选，`true` 时隐藏文章的编辑链接。                                                           |
+| `hideEditPost`  | 可选，`true` 时隐藏文章的编辑链接（当前站点已全局关闭编辑链接）。                             |
 | `hideToc`       | 可选，`true` 时关闭当前文章自动生成的目录。                                                   |
 
 不要保留没有值的可选 YAML 字段。`timezone` 控制显示，不会替代日期值中的时区。

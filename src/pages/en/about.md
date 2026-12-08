@@ -10,7 +10,7 @@ There are two reasons why I started blogging. One is that I felt I was reading a
 
 My blog mostly focuses on practical technologies, and I will probably also share life records in the future.
 
-Chinese is my native language, and I can read English technical documentation. If you find any issues in my articles, please let me know — or open an issue / suggest a change in the public repository.
+Chinese is my native language, and I can read English technical documentation. If you find any issues in my articles, please let me know — or open an issue in the public repository.
 
 ## Open and transparent
 

@@ -22,7 +22,7 @@ export const SITE: Site = {
   showBackButton: true, // show back button in post detail
   showToc: true, // show table of contents on posts with 2+ h2/h3 headings
   editPost: {
-    enabled: true,
+    enabled: false,
     url: `${GITHUB_REPOSITORY_URL}/edit/main/`,
   },
   dynamicOgImage: true,
