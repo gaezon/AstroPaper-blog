@@ -436,6 +436,35 @@ test.describe("Mermaid Client-Side Fallback (non-CI)", () => {
     await expect(page.locator(".mermaid-dev-preview svg")).toHaveCount(0);
   });
 
+  test("renders cached diagrams on reload without requesting Mermaid library", async ({
+    page,
+  }) => {
+    // First visit populates client cache
+    await page.goto(TEST_POST_PATH);
+    await expect(page.locator(".mermaid-dev-preview svg").first()).toBeVisible({
+      timeout: 15000,
+    });
+
+    // Block all Mermaid library module requests on subsequent load
+    const mermaidLibRequests: string[] = [];
+    await page.route(/\/mermaid(?:\.|@|\/)/, route => {
+      const url = route.request().url();
+      if (!isMermaidLibraryRequest(url)) {
+        return route.continue();
+      }
+      mermaidLibRequests.push(url);
+      return route.abort();
+    });
+
+    await page.reload();
+
+    await expect(page.locator(".mermaid-dev-preview svg").first()).toBeVisible({
+      timeout: 5000,
+    });
+    await expect(mermaidSource(page)).toHaveCount(0);
+    expect(mermaidLibRequests).toHaveLength(0);
+  });
+
   function diagramPalette(page: Page) {
     return page
       .locator(".mermaid-dev-preview svg")

@@ -6,10 +6,10 @@
 
 [astro.config.ts](../astro.config.ts) 的 `markdown.processor` 是插件接入点。当前处理顺序为：
 
-| 阶段     | 插件                                                                    | 项目配置 / 实现                                                                                 |
-| -------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Rehype   | `rehype-mermaid`（仅 GitHub Actions）→ `rehype-callouts` → 图片属性处理 | [Mermaid 配置](mermaid-rendering.md)、[rehype-image-size.ts](../src/utils/rehype-image-size.ts) |
-| 代码高亮 | Shiki 主题与行 / 词高亮、diff、文件名转换                               | `astro.config.ts` 的 `shikiConfig`、[fileName.js](../src/utils/transformers/fileName.js)        |
+| 阶段     | 插件                                                                       | 项目配置 / 实现                                                                                                                                                |
+| -------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Rehype   | `rehypeMermaidFast`（仅 GitHub Actions）→ `rehype-callouts` → 图片属性处理 | [Mermaid 配置](mermaid-rendering.md)、[rehype-mermaid-fast.ts](../src/utils/rehype-mermaid-fast.ts)、[rehype-image-size.ts](../src/utils/rehype-image-size.ts) |
+| 代码高亮 | Shiki 主题与行 / 词高亮、diff、文件名转换                                  | `astro.config.ts` 的 `shikiConfig`、[fileName.js](../src/utils/transformers/fileName.js)                                                                       |
 
 插件参数以配置源码为准；调整处理顺序时检查后续插件是否仍能识别前一步输出。`mermaid` 被排除在常规代码高亮之外，以保留图表渲染输入。
 

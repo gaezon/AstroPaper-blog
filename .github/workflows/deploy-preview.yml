@@ -63,6 +63,14 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-og-cache-
 
+      - name: Restore Mermaid cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: tmp/mermaid-cache
+          key: ${{ runner.os }}-mermaid-cache-${{ hashFiles('src/utils/mermaidTheme.ts', 'src/utils/mermaid-cache.ts', 'src/utils/mermaid-browser-pool.ts', 'src/utils/rehype-mermaid-fast.ts', 'pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-mermaid-cache-
+
       - name: Verify system Chrome
         run: |
           test -x "$MERMAID_CHROMIUM_EXECUTABLE_PATH"

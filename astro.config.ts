@@ -12,17 +12,13 @@ import {
 import { transformerFileName } from "./src/utils/transformers/fileName";
 import { SITE } from "./src/config";
 import vercel from "@astrojs/vercel";
-import rehypeMermaid from "rehype-mermaid";
+import rehypeMermaidFast from "./src/utils/rehype-mermaid-fast";
 import rehypeCallouts from "rehype-callouts";
 import rehypeImageSize from "./src/utils/rehype-image-size";
 import { shouldIncludeInSitemap } from "./src/utils/sitemap-filter";
 import { LEGACY_TAG_REDIRECTS } from "./src/config/tag-redirects";
 import { serveTwikooRawInDev } from "./src/utils/twikoo-dev-server";
-import {
-  createThemeVariables,
-  darkThemeColors,
-  lightThemeColors,
-} from "./src/utils/mermaidTheme";
+import { createMermaidConfig } from "./src/utils/mermaidTheme";
 import { unifiedCommentPaths } from "./src/utils/generated/bilingualMapping";
 import { buildBilingualPostMap } from "./src/utils/i18n-seo";
 
@@ -45,19 +41,11 @@ const mermaidLaunchOptions = process.env.MERMAID_CHROMIUM_EXECUTABLE_PATH
 const mermaidConfig: RehypePlugins = shouldRenderMermaidAtBuildTime
   ? [
       [
-        rehypeMermaid,
+        rehypeMermaidFast,
         {
-          strategy: "img-svg",
-          dark: {
-            theme: "base",
-            themeVariables: createThemeVariables(darkThemeColors),
-          },
-          colorScheme: "light",
+          lightConfig: createMermaidConfig("light"),
+          darkConfig: createMermaidConfig("dark"),
           launchOptions: mermaidLaunchOptions,
-          mermaidConfig: {
-            theme: "base",
-            themeVariables: createThemeVariables(lightThemeColors),
-          },
         },
       ],
     ]

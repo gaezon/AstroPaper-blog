@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  createMermaidConfig,
   createThemeVariables,
   darkThemeColors,
   lightThemeColors,
@@ -33,5 +34,25 @@ describe("mermaidTheme", () => {
       expect(typeof value).toBe("string");
       expect(value.trim().length).toBeGreaterThan(0);
     }
+  });
+
+  it("builds classic flat Mermaid config with wrappingWidth 200 for light and dark", () => {
+    const light = createMermaidConfig("light");
+    const dark = createMermaidConfig("dark");
+
+    for (const cfg of [light, dark]) {
+      expect(cfg.theme).toBe("base");
+      expect(cfg.look).toBe("classic");
+      expect(cfg.flowchart).toEqual({
+        look: "classic",
+        curve: "basis",
+        wrappingWidth: 200,
+      });
+    }
+
+    expect(light.themeVariables).toEqual(
+      createThemeVariables(lightThemeColors)
+    );
+    expect(dark.themeVariables).toEqual(createThemeVariables(darkThemeColors));
   });
 });

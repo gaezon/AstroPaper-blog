@@ -39,6 +39,19 @@ export interface MermaidThemeVariables {
 export const SHARED_FONT_FAMILY =
   'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif';
 
+export type MermaidThemeMode = "light" | "dark";
+
+export interface MermaidDiagramConfig {
+  theme: "base";
+  look: "classic";
+  flowchart: {
+    look: "classic";
+    curve: "basis";
+    wrappingWidth: number;
+  };
+  themeVariables: MermaidThemeVariables;
+}
+
 /**
  * Creates a complete theme variables object with the specified colors
  * @param colors - Color palette without fontFamily
@@ -50,6 +63,28 @@ export function createThemeVariables(
   return {
     ...colors,
     fontFamily: SHARED_FONT_FAMILY,
+  };
+}
+
+/**
+ * Creates the full Mermaid initialization config shared by both build-time
+ * and client-side pipelines, pinning classic flat look and Mermaid 11-era
+ * wrapping width under Mermaid 12.
+ */
+export function createMermaidConfig(
+  theme: MermaidThemeMode
+): MermaidDiagramConfig {
+  return {
+    theme: "base",
+    look: "classic",
+    flowchart: {
+      look: "classic",
+      curve: "basis",
+      wrappingWidth: 200,
+    },
+    themeVariables: createThemeVariables(
+      theme === "dark" ? darkThemeColors : lightThemeColors
+    ),
   };
 }
 
