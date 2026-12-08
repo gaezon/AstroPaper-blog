@@ -3,13 +3,13 @@ author: Gaazeon
 pubDatetime: 2024-06-08T17:21:00.000+08:00
 modDatetime: 2025-12-15T00:00:00.000+08:00
 title: 自建 Karakeep（原 Hoarder）剪藏服务取代 Cubox：解决隐私与成本问题
-featured: false
+featured: true
 draft: false
 tags:
   - 自托管
   - 隐私
   - 效率工具
-description: 详细教程：如何通过 Docker 自建开源的 Hoarder 剪藏服务来替代 Cubox，实现更好的隐私保护、完全数据控制和显著成本节约。包含完整的 Docker 安装配置步骤、数据迁移详细指南和深度使用对比分析，助你搭建功能完善的个人专属网页收藏和知识管理系统。
+description: 详细教程：使用 Docker Compose 自建开源网页剪藏服务 Karakeep（原 Hoarder）作为 Cubox 替代方案，解决国内版审查与高额年费问题。包含完整的 Docker 安装配置步骤、数据迁移指南与深度对比分析，助你打造自主可控的个人知识库。
 slug: hoarder-app-replace-cubox
 ---
 

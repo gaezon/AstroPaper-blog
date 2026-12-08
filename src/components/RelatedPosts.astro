@@ -1,0 +1,46 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { getPath } from "@/utils/getPath";
+import { t } from "@/i18n/utils";
+
+type PostEntry = CollectionEntry<"blog" | "blog-en">;
+
+export interface Props {
+  posts: PostEntry[];
+}
+
+const { posts } = Astro.props;
+---
+
+{posts.length > 0 && (
+  <section
+    aria-labelledby="related-posts-heading"
+    data-pagefind-ignore
+    class="my-8"
+  >
+    <h2
+      id="related-posts-heading"
+      class="mb-4 text-xl font-semibold tracking-wide"
+    >
+      {t(Astro, "post.relatedPosts")}
+    </h2>
+    <ul class="space-y-4">
+      {posts.map(post => {
+        const href = getPath(post.id, post.filePath, true, post.data.slug);
+        return (
+          <li class="border-s-2 border-border ps-4">
+            <a
+              href={href}
+              class="inline-block font-medium text-accent decoration-dashed underline-offset-4 hover:underline focus-visible:no-underline"
+            >
+              {post.data.title}
+            </a>
+            <p class="mt-1 line-clamp-2 text-sm opacity-80">
+              {post.data.description}
+            </p>
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+)}

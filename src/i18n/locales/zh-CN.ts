@@ -31,6 +31,7 @@ export default {
     backToTop: "返回顶部",
     previousPost: "上一篇",
     nextPost: "下一篇",
+    relatedPosts: "相关推荐",
     editPost: "建议修改",
     listTitle: "所有文章",
     listDescription: "浏览 Gaazeon 博客发布的全部技术文章与教程。",

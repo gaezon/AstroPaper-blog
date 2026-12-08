@@ -24,7 +24,16 @@ const { switchOverride, alternateURLs, disableAutoAlternates } =
   await getTagSwitchOverride(Astro);
 const pageTitle = `${t(Astro, "tags.title")}: ${tagName}`;
 const pageDescription = `${t(Astro, "tags.postsWithTag")} ${tagName}`;
-const layoutTitle = `${pageTitle} | ${getLocalizedSiteTitle(currentLocale)}`;
+const pageLabel =
+  page.currentPage > 1
+    ? t(Astro, "pagination.pageOnly", { page: page.currentPage })
+    : "";
+const layoutTitle = pageLabel
+  ? `${pageTitle} (${pageLabel}) | ${getLocalizedSiteTitle(currentLocale)}`
+  : `${pageTitle} | ${getLocalizedSiteTitle(currentLocale)}`;
+const metaDescription = pageLabel
+  ? `${pageDescription} (${pageLabel})`
+  : pageDescription;
 const pageEntries = page.data;
 const crumbs = buildBreadcrumbs({
   locale: currentLocale as "zh-CN" | "en",
@@ -37,7 +46,7 @@ const crumbs = buildBreadcrumbs({
 
 <Layout
   title={layoutTitle}
-  description={pageDescription}
+  description={metaDescription}
   alternateURLs={alternateURLs}
   disableAutoAlternates={disableAutoAlternates}
   breadcrumbs={crumbs}

@@ -50,6 +50,8 @@ export interface BlogPostingStructuredDataOptions {
   graphIds: BlogPostingGraphIds;
   bilingualPostMap: Map<string, BilingualPostPaths>;
   siteWebsite: string;
+  tags?: string[];
+  wordCount?: number;
 }
 
 export interface BlogPostingStructuredData {
@@ -73,6 +75,10 @@ export interface BlogPostingStructuredData {
   datePublished: string;
   dateModified: string;
   inLanguage: string;
+  isAccessibleForFree: boolean;
+  keywords?: string[];
+  articleSection?: string;
+  wordCount?: number;
   author: {
     "@id": string;
     name: string;
@@ -219,12 +225,17 @@ export function buildBlogPostingStructuredData(
     graphIds,
     bilingualPostMap,
     siteWebsite,
+    tags,
+    wordCount,
   } = options;
   const counterpartUrl = resolveBilingualCounterpartUrl(
     canonicalURL,
     bilingualPostMap,
     siteWebsite
   );
+  const meaningfulTags = (tags ?? [])
+    .map(tag => tag.trim())
+    .filter(tag => tag.length > 0 && tag.toLowerCase() !== "others");
 
   return [
     {
@@ -250,6 +261,12 @@ export function buildBlogPostingStructuredData(
         ? modDatetime.toISOString()
         : pubDatetime.toISOString(),
       inLanguage: langTag,
+      isAccessibleForFree: true,
+      ...(meaningfulTags.length > 0 && {
+        keywords: meaningfulTags,
+        articleSection: meaningfulTags[0],
+      }),
+      ...(typeof wordCount === "number" && wordCount > 0 && { wordCount }),
       author: {
         "@id": graphIds.author,
         name: author,

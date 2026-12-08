@@ -10,6 +10,19 @@ import {
 import { getPath } from "@/utils/getPath";
 import type { BlogLocale } from "@/utils/blog-locale";
 import { getBlogPosts } from "@/utils/i18n-pages";
+import getSortedPosts from "@/utils/getSortedPosts";
+import { unifiedCommentPaths } from "@/utils/generated/bilingualMapping";
+import {
+  buildBilingualPostMap,
+  resolveBilingualCounterpartUrl,
+} from "@/utils/i18n-seo";
+import {
+  buildIndexMd,
+  buildLlmsFullTxt,
+  buildLlmsTxt,
+  extractMarkdownHeadings,
+  type LlmsPostItem,
+} from "@/utils/llms-content";
 
 type BlogEntry = CollectionEntry<"blog" | "blog-en">;
 
@@ -84,4 +97,62 @@ export async function createLocalizedPostOgResponse(
       statusText: "OG generation error",
     });
   }
+}
+
+async function loadLlmsPostItems(
+  locale: BlogLocale,
+  siteBase: string,
+  bilingualPostMap: ReturnType<typeof buildBilingualPostMap>
+): Promise<LlmsPostItem[]> {
+  const posts = getSortedPosts(await getBlogPosts(locale));
+  return posts.map(post => {
+    const pathname = getPath(post.id, post.filePath, true, post.data.slug);
+    const url = new URL(pathname, siteBase).href;
+    const counterpartUrl = resolveBilingualCounterpartUrl(
+      url,
+      bilingualPostMap,
+      SITE.website
+    );
+
+    return {
+      locale,
+      title: post.data.title,
+      url,
+      description: post.data.description,
+      pubDatetime: new Date(post.data.pubDatetime),
+      modDatetime: post.data.modDatetime
+        ? new Date(post.data.modDatetime)
+        : null,
+      tags: post.data.tags,
+      headings: extractMarkdownHeadings(post.body),
+      counterpartUrl,
+    };
+  });
+}
+
+export async function createLlmsDiscoveryResponse(
+  variant: "llms" | "llms-full" | "index-md"
+): Promise<Response> {
+  const siteBase = SITE.website;
+  const bilingualPostMap = buildBilingualPostMap(
+    Object.values(unifiedCommentPaths)
+  );
+  const [zhPosts, enPosts] = await Promise.all([
+    loadLlmsPostItems("zh-CN", siteBase, bilingualPostMap),
+    loadLlmsPostItems("en", siteBase, bilingualPostMap),
+  ]);
+
+  const input = { siteUrl: siteBase, zhPosts, enPosts };
+
+  if (variant === "index-md") {
+    return new Response(buildIndexMd(input), {
+      headers: { "Content-Type": "text/markdown; charset=utf-8" },
+    });
+  }
+
+  const body =
+    variant === "llms-full" ? buildLlmsFullTxt(input) : buildLlmsTxt(input);
+  return new Response(body, {
+    headers: { "Content-Type": "text/plain; charset=utf-8" },
+  });
 }

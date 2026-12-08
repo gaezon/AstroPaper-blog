@@ -2,14 +2,14 @@
 author: Gaazeon
 pubDatetime: 2024-06-08T17:21:00.000+08:00
 modDatetime: 2025-12-20T00:00:00.000+08:00
-title: "Reclaiming the Digital Sanctuary: Why I Trashed Cubox for a Self-Hosted Karakeep"
-featured: false
+title: "Self-Host Karakeep (Formerly Hoarder) to Replace Cubox: Privacy, Cost & Docker Guide"
+featured: true
 draft: false
 tags:
   - Self-hosting
   - Privacy
   - Productivity
-description: "A journey from the constraints of Cubox to the freedom of Karakeep. A deep dive into privacy, minimalist digital hoarding, and the technical blueprint for those who demand total control over their web archives."
+description: "Learn how to self-host Karakeep (formerly Hoarder) with Docker Compose as a privacy-first Cubox alternative, including migration tips and full data control."
 locale: en
 originalTitle: 自建 Karakeep（原 Hoarder）剪藏服务取代 Cubox：解决隐私与成本问题
 slug: self-host-hoarder-replace-cubox

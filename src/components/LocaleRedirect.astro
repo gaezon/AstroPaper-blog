@@ -18,6 +18,10 @@
 
     if (window.location.pathname !== "/") return;
 
+    const CRAWLER_UA_PATTERN =
+      /bot|crawl|spider|slurp|mediapartners|adsbot|bingpreview|duckduckgo|baiduspider|yandex|sogou|facebookexternalhit|twitterbot|linkedinbot|applebot|gptbot|claudebot|perplexitybot|bytespider|google-inspectiontool/i;
+    if (CRAWLER_UA_PATTERN.test(navigator.userAgent || "")) return;
+
     const DEFAULT_LOCALE = "zh-CN";
     const FALLBACK_LOCALE = "en";
     const STORAGE_KEY = "preferred-locale";

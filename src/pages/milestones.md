@@ -1,7 +1,7 @@
 ---
 layout: ../layouts/AboutLayout.astro
 title: "博客里程碑"
-description: "折腾博客这些年的心路历程，经过这些折腾，博客现在长这样"
+description: "记录 Gaazeon 个人博客从 Hexo 起步、迁移重构到 Astro 与 TailwindCSS、再到集成双语国际化、Mermaid 图表、全文搜索与自托管访问统计的完整技术演进历程与实践心得，回顾每一次架构升级背后的真实踩坑总结与经验沉淀。"
 ---
 
 这个博客就像我的技术笔记本，记录着我在不同阶段的折腾轨迹。每次重构都是一次学习，每个功能都藏着踩过的坑。

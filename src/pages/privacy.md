@@ -1,7 +1,7 @@
 ---
 layout: ../layouts/AboutLayout.astro
 title: "隐私政策"
-description: "Gaazeon 博客的隐私政策。说明公开技术博客如何处理访问统计、评论、搜索和外部链接。"
+description: "Gaazeon 个人技术博客的隐私政策说明：详细解释公开文章阅读下的自托管 Umami 匿名访问统计、Vercel Speed Insights 性能指标采集、Twikoo 评论系统、本地 Pagefind 全文搜索及外部链接的数据处理边界与原则。"
 ---
 
 Gaazeon 博客是一个公开技术博客。网站内容可匿名阅读，不提供用户账号、付费订阅、私有 API 或登录系统。

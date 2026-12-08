@@ -221,4 +221,54 @@ test.describe("i18n regressions", () => {
     expect(new URL(page.url()).pathname).toBe("/");
     expect(await page.content()).toContain("detectLocaleFromNavigator");
   });
+
+  test("does not redirect `/` to `/en/` for search or AI crawlers", async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      userAgent:
+        "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      locale: "en-US",
+    });
+    const crawlerPage = await context.newPage();
+
+    await crawlerPage.goto("/");
+    expect(new URL(crawlerPage.url()).pathname).toBe("/");
+    expect(await crawlerPage.locator("html").getAttribute("lang")).toBe(
+      "zh-CN"
+    );
+
+    await context.close();
+  });
+
+  test("redirects legacy privacy and cookie policy URLs to canonical privacy pages", async ({
+    page,
+  }) => {
+    for (const [from, to] of [
+      ["/privacy-policy/", "/privacy/"],
+      ["/en/privacy-policy/", "/en/privacy/"],
+      ["/cookie-policy/", "/privacy/"],
+      ["/en/cookie-policy/", "/en/privacy/"],
+    ]) {
+      const response = await page.goto(from);
+      expect(response?.status()).toBe(200);
+      expect(new URL(page.url()).pathname).toBe(to);
+    }
+  });
+
+  test("pagination pages deduplicate titles and avoid broken hreflang alternates", async ({
+    page,
+  }) => {
+    await page.goto("/posts/");
+    const page1Title = await page.title();
+
+    await page.goto("/posts/2/");
+    const page2Title = await page.title();
+    expect(page2Title).not.toBe(page1Title);
+
+    await page.goto("/posts/3/");
+    await expect(
+      page.locator('link[rel="alternate"][hreflang="en"]')
+    ).toHaveCount(0);
+  });
 });

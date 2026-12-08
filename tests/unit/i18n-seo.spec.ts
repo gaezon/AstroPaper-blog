@@ -208,6 +208,31 @@ describe("i18n SEO helpers", () => {
     expect(node.dateModified).toBe(modDatetime.toISOString());
     expect(node.dateModified).not.toBe(node.datePublished);
   });
+
+  it("emits keywords, articleSection, wordCount, and isAccessibleForFree when provided", () => {
+    const [node] = buildBlogPostingStructuredData({
+      canonicalURL: "https://blog.gaazeon.com/posts/hoarder-app-replace-cubox/",
+      title: "自建 Karakeep",
+      description: "desc",
+      socialImageURL: "https://blog.gaazeon.com/og.png",
+      pubDatetime: new Date("2024-06-08T17:21:00.000+08:00"),
+      langTag: "zh-CN",
+      author: "Gaazeon",
+      graphIds: {
+        blog: "https://blog.gaazeon.com/#blog",
+        author: "https://blog.gaazeon.com/#author",
+      },
+      bilingualPostMap,
+      siteWebsite: SITE,
+      tags: ["自托管", "others", "隐私"],
+      wordCount: 1520,
+    });
+
+    expect(node.isAccessibleForFree).toBe(true);
+    expect(node.keywords).toEqual(["自托管", "隐私"]);
+    expect(node.articleSection).toBe("自托管");
+    expect(node.wordCount).toBe(1520);
+  });
 });
 
 describe("blog locale and OpenGraph locale helpers", () => {

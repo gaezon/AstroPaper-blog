@@ -17,14 +17,23 @@ import rehypeCallouts from "rehype-callouts";
 import rehypeImageSize from "./src/utils/rehype-image-size";
 import { shouldIncludeInSitemap } from "./src/utils/sitemap-filter";
 import { LEGACY_TAG_REDIRECTS } from "./src/config/tag-redirects";
+import { LEGACY_PAGE_REDIRECTS } from "./src/config/page-redirects";
 import { serveTwikooRawInDev } from "./src/utils/twikoo-dev-server";
 import { createMermaidConfig } from "./src/utils/mermaidTheme";
 import { unifiedCommentPaths } from "./src/utils/generated/bilingualMapping";
 import { buildBilingualPostMap } from "./src/utils/i18n-seo";
+import {
+  buildSitemapMetadata,
+  resolvePaginationAlternateLocales,
+} from "./src/utils/sitemap-metadata";
 
 const bilingualPostMap = buildBilingualPostMap(
   Object.values(unifiedCommentPaths)
 );
+const sitemapMetadata = buildSitemapMetadata({
+  blogDir: "src/data/blog",
+  postPerPage: SITE.postPerPage,
+});
 
 // https://astro.build/config
 // Enable build-time Mermaid rendering only in GitHub Actions where a browser is available.
@@ -73,20 +82,23 @@ export default defineConfig({
           // Normalize pathname: remove leading/trailing slashes for processing
           // Note: "/" becomes "" and "/en/" becomes "/en"
           const path = urlObj.pathname.replace(/\/$/, "");
+          const lastmod = sitemapMetadata.lastmodByPath.get(path);
+          const withLastmod = (entry: typeof item) =>
+            lastmod ? { ...entry, lastmod } : entry;
 
           // 1. Try exact match in bilingual map (for posts)
           const mapping = bilingualPostMap.get(path);
           const siteBase = SITE.website.replace(/\/$/, "");
 
           if (mapping) {
-            return {
+            return withLastmod({
               ...item,
               links: [
                 { lang: "zh-CN", url: siteBase + mapping.zh },
                 { lang: "en", url: siteBase + mapping.en },
                 { lang: "x-default", url: siteBase + mapping.zh },
               ],
-            };
+            });
           }
 
           // 2. Identify if it's a Single Post that failed exact match
@@ -99,14 +111,23 @@ export default defineConfig({
           // If it looks like a post path, but isn't a pagination page, and wasn't found in map
           // -> It's a single language post. Do NOT generate alternates.
           if (isPostPath && !isPagination) {
-            return { ...item, links: [] };
+            return withLastmod({ ...item, links: [] });
           }
 
           // 3. Filter Tag Detail pages
           // Tag details (e.g. /tags/foo) are usually language-specific and inconsistent
           const isTagDetail = /^(\/en)?\/tags\/[^/]+(\/\d+)?$/.test(path);
           if (isTagDetail) {
-            return { ...item, links: [] };
+            return withLastmod({ ...item, links: [] });
+          }
+
+          // 3b. Guard numbered pagination pages against linking to non-existent counterpart pages
+          const paginationLocales = resolvePaginationAlternateLocales(
+            path,
+            sitemapMetadata.maxPostPageByLocale
+          );
+          if (paginationLocales !== null && paginationLocales.length === 0) {
+            return withLastmod({ ...item, links: [] });
           }
 
           // 4. Fallback: Structural pages (Home, Tags List, About, Pagination, etc.)
@@ -124,7 +145,7 @@ export default defineConfig({
           const enUrl =
             siteBase + `/en${basePath === "" ? "/" : `${basePath}/`}`;
 
-          return {
+          return withLastmod({
             ...item,
             links: [
               {
@@ -140,7 +161,7 @@ export default defineConfig({
                 url: zhUrl,
               },
             ],
-          };
+          });
         } catch (error) {
           // eslint-disable-next-line no-console
           console.error("Error serializing sitemap item:", item.url, error);
@@ -151,7 +172,7 @@ export default defineConfig({
   ],
   output: "static",
   trailingSlash: "always",
-  redirects: LEGACY_TAG_REDIRECTS,
+  redirects: { ...LEGACY_TAG_REDIRECTS, ...LEGACY_PAGE_REDIRECTS },
   // ClientRouter enables prefetch implicitly; make it explicit and prefetch
   // in-viewport links so list -> post navigation is near-instant on this static site.
   prefetch: {

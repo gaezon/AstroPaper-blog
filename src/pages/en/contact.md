@@ -1,7 +1,7 @@
 ---
 layout: ../../layouts/AboutLayout.astro
 title: "Contact"
-description: "Get in touch with Gaazeon for technical questions, article feedback, or collaboration opportunities."
+description: "Get in touch with Gaazeon via email or GitHub for technical questions, article errata, self-hosting discussions, or collaboration opportunities."
 ---
 
 Thank you for visiting Gaazeon's blog! If you have questions, suggestions, or would like to collaborate, feel free to reach out.

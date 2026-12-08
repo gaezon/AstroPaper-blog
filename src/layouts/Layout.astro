@@ -59,6 +59,8 @@ export interface Props {
   robots?: string;
   breadcrumbs?: BreadcrumbItem[];
   enableLocaleRedirect?: boolean;
+  tags?: string[];
+  wordCount?: number;
 }
 
 const {
@@ -78,6 +80,8 @@ const {
   robots,
   breadcrumbs = [],
   enableLocaleRedirect = false,
+  tags = [],
+  wordCount,
 } = Astro.props;
 
 const canonicalURL = ensureTrailingSlash(
@@ -101,6 +105,17 @@ const finalDescription = description;
 const socialImageURL = new URL(ogImage ?? "/og.png", Astro.url.origin).href;
 const siteURL = new URL(SITE.website);
 const siteRootURL = ensureTrailingSlash(siteURL.href);
+const siteOgImageURL = new URL(SITE.ogImage || "/og.png", siteRootURL).href;
+const isFirstPartyOgImage =
+  socialImageURL.startsWith(siteRootURL) ||
+  socialImageURL.startsWith(Astro.url.origin);
+const meaningfulTags = tags
+  .map(tag => tag.trim())
+  .filter(tag => tag.length > 0 && tag.toLowerCase() !== "others");
+const effectiveRobots =
+  robots ??
+  "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
+const localizedSiteTitle = getLocalizedSiteTitle(currentLocale);
 const aboutURL = new URL("/about/", siteRootURL).href;
 const contactURL = new URL("/contact/", siteRootURL).href;
 const personSameAs = [SITE.profile || GITHUB_PROFILE_URL];
@@ -170,7 +185,7 @@ const baseStructuredData = [
     "@id": graphIds.organization,
     name: SITE.titleEn || SITE.title,
     url: siteRootURL,
-    logo: socialImageURL,
+    logo: siteOgImageURL,
     contactPoint: {
       "@type": "ContactPoint",
       contactType: "editorial",
@@ -206,6 +221,8 @@ const postStructuredData = pubDatetime
       graphIds,
       bilingualPostMap,
       siteWebsite: SITE.website,
+      tags: meaningfulTags,
+      wordCount,
     })
   : [];
 
@@ -267,7 +284,7 @@ const enableMermaidClientFallback = !process.env.GITHUB_ACTIONS;
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     {!disablePageUrlMeta && <link rel="canonical" href={canonicalURL} />}
     <meta name="generator" content={Astro.generator} />
-    {robots && <meta name="robots" content={robots} />}
+    <meta name="robots" content={effectiveRobots} />
 
     <!-- hreflang tags for SEO -->
     {!disableHreflangAlternates &&
@@ -286,11 +303,15 @@ const enableMermaidClientFallback = !process.env.GITHUB_ACTIONS;
     <link rel="sitemap" href="/sitemap-index.xml" />
 
     <!-- Open Graph / Facebook -->
+    <meta property="og:site_name" content={localizedSiteTitle} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={finalDescription} />
     <meta property="og:type" content={pubDatetime ? "article" : "website"} />
     {!disablePageUrlMeta && <meta property="og:url" content={canonicalURL} />}
     <meta property="og:image" content={socialImageURL} />
+    <meta property="og:image:alt" content={title} />
+    {isFirstPartyOgImage && <meta property="og:image:width" content="1200" />}
+    {isFirstPartyOgImage && <meta property="og:image:height" content="630" />}
     <meta property="og:locale" content={toOgLocale(langTag)} />
     {!disableHreflangAlternates &&
       hreflangLinks
@@ -313,6 +334,9 @@ const enableMermaidClientFallback = !process.env.GITHUB_ACTIONS;
         content={modDatetime.toISOString()}
       />
     )}
+    {pubDatetime && <meta property="article:author" content={author} />}
+    {pubDatetime &&
+      meaningfulTags.map(tag => <meta property="article:tag" content={tag} />)}
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />

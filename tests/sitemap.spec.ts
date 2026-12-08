@@ -117,6 +117,32 @@ test.describe("Sitemap hreflang 验证", () => {
       expect(tagList).toContain('hreflang="zh-CN"');
       expect(tagList).toContain('hreflang="en"');
     }
+
+    // 6. 验证文章与列表页包含 <lastmod>
+    expect(bilingualPost).toContain("<lastmod>");
+    expect(singleLangPost).toContain("<lastmod>");
+    expect(homeNode).toContain("<lastmod>");
+
+    // 7. 验证超出英文页数的分页不生成指向不存在 /en/posts/3/ 的 hreflang
+    const zhPageThree = findUrlBlock("https://blog.gaazeon.com/posts/3/");
+    expect(zhPageThree).not.toBeNull();
+    if (zhPageThree) {
+      expect(zhPageThree).not.toContain('hreflang="en"');
+      expect(zhPageThree).toContain("<lastmod>");
+    }
+  });
+
+  test("动态生成的 llms.txt、llms-full.txt 与 index.md 包含真实文章目录", async () => {
+    const staticRoot = path.resolve(".vercel/output/static");
+    for (const filename of ["llms.txt", "llms-full.txt", "index.md"]) {
+      const filePath = path.join(staticRoot, filename);
+      expect(fs.existsSync(filePath), `Missing ${filename}`).toBe(true);
+      const body = fs.readFileSync(filePath, "utf-8");
+      expect(body).toContain(
+        "https://blog.gaazeon.com/posts/hoarder-app-replace-cubox/"
+      );
+      expect(body).toContain("https://blog.gaazeon.com/en/posts/ibkr-drip/");
+    }
   });
 
   test("noindex 的译文缺失提示页不进入 sitemap", async () => {

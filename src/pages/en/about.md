@@ -1,7 +1,7 @@
 ---
 layout: ../../layouts/AboutLayout.astro
 title: "About"
-description: "Personal introduction of tech enthusiast Gaazeon. Non-CS background, based in China, focusing on networking, self-hosted services, automation tools and practical technical sharing."
+description: "Meet Gaazeon, a self-taught tech enthusiast in China sharing hands-on notes on self-hosted services, networking, automation workflows, and developer tools."
 ---
 
 I'm Gaazeon, a tech enthusiast from a non-computer science background, currently living in China. My college major wasn't computer science, but I gradually developed a passion for tinkering with various tools and documenting problems I encounter.

@@ -34,6 +34,7 @@ const enMessages = {
     backToTop: "Back to Top",
     previousPost: "Previous Post",
     nextPost: "Next Post",
+    relatedPosts: "Related Posts",
     editPost: "Suggest Changes",
     listTitle: "All Posts",
     listDescription:

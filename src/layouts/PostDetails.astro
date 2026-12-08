@@ -12,6 +12,7 @@ import BackButton from "@/components/BackButton.astro";
 import PostToc from "@/components/PostToc.astro";
 import PostFab from "@/components/PostFab.astro";
 import ArticleViews from "@/components/ArticleViews.astro";
+import RelatedPosts from "@/components/RelatedPosts.astro";
 import PostEnd from "@/custom/PostEnd.astro";
 import { slugifyStr } from "@/utils/slugify";
 import { toTransitionName } from "@/utils/toTransitionName";
@@ -26,6 +27,8 @@ import { getBlogPosts, getLocalizedSiteTitle } from "@/utils/i18n-pages";
 import { unifiedCommentPaths } from "@/utils/generated/bilingualMapping";
 import { buildBilingualPostMap } from "@/utils/i18n-seo";
 import { buildBreadcrumbs } from "@/utils/breadcrumbs";
+import { getRelatedPosts } from "@/utils/getRelatedPosts";
+import { countArticleWords } from "@/utils/word-count";
 
 type PostEntry = CollectionEntry<"blog" | "blog-en">;
 
@@ -135,6 +138,8 @@ if (bilingualPair) {
 }
 
 const articleViewPaths = getArticleViewPaths(currentPostPath);
+const relatedPosts = getRelatedPosts(post, posts, 3);
+const wordCount = countArticleWords(post.body);
 
 const crumbs = buildBreadcrumbs({
   locale: currentLocale,
@@ -153,6 +158,8 @@ const layoutProps = {
   ogImage,
   alternateURLs: switchOverride,
   breadcrumbs: crumbs,
+  tags,
+  wordCount,
 };
 ---
 
@@ -232,6 +239,8 @@ const layoutProps = {
             <Tag tag={slugifyStr(tag)} tagName={tag} />
           ))}
         </ul>
+
+        <RelatedPosts posts={relatedPosts} />
 
         <div data-pagefind-ignore>
           <PostEnd {post} />

@@ -8,20 +8,42 @@ import Card from "@/components/Card.astro";
 import Pagination from "@/components/Pagination.astro";
 import { getCurrentLocale, t } from "@/i18n/utils";
 import { normalizeBlogLocale } from "@/utils/blog-locale";
-import { getLocalizedSiteTitle } from "@/utils/i18n-pages";
+import { getBlogPosts, getLocalizedSiteTitle } from "@/utils/i18n-pages";
+import { SITE } from "@/config";
 
 type Props = BlogPaginatedPageProps;
 
 const { page } = Astro.props;
 
 const currentLocale = normalizeBlogLocale(getCurrentLocale(Astro));
+const otherLocale = currentLocale === "zh-CN" ? "en" : "zh-CN";
+const otherLocalePosts = await getBlogPosts(otherLocale);
+const otherLocaleLastPage = Math.max(
+  1,
+  Math.ceil(otherLocalePosts.length / SITE.postPerPage)
+);
+const disableAutoAlternates = page.currentPage > otherLocaleLastPage;
+
 const pageTitle = t(Astro, "post.listTitle");
 const pageDescription = t(Astro, "post.listDescription");
-const layoutTitle = `${pageTitle} | ${getLocalizedSiteTitle(currentLocale)}`;
+const pageLabel =
+  page.currentPage > 1
+    ? t(Astro, "pagination.pageOnly", { page: page.currentPage })
+    : "";
+const layoutTitle = pageLabel
+  ? `${pageTitle} (${pageLabel}) | ${getLocalizedSiteTitle(currentLocale)}`
+  : `${pageTitle} | ${getLocalizedSiteTitle(currentLocale)}`;
+const metaDescription = pageLabel
+  ? `${pageDescription} (${pageLabel})`
+  : pageDescription;
 const pageEntries = page.data;
 ---
 
-<Layout title={layoutTitle} description={pageDescription}>
+<Layout
+  title={layoutTitle}
+  description={metaDescription}
+  disableAutoAlternates={disableAutoAlternates}
+>
   <Header />
   <Main pageTitle={pageTitle} pageDesc={pageDescription}>
     <ul>
