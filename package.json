@@ -55,7 +55,7 @@
     "sharp": "^0.35.5",
     "slugify": "1.6.9",
     "tailwindcss": "^4.3.5",
-    "twikoo": "2.0.19",
+    "twikoo": "2.0.20",
     "unist-util-visit": "^5.1.0",
     "yaml": "^2.9.1"
   },
