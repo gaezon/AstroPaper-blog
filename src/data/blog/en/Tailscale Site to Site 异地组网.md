@@ -1,7 +1,7 @@
 ---
 author: Gaazeon
 pubDatetime: 2024-03-25T09:33:00+08:00
-modDatetime: 2024-05-05T17:15:00+08:00
+modDatetime: 2026-12-09T09:45:00+08:00
 title: "Tailscale Site-to-Site Networking: Connect Two OpenWrt Routers Across Locations (Point-to-Point)"
 featured: true
 draft: false
@@ -72,6 +72,11 @@ tailscale up \
 ```
 
 That’s it. With firewall, subnet routes and the static routes in place, clients behind both OpenWrt routers should be able to talk directly without installing the Tailscale client.
+
+## Troubleshooting & FAQ
+
+- **Verify whether P2P direct connection is active**: Run `tailscale status` or `tailscale ping <remote-tailscale-ip>`. If the output shows `direct` / `via <public-ip>:41641`, UDP hole punching succeeded; if it stays on `via relay(...)`, re-check UDP `41641` inbound firewall rules on both OpenWrt routers and ensure the upstream modem is not blocking symmetric NAT traversal.
+- **`tailscale status` reports `NeedsLogin`**: Re-authenticate with `tailscale up` and open the printed URL, then enable **Disable key expiry** for router nodes in the Tailscale admin console. If it resets on reboot, verify Tailscale's state directory is stored on persistent flash rather than tmpfs.
 
 ## References
 

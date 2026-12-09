@@ -1,7 +1,7 @@
 ---
 author: Gaazeon
 pubDatetime: 2025-06-20T20:00:00.000+08:00
-modDatetime: 2026-07-16T00:00:00.000+08:00
+modDatetime: 2026-12-09T09:45:00.000+08:00
 title: "Is IBKR's DRIP Really Commission-Free? Understanding Fractional Fee Calculations in Interactive Brokers"
 featured: true
 draft: false
@@ -105,6 +105,16 @@ When you see that tempting "$0.00 commission" next time, remember that it may be
 ### FAQ: If I only have one tiny DRIP that day, will $0.01 be “charged later”?
 
 Not necessarily. _Fractional fee rounding_ is settled daily; it does not simply carry a below-unit remainder into the next day. If the day’s aggregate is below $0.005, the final cash charge may remain $0.00. If other fee items bring the aggregate to the rounding threshold, the cash balance may show a corresponding charge of $0.01 or more.
+
+## How to Enable or Disable IBKR DRIP
+
+To turn Dividend Reinvestment on or off in Interactive Brokers[^5]:
+
+1. Sign in to **IBKR Client Portal** and open **Settings**.
+2. Under **Trading**, click **Dividend Election**.
+3. Choose **Reinvest** to enable automatic dividend reinvestment for eligible stocks/ETFs, or switch back to **Receive Cash** to disable DRIP and receive cash payouts.
+
+Keep in mind that eligible accounts also need **Fractional Share Trading** permissions enabled[^4], changes apply only to upcoming dividend record dates, and manual fractional share orders follow the standard `max($0.01, 1% × Trade Value)` fee rule rather than DRIP's `0.1%` minimum.
 
 ### Erratum
 

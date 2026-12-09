@@ -1,14 +1,14 @@
 ---
 author: Gaazeon
 pubDatetime: 2024-09-15T10:06:57.000+08:00
-modDatetime: 2024-09-15T10:06:57.000+08:00
+modDatetime: 2026-12-09T09:45:00.000+08:00
 title: 修改 docker-compose 配置移除青龙面板 sentry.io 跟踪 js 代码
 featured: false
 draft: false
 tags:
   - 自托管
   - 隐私
-description: 详细教程：如何通过修改 docker-compose 配置文件和自定义脚本，彻底移除青龙面板中的 sentry.io 跟踪 JavaScript 代码。解决 AdGuardHome 频繁拦截 o1098464.ingest.sentry.io 域名的问题，提升系统运行效率和隐私保护。
+description: 解答 o1098464.ingest.sentry.io 与 ingest.sentry.io 是什么域名，并给出修改 docker-compose 配置与启动脚本彻底移除青龙面板 Sentry 跟踪代码的完整方案，解决 AdGuardHome 高频拦截与无效 DNS 请求。
 slug: remove-tracking-qinglong
 originalTitle: 修改 docker-compose 配置移除青龙面板 sentry.io 跟踪 js 代码
 ---
@@ -22,6 +22,12 @@ originalTitle: 修改 docker-compose 配置移除青龙面板 sentry.io 跟踪 j
 ![adguardhome 拦截排名.avif](https://img.gaazeon.com/2024/09/202409151035933.avif)
 
 GitHub issue 上有老哥给出了[解决方案](https://github.com/whyour/qinglong/issues/2001)，但是没有给出具体的操作步骤，本文将教你如何通过修改 docker-compose 配置和 sh 脚本，使用更优雅的方法在启动时阻止青龙面板发送跟踪请求。
+
+## `ingest.sentry.io` / `o1098464.ingest.sentry.io` 是什么域名？
+
+很多用户在 AdGuardHome 或路由器 DNS 日志里看到 `o1098464.ingest.sentry.io`、`ingest.us.sentry.io` 或 `ingest.sentry.io` 高频刷屏时会担心是不是异常木马请求。实际上，**`*.ingest.sentry.io` 与 `*.ingest.us.sentry.io` 是开源错误监控平台 Sentry 的遥测上报入口域名**，前面的 `o1098464` 是对应项目在 Sentry 上的组织 ID（这里正是青龙面板内置的前端错误收集配置）。
+
+虽然直接用 AdGuardHome 把该域名拉黑也能阻断请求，但前端脚本仍会不断重连产生大量无效 DNS 查询日志；通过下面修改启动脚本的方式从容器内部直接禁用 `Sentry.init`，可以从源头消除噪音（如果你也在做家庭服务器去遥测与数据私有化，还可以参考我用开源方案替代商业剪藏的 [自建 Karakeep 取代 Cubox 实践](/posts/hoarder-app-replace-cubox/)）。
 
 ## 修改 docker-compose.yml 文件
 

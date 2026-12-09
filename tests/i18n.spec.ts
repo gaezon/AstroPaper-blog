@@ -249,6 +249,11 @@ test.describe("i18n regressions", () => {
       ["/en/privacy-policy/", "/en/privacy/"],
       ["/cookie-policy/", "/privacy/"],
       ["/en/cookie-policy/", "/en/privacy/"],
+      [
+        "/en/posts/tailscale-site-to-site-异地组网/",
+        "/en/posts/tailscale-site-to-site-openwrt-p2p/",
+      ],
+      ["/en/posts/upgrade-astropaper-git/", "/posts/upgrade-astropaper-git/"],
     ]) {
       const response = await page.goto(from);
       expect(response?.status()).toBe(200);

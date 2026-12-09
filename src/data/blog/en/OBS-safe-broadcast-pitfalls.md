@@ -8,7 +8,7 @@ tags:
   - Live Streaming
 description: "Fix OBS audio crackling with broadcast delays. Learn why render filters fail and build dual-OBS architecture for stable, zero-cost safe broadcasts."
 locale: en
-originalTitle: OBS 直播踩坑：20秒 安播延迟为何炸音频？双机 OBS 「安全播出」 解决方案
+originalTitle: OBS 直播声音延迟与爆音排查：20 秒安全播出延时为何炸音频？双机 OBS 解决方案
 slug: obs-live-streaming-safe-broadcast-delay-pitfalls
 ---
 

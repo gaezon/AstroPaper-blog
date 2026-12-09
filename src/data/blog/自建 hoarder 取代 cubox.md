@@ -1,7 +1,7 @@
 ---
 author: Gaazeon
 pubDatetime: 2024-06-08T17:21:00.000+08:00
-modDatetime: 2025-12-15T00:00:00.000+08:00
+modDatetime: 2026-12-09T09:45:00.000+08:00
 title: 自建 Karakeep（原 Hoarder）剪藏服务取代 Cubox：解决隐私与成本问题
 featured: true
 draft: false
@@ -9,7 +9,7 @@ tags:
   - 自托管
   - 隐私
   - 效率工具
-description: 详细教程：使用 Docker Compose 自建开源网页剪藏服务 Karakeep（原 Hoarder）作为 Cubox 替代方案，解决国内版审查与高额年费问题。包含完整的 Docker 安装配置步骤、数据迁移指南与深度对比分析，助你打造自主可控的个人知识库。
+description: 免费开源的 Cubox 平替方案：手把手教你在群晖 NAS 或服务器通过 Docker Compose 自建 Karakeep（原 Hoarder）网页剪藏服务，彻底摆脱 Cubox 免费版 200 条限制、年费与内容审查，实现全链路私有化知识存档。
 slug: hoarder-app-replace-cubox
 ---
 
@@ -145,6 +145,15 @@ Hoarder 在本地存储的都是 `db` 结尾格式的特定数据库文件，貌
 Hoarder 貌似使用 Chrome 浏览器模拟人类访问，来存储网页快照的，这就带来一个问题，某些博客使用 cloudflare 的人机验证服务会把 Hoarder 拒之门外，比如抓取 [Sukka 大佬的博客](https://blog.skk.moe/post/what-happend-to-dns-in-proxy/) 如下图所示：
 
 ![cf-block-Hoarder-eg](https://img.gaazeon.com/2024/06/202406081735587.avif)
+
+## 常见问题：群晖 NAS 部署与 Cubox 平替选型
+
+- **群晖 NAS 如何部署 Karakeep（原 Hoarder）？**  
+  打开群晖 **Container Manager → 项目 → 新增**，直接粘贴上方的 `compose.yml` 并映射本地 `/volume1/docker/karakeep` 持久化目录即可启动；若在本地网络启用了代理/Fake-IP 分流，别忘了保留 `CRAWLER_ALLOWED_INTERNAL_HOSTNAMES: "."`，否则可能导致内网解析报错而抓取失败。
+- **相比 Cubox 免费版和其他开源剪藏软件有什么优势？**  
+  Cubox 免费版上限 200 条收藏，而自建 Karakeep 无条目上限、支持 Chrome / Safari 插件及 iOS 第三方客户端 Karakeeper，还内置全文索引与 AI 自动打标，非常适合作为本地零成本的 Cubox 开源平替。
+- **出门在外怎么安全访问家里 NAS 上的 Karakeep？**  
+  如果不打算把服务直接暴露到公网，可以用路由器组网打通家里内网，参考我的 [Tailscale + OpenWrt 点对点异地组网教程](/posts/tailscale-site-to-site-connect/)，在外也能直接通过局域网地址完成剪藏。
 
 ## 参考
 

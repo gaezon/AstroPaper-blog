@@ -12,12 +12,16 @@ describe("sitemap metadata helpers", () => {
       postPerPage: SITE.postPerPage,
     });
 
-    // Post with modDatetime uses modDatetime instead of pubDatetime
+    // Post with modDatetime uses modDatetime (> pubDatetime)
     expect(metadata.lastmodByPath.get("/posts/hoarder-app-replace-cubox")).toBe(
-      new Date("2025-12-15T00:00:00.000+08:00").toISOString()
+      new Date("2026-12-09T09:45:00.000+08:00").toISOString()
     );
     expect(metadata.lastmodByPath.get("/en/posts/ibkr-drip")).toBe(
-      new Date("2026-07-16T00:00:00.000+08:00").toISOString()
+      new Date("2026-12-09T09:45:00.000+08:00").toISOString()
+    );
+    // Post without modDatetime falls back to pubDatetime
+    expect(metadata.lastmodByPath.get("/posts/Why-did-I-start-blogging")).toBe(
+      new Date("2021-10-03T00:00:00.000+08:00").toISOString()
     );
 
     // Home, archives, and post lists receive non-empty ISO lastmod dates

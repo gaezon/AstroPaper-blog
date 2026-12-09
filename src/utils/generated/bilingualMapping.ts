@@ -25,10 +25,11 @@ export const unifiedCommentPaths: Record<
     zhPath: "/posts/is-ibkr-drip-really-commission-free/",
     enPath: "/en/posts/ibkr-drip/",
   },
-  "OBS 直播踩坑：20秒 安播延迟为何炸音频？双机 OBS 「安全播出」 解决方案": {
-    zhPath: "/posts/OBS-safe-broadcast-pitfalls/",
-    enPath: "/en/posts/obs-live-streaming-safe-broadcast-delay-pitfalls/",
-  },
+  "OBS 直播声音延迟与爆音排查：20 秒安全播出延时为何炸音频？双机 OBS 解决方案":
+    {
+      zhPath: "/posts/OBS-safe-broadcast-pitfalls/",
+      enPath: "/en/posts/obs-live-streaming-safe-broadcast-delay-pitfalls/",
+    },
   "修改 docker-compose 配置移除青龙面板 sentry.io 跟踪 js 代码": {
     zhPath: "/posts/remove-tracking-qinglong/",
     enPath: "/en/posts/remove-tracking-qinglong/",

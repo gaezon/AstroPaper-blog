@@ -1,7 +1,7 @@
 ---
 author: Gaazeon
 pubDatetime: 2024-05-23T09:30:37.000+08:00
-modDatetime:
+modDatetime: 2026-12-09T09:45:00.000+08:00
 title: 为什么放弃已经使用两年多的 Hapigo：官方更新停滞与 Raycast 的强大替代
 slug: why-switch-from-hapigo-to-raycast
 featured: true
@@ -9,7 +9,7 @@ draft: false
 tags:
   - 效率工具
   - AI
-description: 深入分析为什么放弃使用两年多的 macOS 启动器 Hapigo，转向功能更强大的 Raycast。详细对比两者的功能差异，剖析 Hapigo 官方更新停滞的问题，以及 Raycast 丰富插件生态的优势。包含实际使用体验、功能对比和迁移建议，为 Mac 用户选择合适的效率工具提供参考。
+description: 深度对比 Hapigo 与 Raycast 优缺点：剖析 macOS 启动器 Hapigo 更新停滞现状，分享迁移至 Raycast 插件生态、快捷片段与 AI 工具链的真实体验，并附上 Hapigo 平替与 Windows 平台替代方案选型建议。
 originalTitle: 为什么放弃已经使用两年多的 Hapigo：官方更新停滞与 Raycast 的强大替代
 ---
 
@@ -83,3 +83,12 @@ Raycast 丰富的插件生态其实才是它的核心竞争力，也是我换用
 
 ![Hapigo-中的汇率转换功能](https://img.gaazeon.com/2024%2F05%2F202405222325726.avif)
 ![Raycast-中的汇率转换功能](https://img.gaazeon.com/2024%2F05%2F202405222325818.avif)
+
+## 常见问题：Hapigo 平替、Windows 平台与后续工作流
+
+- **Hapigo 有没有好的替代品？Raycast 和 Alfred 怎么选？**  
+  如果你看重原生快捷片段、剪贴板历史、自定义 AI 与活跃的第三方扩展生态，**Raycast** 目前几乎是最全面的 Hapigo 平替；如果你更偏爱一次买断、离线极简工作流，**Alfred** 依然值得考虑。
+- **Windows 平台能用 Hapigo 或 Raycast 吗？**  
+  Hapigo 仅面向 macOS。Windows 端如果想获得类似的快速启动与插件体验，可以关注官方推进中的 **Raycast for Windows**，或者直接使用国内插件丰富的 **uTools** 以及开源轻量的 **Flow Launcher**。
+- **迁移到 Raycast 后的效率与 AI 扩展实践**：  
+  在日常效率工具栈里，我把自动化和知识收集拆成了几个独立模块，比如用 [Cline + Notion MCP 用自然语言管理订阅数据库](/posts/cline-notion-mcp-gcp/)，以及用 [自建 Karakeep（原 Hoarder）取代 Cubox](/posts/hoarder-app-replace-cubox/) 来管理网页书签。
