@@ -22,6 +22,7 @@ const enMessages = {
 
   // Homepage
   index: {
+    pageTitle: "Gaazeon's Blog — Self-Hosting, Dev Tools & Networking Notes",
     featuredPosts: "Featured Posts",
     recentPosts: "Recent Posts",
     viewAllPosts: "View All Posts",

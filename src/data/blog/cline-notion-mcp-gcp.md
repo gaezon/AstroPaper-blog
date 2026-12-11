@@ -1,6 +1,6 @@
 ---
 pubDatetime: 2025-04-10T15:32:00+08:00
-modDatetime: 2025-04-10T15:38:00+08:00
+modDatetime: 2026-12-11T16:45:00.000+08:00
 title: Cline + Notion MCP 用自然语言为 Notion 数据库增加记录 —— 以管理个人订阅服务 notion 数据库为例
 description: 本文详细介绍如何通过 Cline 结合 Notion MCP，利用 OpenRouter 的 quasar-alpha 模型，实现通过自然语言自动化为 Notion 数据库添加订阅记录，并为条目添加 SVG 图标，增加美感，涵盖安装、授权、调用的完整流程。
 slug: cline-notion-mcp-gcp
@@ -150,6 +150,8 @@ _图：自动化添加订阅记录后，Notion 数据库中展示的品牌logo�
 - 自动化批量管理 Notion 数据库
 - 精准控制字段内容
 - 自动为条目添加品牌图标
+
+除了记录服务器与工具订阅，类似的 Notion 自动化表也适合用来归档长期投资流水（比如对照核对 [IBKR 盈透证券股息再投资（DRIP）实际扣费规则](/posts/is-ibkr-drip-really-commission-free/) 的零散成交），或者搭配日常效率启动器 [Raycast 与 Hapigo 对比迁移体验](/posts/why-switch-from-hapigo-to-raycast/) 来快速触发记录。
 
 ## 参考
 

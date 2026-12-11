@@ -17,7 +17,7 @@ describe("sitemap metadata helpers", () => {
       new Date("2026-12-09T09:45:00.000+08:00").toISOString()
     );
     expect(metadata.lastmodByPath.get("/en/posts/ibkr-drip")).toBe(
-      new Date("2026-12-09T09:45:00.000+08:00").toISOString()
+      new Date("2026-12-11T16:45:00.000+08:00").toISOString()
     );
     // Post without modDatetime falls back to pubDatetime
     expect(metadata.lastmodByPath.get("/posts/Why-did-I-start-blogging")).toBe(

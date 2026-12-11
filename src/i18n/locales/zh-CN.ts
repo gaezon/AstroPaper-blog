@@ -19,6 +19,7 @@ export default {
 
   // Home
   index: {
+    pageTitle: "Gaazeon 的博客 — 自托管、开发工具与网络实践笔记",
     featuredPosts: "精选文章",
     recentPosts: "最新文章",
     viewAllPosts: "查看所有文章",
