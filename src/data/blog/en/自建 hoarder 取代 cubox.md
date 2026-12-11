@@ -1,15 +1,15 @@
 ---
 author: Gaazeon
 pubDatetime: 2024-06-08T17:21:00.000+08:00
-modDatetime: 2025-12-20T00:00:00.000+08:00
-title: "Self-Host Karakeep (Formerly Hoarder) to Replace Cubox: Privacy, Cost & Docker Guide"
+modDatetime: 2026-12-11T16:45:00.000+08:00
+title: "Self-Host Karakeep (Hoarder) with Docker: Privacy-First Cubox Alternative & Setup"
 featured: true
 draft: false
 tags:
   - Self-hosting
   - Privacy
   - Productivity
-description: "Learn how to self-host Karakeep (formerly Hoarder) with Docker Compose as a privacy-first Cubox alternative, including migration tips and full data control."
+description: "Self-host Karakeep (formerly Hoarder) with Docker Compose as a free Cubox alternative: AI tagging, Karakeeper iOS app, Cloudflare tips, and SSRF config."
 locale: en
 originalTitle: 自建 Karakeep（原 Hoarder）剪藏服务取代 Cubox：解决隐私与成本问题
 slug: self-host-hoarder-replace-cubox
@@ -140,9 +140,14 @@ Karakeep's snapshots are currently tucked away in proprietary `.db` formats. To 
 
 ### The Cloudflare Wall
 
-Because Karakeep relies on a headless Chrome instance to simulate human presence, it occasionally hits the "Cloudflare Turnstile" barrier. High-security blogs might occasionally slam the door on the crawler, leaving you with a capture of a challenge page rather than the wisdom you sought.
+Because Karakeep relies on a headless Chrome instance to simulate human presence, it occasionally hits the "Cloudflare Turnstile" barrier. High-security blogs might occasionally slam the door on the crawler, leaving you with a capture of a challenge page rather than the wisdom you sought. For those protected pages, save the bookmark directly from the **Karakeep browser extension** (which pushes content from your real browser session) or pair it with a local full-page extension like SingleFile instead of relying solely on background server crawls.
 
 ![cf-block-Hoarder-eg](https://img.gaazeon.com/2024/06/202406081735587.avif)
+
+## FAQ: Karakeep, Karakeeper & Remote Access
+
+- **What is the difference between Karakeep and Karakeeper?** **Karakeep** (formerly Hoarder) is the open-source self-hosted server and web app you deploy via Docker; **Karakeeper** is the third-party iOS and Safari companion client that connects to your Karakeep instance.
+- **How do I access a self-hosted Karakeep instance securely outside my LAN?** Instead of exposing raw ports to the public internet, you can bridge your home and remote networks with Tailscale using my [Tailscale on OpenWrt site-to-site guide](/en/posts/tailscale-site-to-site-openwrt-p2p/).
 
 ## References
 

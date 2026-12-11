@@ -1,12 +1,13 @@
 ---
 author: Gaazeon
 pubDatetime: 2025-06-22T20:00:00.000+08:00
-title: "OBS Live Streaming Pitfalls: Why 20-Second 'Safe Broadcast' Delay Destroys Audio — Dual-OBS Solution"
+modDatetime: 2026-12-11T16:45:00.000+08:00
+title: "OBS Broadcast Delay Guide: Fix Audio Crackling on 20s Live Stream Delay (Dual-OBS)"
 featured: false
 draft: false
 tags:
   - Live Streaming
-description: "Fix OBS audio crackling with broadcast delays. Learn why render filters fail and build dual-OBS architecture for stable, zero-cost safe broadcasts."
+description: "How to set up a 20-second OBS broadcast delay without audio crackling: why Render Delay fails past 960ms and how a zero-cost Dual-OBS RTMP setup fixes it."
 locale: en
 originalTitle: OBS 直播声音延迟与爆音排查：20 秒安全播出延时为何炸音频？双机 OBS 解决方案
 slug: obs-live-streaming-safe-broadcast-delay-pitfalls
@@ -203,6 +204,14 @@ accDescr: The real-time machine applies a 20-second delay and pushes to the dela
 **Q: Can the OBS‑NDI plugin achieve the same effect?**
 
 A: No. NDI is built for real‑time, low‑latency transport. Using it for long LAN delays is the wrong tool for the job.
+
+**Q: Why can't OBS Render Delay or Audio Sync Offset handle a 20-second broadcast delay?**
+
+A: OBS caps audio buffering via `MAX_BUFFERING_TICKS` at around `960 ms`[^2]. Pushing a video `Render Delay` or audio `Sync Offset` into multi-second territory overflows that audio buffer, triggering distorted/crackling audio or audio-video desync. Real multi-second broadcast delays belong in **Settings → Advanced → Stream Delay**, paired with a second OBS instance if moderators still need pre-delay DUMP/MUTE control.
+
+**Q: Should the internal Dual-OBS hop use RTMP or SRT?**
+
+A: On a reliable wired Gigabit LAN, RTMP over TCP (`listen=1`) is simple and zero-loss; if your capture machine and broadcast machine are connected over lossy Wi-Fi or across sites, switch the internal hop to **SRT** (`mode=listener` / `mode=caller`)[^5] to handle packet recovery better.
 
 ---
 

@@ -91,7 +91,7 @@ A：`NeedsLogin` 说明当前 OpenWrt 节点尚未完成认证，或重启后 `/
 A：如果 Tailscale 本身就跑在两地的主路由上，主路由通常直接掌握本地网段转发；只有当 Tailscale 部署在**旁路由**（例如 `10.0.0.2`）而局域网设备默认网关指向主路由时，才需要在主路由或客户端上添加静态路由，避免去程/回程路由不对称导致能 ping 通网关却无法访问内网服务。
 
 **Q：异地组网打通后常用来访问什么自托管服务？**  
-A：两地内网互通后，出门在外或异地办公就可以直接通过内网 IP 访问家里的 NAS 服务，例如我日常用来替代第三方付费剪藏的 [自建 Karakeep（原 Hoarder）剪藏服务](/posts/hoarder-app-replace-cubox/)，或者排查家中 [青龙面板移除 Sentry 跟踪请求](/posts/remove-tracking-qinglong/) 这类自托管容器的日志。
+A：两地内网互通后，出门在外或异地办公就可以直接通过内网 IP 访问家里的 NAS 服务，例如我日常用来替代第三方付费剪藏的 [自建 Karakeep（原 Hoarder）剪藏服务](/posts/hoarder-app-replace-cubox/)、排查家中 [青龙面板移除 Sentry 跟踪请求](/posts/remove-tracking-qinglong/) 这类自托管容器的日志，甚至调试跨局域网推流场景（例如 [OBS 安全播出延时与双机推流方案](/posts/OBS-safe-broadcast-pitfalls/) 中的内部流转发）。
 
 ## 参考
 

@@ -13,11 +13,7 @@ import { SITE } from "@/config";
 import { SOCIALS } from "@/constants";
 import { getCurrentLocale, t } from "@/i18n/utils";
 import { normalizeBlogLocale } from "@/utils/blog-locale";
-import {
-  getLocalizedPath,
-  getLocalizedRssPath,
-  getLocalizedSiteTitle,
-} from "@/utils/i18n-pages";
+import { getLocalizedPath, getLocalizedRssPath } from "@/utils/i18n-pages";
 
 interface Props {
   posts: CollectionEntry<"blog" | "blog-en">[];
@@ -31,7 +27,7 @@ const featuredPosts = sortedPosts.filter(({ data }) => data.featured);
 const recentPosts = sortedPosts.filter(({ data }) => !data.featured);
 const allPostsPath = getLocalizedPath(currentLocale, "posts");
 const rssPath = getLocalizedRssPath(currentLocale);
-const pageTitle = getLocalizedSiteTitle(currentLocale);
+const pageTitle = t(Astro, "index.pageTitle");
 const pageDescription = t(Astro, "site.description");
 ---
 

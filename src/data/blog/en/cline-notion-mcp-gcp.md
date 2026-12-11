@@ -1,14 +1,14 @@
 ---
 author: Gaazeon
 pubDatetime: 2025-04-10T15:32:00+08:00
-modDatetime: 2025-04-10T15:38:00+08:00
-title: "Cline + Notion MCP: Add Database Records Using Natural Language — Managing Personal Subscriptions with AI"
+modDatetime: 2026-12-11T16:45:00.000+08:00
+title: "Cline + Notion MCP Setup Guide: Automate Notion Databases with AI"
 featured: false
 draft: false
 tags:
   - AI
   - Productivity
-description: "Use Cline with Notion MCP to add database records via natural language. Tutorial covers setup, authorization, and AI-powered subscription management."
+description: "Connect Cline to Notion MCP to add and update database entries via natural language. Covers integration tokens, finding the 32-char page ID, and AI icons."
 locale: en
 originalTitle: Cline + Notion MCP 用自然语言为 Notion 数据库增加记录 —— 以管理个人订阅服务 notion 数据库为例
 ---
@@ -74,6 +74,8 @@ https://www.notion.so/your-workspace/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx?v=yyyyyyyy
 
 `xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx` is your database ID.
 
+> **Quick tip on finding the 32-character Notion Page ID / Database ID**: Open any Notion page or database URL and copy the 32 hexadecimal characters right after the page slug and immediately before `?v=...` (ignoring the `?v=` view ID). If your tool copies a hyphenated UUID, strip the `-` characters to pass the plain 32-char ID to Notion MCP.
+
 ## Real-World Example: Adding Subscription Records to Your Notion Database
 
 In actual use, **you don't need to prepare any parameters or write code**—simply have a natural conversation with the LLM in Cline to express your needs.
@@ -135,7 +137,7 @@ Through Cline + Notion MCP combined with powerful multimodal LLMs, you can easil
 - Precise control over field content
 - Automatic addition of brand icons to entries
 
-This workflow dramatically reduces manual data entry time while improving data consistency and visual appeal.
+This workflow dramatically reduces manual data entry time while improving data consistency and visual appeal. If you trigger frequent prompts and AI utilities from macOS, pairing this workflow with [Raycast quicklinks and AI commands](/en/posts/why-switch-from-hapigo-to-raycast/) speeds up daily capture even further.
 
 ## References
 
