@@ -20,6 +20,18 @@ export default {
   // Home
   index: {
     pageTitle: "Gaazeon 的博客 — 自托管、开发工具与网络实践笔记",
+    introduction:
+      "我是 Gaazeon。这里记录我在家里和学校搭网络、折腾自托管服务的经历，也写直播现场遇到的麻烦，以及我是怎么排查的。",
+    readingList: "推荐阅读",
+    networking: {
+      label: "OpenWrt 异地组网",
+      slug: "tailscale-site-to-site-connect",
+    },
+    streaming: { label: "OBS 直播延时", slug: "OBS-safe-broadcast-pitfalls" },
+    dividends: {
+      label: "IBKR 股息再投资费用",
+      slug: "is-ibkr-drip-really-commission-free",
+    },
     featuredPosts: "精选文章",
     recentPosts: "最新文章",
     viewAllPosts: "查看所有文章",

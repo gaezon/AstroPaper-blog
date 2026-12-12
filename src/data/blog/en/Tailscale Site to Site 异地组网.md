@@ -1,100 +1,84 @@
 ---
 author: Gaazeon
 pubDatetime: 2024-03-25T09:33:00+08:00
-modDatetime: 2026-12-11T16:45:00.000+08:00
-title: "Tailscale on OpenWrt: Site-to-Site Subnet Router & P2P Setup Guide"
+modDatetime: 2026-12-12T08:38:00+08:00
+title: "Tailscale on OpenWrt: Connect Two LANs Site to Site"
 featured: true
 draft: false
 tags:
   - Self-hosting
-description: "Install and configure Tailscale on OpenWrt for site-to-site LAN networking: opkg setup, UDP 41641 P2P firewall rules, subnet routing, and static routes."
+description: "Connect two OpenWrt LANs with Tailscale. Install with apk or opkg, advertise both subnets, set return routes and check for a direct connection."
 locale: en
 originalTitle: Tailscale Site to Site 点对点两台 OpenWrt 异地组网教程
 slug: tailscale-site-to-site-openwrt-p2p
 ---
 
-## Why I Needed This
+I wanted to reach my home NAS from campus without installing Tailscale on every computer. Each OpenWrt router advertises its own LAN and accepts the other site's route. A relay can carry the traffic while you troubleshoot a direct connection.
 
-I have two OpenWrt routers deployed simultaneously—one at home and one at my university campus. I needed mutual site-to-site network connectivity so that devices under each router's LAN subnet could reach each other directly without installing the Tailscale client on every endpoint. Most guides I found were incomplete or skipped critical firewall and routing steps, so here is a minimal setup that reliably achieves P2P direct connections.
+## 1. Install Tailscale on both routers
 
-## Steps
-
-### 1. Install Tailscale on OpenWrt
-
-On standard OpenWrt targets with sufficient flash storage, install and enable the official package first:
+Choose **one** command for your [OpenWrt version](https://openwrt.org/docs/guide-user/additional-software/apk).
 
 ```sh
+# OpenWrt 25.12+
+apk update && apk add tailscale
+```
+
+```sh
+# OpenWrt 24.10 and earlier
 opkg update && opkg install tailscale
-/etc/init.d/tailscale enable && /etc/init.d/tailscale start
 ```
 
-> **Low-flash router note**: If your OpenWrt device has limited flash (such as 16 MB SPI NOR), use an external overlay (`extroot`) or a custom image built with Tailscale included via Image Builder / ImmortalWrt.
-
-### 2. Open UDP 41641 and Enable Subnet Routes
-
-The two key requirements for P2P site-to-site connectivity are:
-
-- Allow Tailscale's direct P2P port **UDP `41641`** inbound in your OpenWrt firewall on both routers:
+Enable and start the service on both routers.
 
 ```sh
-uci add firewall rule
-uci set firewall.@rule[-1].name='Allow-Tailscale-UDP'
-uci set firewall.@rule[-1].src='wan'
-uci set firewall.@rule[-1].proto='udp'
-uci set firewall.@rule[-1].dest_port='41641'
-uci set firewall.@rule[-1].target='ACCEPT'
-uci commit firewall
-/etc/init.d/firewall restart
+/etc/init.d/tailscale enable
+/etc/init.d/tailscale start
 ```
 
-- Enable **subnet routes** for both OpenWrt nodes in the Tailscale admin console.
+## 2. Advertise each LAN
 
-### Add static routes on both LANs
+Use two non-overlapping subnets. Check that IPv4 forwarding is enabled (`sysctl net.ipv4.ip_forward` returns `1`) and that the OpenWrt firewall permits the intended traffic between the LAN and `tailscale0`. These examples assume a fresh setup. Follow the login link on each router to join the same tailnet.
 
-Assume:
+```sh
+# A (10.0.0.2)
+tailscale up --advertise-routes=10.0.0.0/20 --accept-routes --snat-subnet-routes=false
+```
 
-- Site A LAN: `10.0.0.0/20` (router at `10.0.0.2`)
-- Site B LAN: `10.118.48.0/20` (router at `10.118.48.2`)
-- Tailnet CGNAT range (as used by Tailscale): `100.64.0.0/10`
+```sh
+# B (10.118.48.2)
+tailscale up --advertise-routes=10.118.48.0/20 --accept-routes --snat-subnet-routes=false
+```
 
-On Site A, add routes towards the tailnet and the remote LAN via your OpenWrt router:
+In **Machines → Edit route settings**, approve each advertised subnet. Check the tailnet access policy separately for the hosts and ports you need in each direction. Disabling SNAT preserves the original LAN address, so replies need a route back to that subnet.
 
-```plaintext
-ip route add 100.64.0.0/10 via 10.0.0.2
+## 3. Check the return path
+
+If OpenWrt is already the default gateway at a site, skip the extra route there. Otherwise add the corresponding route **on that site's default gateway**, pointing to the local OpenWrt device. These Linux commands are temporary. Save the route in the gateway configuration to survive a reboot.
+
+```sh
+# Gateway at A
 ip route add 10.118.48.0/20 via 10.0.0.2
 ```
 
-On Site B, do the symmetric routes:
-
-```plaintext
-ip route add 100.64.0.0/10 via 10.118.48.2
+```sh
+# Gateway at B
 ip route add 10.0.0.0/20 via 10.118.48.2
 ```
 
 ![OpenWrt static route example](https://img.gaazeon.com/2024/05/openwrt202405042119416.avif)
 
-### Start Tailscale with the right flags
+## 4. Test LAN access and check for P2P
 
-Make sure you accept routes from the tailnet on both routers, and that you advertise your local subnets:
+From a computer at A, open a permitted service on a host at B by its LAN IP. Repeat in reverse. If only the routers can communicate, check forwarding, return routes, access policies and the destination host's firewall.
 
-```sh
-tailscale up \
-  --advertise-routes=10.0.0.0/24,10.0.1.0/24 \
-  --accept-routes \
-  --snat-subnet-routes=false \
-  --advertise-exit-node
-```
-
-> Use `--snat-subnet-routes=false` in true site-to-site routing if you want remote LAN hosts to see real client source IPs instead of the router's Tailscale IP (make sure the corresponding LAN firewall zones allow forwarding across `tailscale0`).
-
-That’s it. With firewall, subnet routes and the static routes in place, clients behind both OpenWrt routers should be able to talk directly without installing the Tailscale client.
+Run `tailscale ping <peer-tailscale-ip>` on a router. An initial relay response can switch to a direct address. If it stays relayed, run `tailscale netcheck` on both sides. Allowing inbound traffic on [Tailscale's UDP port](https://tailscale.com/docs/reference/faq/firewall-ports) (default `41641`) on one reachable router can help with restrictive NAT. Most setups need no manual port opening.
 
 ## Troubleshooting & FAQ
 
-- **Verify whether P2P direct connection is active**: Run `tailscale status` or `tailscale ping <remote-tailscale-ip>`. If the output shows `direct` / `via <public-ip>:41641`, UDP hole punching succeeded; if it stays on `via relay(...)`, re-check UDP `41641` inbound firewall rules on both OpenWrt routers and ensure the upstream modem is not blocking symmetric NAT traversal.
 - **`tailscale status` reports `NeedsLogin`**: Re-authenticate with `tailscale up` and open the printed URL, then enable **Disable key expiry** for router nodes in the Tailscale admin console. If it resets on reboot, verify Tailscale's state directory is stored on persistent flash rather than tmpfs.
 - **OpenWrt + OpenClash / Exit Node traffic conflicts**: If you run OpenClash or another transparent proxy alongside a Tailscale Exit Node on OpenWrt, add `100.64.0.0/10` and both site LAN CIDRs to the proxy bypass / direct-route list so Fake-IP DNS and tproxy rules do not hijack site-to-site or tailnet traffic.
-- **What self-hosted services work well over this site-to-site link?**: Once both LANs are bridged, you can access home services directly by private IP—such as a [self-hosted Karakeep bookmark archive](/en/posts/self-host-hoarder-replace-cubox/) or [a Qinglong automation container with Sentry tracking stripped](/en/posts/remove-tracking-qinglong/).
+- **What self-hosted services work well over this site-to-site link?**: Once both LANs are routed, you can access home services directly by private IP—such as a [self-hosted Karakeep bookmark archive](/en/posts/self-host-hoarder-replace-cubox/) or [a Qinglong automation container with Sentry tracking stripped](/en/posts/remove-tracking-qinglong/).
 
 ## References
 

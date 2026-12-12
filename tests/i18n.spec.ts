@@ -1,6 +1,28 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("i18n regressions", () => {
+  for (const [home, prefix] of [
+    ["/", "/posts/"],
+    ["/en/", "/en/posts/"],
+  ]) {
+    test(`homepage guides stay in the current language at ${home}`, async ({
+      page,
+    }) => {
+      await page.addInitScript(() =>
+        localStorage.setItem("preferred-locale", "zh-CN")
+      );
+      await page.goto(home);
+      const links = page.locator("#hero nav a");
+      await expect(links).toHaveCount(3);
+      for (const link of await links.all()) {
+        const href = await link.getAttribute("href");
+        expect(href?.startsWith(prefix)).toBe(true);
+        const response = await page.request.get(href!, { maxRedirects: 0 });
+        expect(response.status(), href!).toBe(200);
+      }
+    });
+  }
+
   test("english blog nav item should stay highlighted", async ({ page }) => {
     await page.goto("/en/posts/");
     const blogLink = page.locator('#nav-menu a[href="/en/posts/"]').first();
