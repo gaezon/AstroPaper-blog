@@ -134,9 +134,8 @@ h6 {
 
 /* Mermaid diagrams */
 picture > img[id^="mermaid-"],
-picture > source[id^="mermaid-"],
 :not(.mermaid-dev-preview) > svg[id^="mermaid-"] {
-  @apply mx-auto my-6;
+  @apply mx-auto my-6 block h-auto max-w-full border-0;
 }
 
 /* Client-side Mermaid fallback (non-CI builds, see src/scripts/mermaid-dev-preview.ts) */

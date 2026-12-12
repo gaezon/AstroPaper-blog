@@ -7,7 +7,7 @@ featured: false
 draft: false
 tags:
   - Live Streaming
-description: "Set a 20-second stream delay in OBS, send the feed over RTMP or SRT, and use a second OBS instance to mute audio or switch scenes before going live."
+description: "Delay the stream by 20 s in OBS, send the feed over RTMP or SRT, and use a second OBS instance to mute audio or switch scenes before going live."
 locale: en
 originalTitle: OBS 直播声音延迟与爆音排查：20 秒安全播出延时为何炸音频？双机 OBS 解决方案
 slug: obs-live-streaming-safe-broadcast-delay-pitfalls
@@ -125,31 +125,18 @@ Diagram (dual‑OBS over RTMP)
 ```mermaid
 graph TD
 accDescr: The sender delays the stream by 20 seconds. The receiver can mute it or switch scenes before streaming to the platform.
-    subgraph A ["Real-time Machine"]
-        A1["OBS Studio<br/>Capture Live Scene"]
-        A2["Settings-Advanced-Stream Delay<br/>Enable 20s Delay"]
-        A3["Stream Config<br/>rtmp://broadcast-machine-IP:1935/live/app"]
-        A1 --> A2
-        A2 --> A3
-    end
-
-    subgraph B ["Broadcast OBS"]
-        B1["OBS Studio<br/>Broadcast Console"]
-        B2["Media Source Config<br/>Listen RTMP Internal Stream<br/>listen=1"]
-        B3["Mute or switch scenes<br/>Emergency Control"]
-        B4["Stream Output<br/>Major Streaming Platforms"]
-        B5["Firewall Settings<br/>Open Port 1935"]
-
-        B1 --> B2
-        B2 --> B3
-        B3 --> B4
-        B2 -.-> B5
-    end
-
-    C["Final Streaming Platform<br/>YouTube/Bilibili/etc"]
-
-    A3 --> B2
-    B4 --> C
+    capture["`**Capture PC**
+    Capture the scene in OBS
+    Delay the stream by 20 s`"]
+    send["Stream to broadcast PC<br/>rtmp://IP:1935/live/app"]
+    receive["`**Broadcast PC**
+    OBS media source
+    RTMP · listen=1`"]
+    firewall["Firewall<br/>Open port 1935"]
+    control["Mute audio or<br/>switch scenes"]
+    output["Stream to YouTube,<br/>Bilibili or other platforms"]
+    capture --> send --> receive --> control --> output
+    receive -.-> firewall
 ```
 
 ---

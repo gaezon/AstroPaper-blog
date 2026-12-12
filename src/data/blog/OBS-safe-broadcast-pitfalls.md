@@ -124,31 +124,18 @@ originalTitle: OBS 直播声音延迟与爆音排查：20 秒安全播出延时�
 ```mermaid
 graph TD
 accDescr: 发送端将音视频延时 20 秒，播出端接收内网流，可在推向平台前静音或切换场景。
-    subgraph A ["实时机 Real-time Machine"]
-        A1["OBS Studio 捕捉现场画面"]
-        A2["设置-高级-直播延时启动20秒延迟"]
-        A3["推流至 rtmp://播出机IP:1935/live/app"]
-        A1 --> A2
-        A2 --> A3
-    end
-
-    subgraph B ["播出机 Broadcast OBS"]
-        B1["OBS Studio 导播操作台"]
-        B2["媒体源配置监听RTMP内网流 listen=1"]
-        B3["静音或切换场景 紧急控制"]
-        B4["推流输出各大直播平台"]
-        B5["防火墙设置开放1935端口"]
-
-        B1 --> B2
-        B2 --> B3
-        B3 --> B4
-        B2 -.-> B5
-    end
-
-    C["最终直播平台 YouTube/Bilibili等"]
-
-    A3 --> B2
-    B4 --> C
+    capture["`**实时机**
+    OBS 捕捉现场画面
+    设置直播延时 20 秒`"]
+    send["内网推流地址<br/>rtmp://播出机IP:1935/live/app"]
+    receive["`**播出机**
+    OBS 媒体源监听内网流
+    RTMP · listen=1`"]
+    firewall["防火墙放行<br/>1935 端口"]
+    control["紧急时静音<br/>或切换场景"]
+    output["推流至 YouTube、<br/>Bilibili 等平台"]
+    capture --> send --> receive --> control --> output
+    receive -.-> firewall
 ```
 
 ---

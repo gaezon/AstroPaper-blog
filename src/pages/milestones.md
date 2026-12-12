@@ -8,41 +8,19 @@ description: "记录 Gaazeon 个人博客从 Hexo 起步、迁移重构到 Astro
 
 ---
 
-## 🕰️ 演进时间线
+## 演进时间线
 
 ```mermaid
-graph TD
-    %% Define styles for year titles
-    classDef yearTitle fill:none,stroke:none,color:#ff6b01,font-size:1.1em,font-weight:bold;
-
-    subgraph Y2023_Group [ ]
-        direction TB
-        T2023["🌱 2023 起步&nbsp;&nbsp;"]:::yearTitle
-        A1["Hexo + GitHub Pages&nbsp;&nbsp;"]
-        A2["最朴素的静态博客&nbsp;&nbsp;"]
-        T2023 --- A1 --- A2
-    end
-
-    subgraph Y2024_Group [ ]
-        direction TB
-        T2024["🚀 2024 重构&nbsp;&nbsp;"]:::yearTitle
-        B1["迁移到 Astro&nbsp;&nbsp;"]
-        B2["TypeScript + TailwindCSS&nbsp;&nbsp;"]
-        B3["暗色主题 + Mermaid&nbsp;&nbsp;"]
-        T2024 --- B1 --- B2 --- B3
-    end
-
-    subgraph Y2025_Group [ ]
-        direction TB
-        T2025["🌏 2025 国际化&nbsp;&nbsp;"]:::yearTitle
-        C1["实现 i18n 框架&nbsp;&nbsp;"]
-        C2["中英文双语系统&nbsp;&nbsp;"]
-        T2025 --- C1 --- C2
-    end
-
-    %% Connect blocks via year titles
-    A2 ==> T2024
-    B3 ==> T2025
+flowchart TB
+accDescr: 2023 年用 Hexo 和 GitHub Pages 搭建静态博客，2024 年迁移到 Astro，2025 年加入中英文双语支持。
+    start["`**2023 · 起步**
+    用 Hexo 和 GitHub Pages 搭建静态博客`"]:::milestone
+    rebuild["`**2024 · 重构**
+    迁移到 Astro、TypeScript 和 Tailwind CSS
+    加入暗色主题和 Mermaid 图表`"]:::milestone
+    bilingual["`**2025 · 国际化**
+    搭建 i18n 框架，支持中英文双语阅读`"]:::milestone
+    start --- rebuild --- bilingual
 ```
 
 ---

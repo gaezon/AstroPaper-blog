@@ -8,41 +8,19 @@ This blog is like my tech notebook, documenting my tinkering journey at differen
 
 ---
 
-## 📊 Evolution Timeline
+## Evolution timeline
 
 ```mermaid
-graph TD
-    %% Define styles for year titles
-    classDef yearTitle fill:none,stroke:none,color:#ff6b01,font-size:1.1em,font-weight:bold;
-
-    subgraph Y2023_Group [ ]
-        direction TB
-        T2023["🌱 2023 Starting"]:::yearTitle
-        A1["Hexo + GitHub Pages"]
-        A2["The simplest static blog"]
-        T2023 --- A1 --- A2
-    end
-
-    subgraph Y2024_Group [ ]
-        direction TB
-        T2024["🚀 2024 Refactor"]:::yearTitle
-        B1["Migrated to Astro"]
-        B2["TypeScript + TailwindCSS"]
-        B3["Dark theme + Mermaid"]
-        T2024 --- B1 --- B2 --- B3
-    end
-
-    subgraph Y2025_Group [ ]
-        direction TB
-        T2025["🌏 2025 i18n"]:::yearTitle
-        C1["Implemented i18n framework"]
-        C2["Bilingual system"]
-        T2025 --- C1 --- C2
-    end
-
-    %% Connect blocks via year titles
-    A2 ==> T2024
-    B3 ==> T2025
+flowchart TB
+accDescr: The blog started on Hexo and GitHub Pages in 2023, moved to Astro in 2024, and added Chinese and English editions in 2025.
+    start["`**2023 · First posts**
+    A static blog on Hexo and GitHub Pages`"]:::milestone
+    rebuild["`**2024 · Rebuild**
+    Astro, TypeScript and Tailwind CSS
+    Dark mode and Mermaid diagrams`"]:::milestone
+    bilingual["`**2025 · Two languages**
+    An i18n framework for Chinese and English posts`"]:::milestone
+    start --- rebuild --- bilingual
 ```
 
 ---

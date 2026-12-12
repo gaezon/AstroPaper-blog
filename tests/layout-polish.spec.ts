@@ -153,6 +153,18 @@ test.describe("layout polish", () => {
     });
   }
 
+  for (const [path, label] of [
+    ["/milestones/", "里程碑"],
+    ["/en/milestones/", "Milestones"],
+  ]) {
+    test(`${path} localizes the milestone breadcrumb`, async ({ page }) => {
+      await page.goto(path);
+      await expect(
+        page.locator('nav[aria-label="breadcrumb"] [aria-current="page"]')
+      ).toHaveText(label);
+    });
+  }
+
   for (const path of ABOUT_LAYOUT_PATHS) {
     test(`${path} renders a single h1 heading`, async ({ page }) => {
       await page.goto(path, { waitUntil: "domcontentloaded" });

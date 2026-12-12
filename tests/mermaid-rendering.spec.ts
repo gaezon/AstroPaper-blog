@@ -19,6 +19,38 @@ const TEST_POST_PATH = "/posts/OBS-safe-broadcast-pitfalls/";
 const MIN_SVG_DATA_LENGTH = 100;
 const shouldRenderMermaidAtBuildTime = !!process.env.GITHUB_ACTIONS;
 
+test.describe("Milestone timelines", () => {
+  test.use({ viewport: { width: 360, height: 800 } });
+
+  for (const path of ["/milestones/", "/en/milestones/"]) {
+    test(`keeps the timeline readable and described on ${path}`, async ({
+      page,
+    }) => {
+      await page.goto(path);
+      const diagram = page.locator(
+        shouldRenderMermaidAtBuildTime
+          ? 'picture img[id^="mermaid-"]'
+          : ".mermaid-dev-preview svg"
+      );
+      await expect(diagram).toBeVisible({ timeout: 15000 });
+      const years = /2023.*2024.*2025/;
+      if (shouldRenderMermaidAtBuildTime) {
+        await expect(diagram).toHaveAttribute("alt", years);
+      } else {
+        await expect(diagram.locator("desc")).toHaveText(years);
+        await expect(diagram.locator(".milestone strong")).toHaveCount(3);
+      }
+
+      const bounds = await diagram.boundingBox();
+      expect(bounds!.x).toBeGreaterThanOrEqual(0);
+      expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(
+        page.viewportSize()!.width
+      );
+      expect(bounds!.height).toBeLessThan(page.viewportSize()!.height);
+    });
+  }
+});
+
 test.describe("Mermaid Build-Time Rendering", () => {
   test.skip(
     !shouldRenderMermaidAtBuildTime,
@@ -291,7 +323,7 @@ test.describe("Mermaid build-time narrow lightbox", () => {
     hasTouch: true,
   });
 
-  test("opens, zooms, and closes a horizontal diagram", async ({ page }) => {
+  test("opens, zooms, and closes a branching diagram", async ({ page }) => {
     await page.goto("/posts/is-ibkr-drip-really-commission-free/");
 
     const img = page.locator('picture img[id^="mermaid-"]');

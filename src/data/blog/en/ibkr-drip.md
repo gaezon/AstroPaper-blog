@@ -40,13 +40,16 @@ It looked like IBKR waived the fee, but the displayed amount needed a closer loo
 > - **Day’s cash balance**: may still end at `$0.00`, depending on the day-end aggregate and rounding
 
 ```mermaid
-flowchart LR
+flowchart TB
 accDescr: Transaction details round the commission to $0.00, while the cash balance aggregates the high-precision fee by day and then rounds to cents, so a real charge may appear.
-    A["CSV high-precision commission field<br/>-$0.000031381"] --> B["Transaction-detail display<br/>$0.00"]
-    A --> C["Activity statement cash balance<br/>Aggregate high-precision fees at day-end"]
-    C --> D["Aggregate by day,<br/>then round to cents"]
-    D -->|"Small aggregate"| E["Final cash charge may display<br/>$0.00"]
-    D -->|"Larger aggregate"| F["A non-zero cent amount<br/>may appear"]
+    A["CSV commission<br/>-$0.000031381"] --> B["Trade details<br/>$0.00"]
+    A --> C["Cash balance<br/>Sum daily fees at<br/>full precision"]
+    C --> D["Round the total<br/>to cents"]
+    D --> E["`**Smaller total**
+    May show $0.00`"]
+    D --> F["`**Larger total**
+    May show a
+    non-zero charge`"]
 ```
 
 <details>
