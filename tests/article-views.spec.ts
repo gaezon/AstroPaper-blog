@@ -240,8 +240,22 @@ test.describe("combined bilingual article views", () => {
     await row
       .locator("[data-article-views-value]")
       .evaluate(el => (el.textContent = "1,234,567"));
+    // Font metrics vary by runner. Leave room for either group, but not both.
+    const groupWidth = (el: Element) => el.getBoundingClientRect().width;
+    const available = Math.ceil(
+      Math.max(
+        await date.evaluate(groupWidth),
+        await views.evaluate(groupWidth)
+      )
+    );
+    await row.evaluate((el, width) => {
+      el.style.maxWidth = `${width}px`;
+    }, available);
     expect(await views.evaluate(center)).toBeGreaterThan(
       await date.evaluate(center)
+    );
+    expect(await views.evaluate(el => el.getBoundingClientRect().left)).toBe(
+      await date.evaluate(el => el.getBoundingClientRect().left)
     );
     await expect(row).not.toContainText("|");
     expect(await row.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(
