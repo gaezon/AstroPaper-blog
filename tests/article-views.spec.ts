@@ -23,6 +23,17 @@ async function mockArticleViews(page: Page, status = 200, delay = 0) {
   return requests;
 }
 
+async function scrollToArticleViews(page: Page) {
+  const card = page.locator("li").filter({
+    has: page.locator(`a[href="${ZH_PATH}"]`),
+  });
+  // List counts are observed only after idle and only load inside the viewport.
+  const views = card.locator("[data-article-views][data-loading='visible']");
+  await views.scrollIntoViewIfNeeded();
+  await expect(views).toBeInViewport();
+  return card;
+}
+
 async function expectRequest(
   requests: string[][],
   expectedPaths: string[],
@@ -103,9 +114,7 @@ test.describe("combined bilingual article views", () => {
 
     await page.goto("/posts/");
 
-    const articleCard = page.locator("li").filter({
-      has: page.locator(`a[href="${ZH_PATH}"]`),
-    });
+    const articleCard = await scrollToArticleViews(page);
     await expect(articleCard.getByText("691次阅读")).toBeVisible();
     await expect(
       articleCard.locator("[data-article-views-content] svg")
@@ -138,9 +147,7 @@ test.describe("combined bilingual article views", () => {
     });
 
     await page.goto("/posts/", { waitUntil: "domcontentloaded" });
-    await expect(
-      page.locator("[data-article-views][data-loading='visible']").first()
-    ).toBeAttached();
+    const articleCard = await scrollToArticleViews(page);
     expect(requests).toHaveLength(0);
 
     await page.evaluate(() => {
@@ -149,9 +156,6 @@ test.describe("combined bilingual article views", () => {
       ).__runArticleViewsIdle?.();
     });
 
-    const articleCard = page.locator("li").filter({
-      has: page.locator(`a[href="${ZH_PATH}"]`),
-    });
     await expect(articleCard.getByText("691次阅读")).toBeVisible();
     await expectRequest(requests, [ZH_PATH, EN_PATH]);
   });
@@ -198,9 +202,7 @@ test.describe("combined bilingual article views", () => {
     });
 
     await page.goto("/posts/", { waitUntil: "domcontentloaded" });
-    await expect(
-      page.locator("[data-article-views][data-loading='visible']").first()
-    ).toBeAttached();
+    const articleCard = await scrollToArticleViews(page);
     expect(requests).toHaveLength(0);
 
     await page.evaluate(() => {
@@ -209,9 +211,6 @@ test.describe("combined bilingual article views", () => {
       ).__runArticleViewsIdleFallback?.();
     });
 
-    const articleCard = page.locator("li").filter({
-      has: page.locator(`a[href="${ZH_PATH}"]`),
-    });
     await expect(articleCard.getByText("691次阅读")).toBeVisible();
     await expectRequest(requests, [ZH_PATH, EN_PATH]);
   });
