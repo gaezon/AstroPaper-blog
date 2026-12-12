@@ -36,6 +36,8 @@ Delay  → 20000 ms
 
 This filter applies to one source[^1]. My mix also included separate audio sources.
 
+> So how should we delay the audio?
+
 ### How I tried to delay the audio
 
 Here's what I tried:
