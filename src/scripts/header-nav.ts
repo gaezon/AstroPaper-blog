@@ -46,7 +46,7 @@ function toggleNav() {
 
   menuNav.__headerNavCleanup?.();
 
-  const mobileQuery = window.matchMedia("(max-width: 639px)");
+  const mobileQuery = window.matchMedia("(width < 40rem)");
   let restoreFocus = false;
   const focusableSelector = [
     "a[href]",

@@ -145,7 +145,7 @@ function initLightbox(article: HTMLElement, labels: LightboxLabels) {
     image.src = src;
     image.alt = "";
     image.className =
-      "max-h-[90dvh] max-w-[90dvw] cursor-default object-contain";
+      "max-h-[90dvh] max-w-[90dvw] cursor-default object-contain outline-1 outline-foreground/20";
 
     let currentScale = 1;
     let translateX = 0;

@@ -115,6 +115,7 @@ test("Chinese article images open a localized accessible lightbox", async ({
   const dialog = page.getByRole("dialog", { name: /图片预览/u });
   await expect(dialog).toBeVisible();
   await expect(dialog).toHaveCSS("backdrop-filter", "none");
+  await expect(dialog.locator("img")).toHaveCSS("outline-width", "1px");
   await expect(dialog).toHaveCSS(
     "background-color",
     await page

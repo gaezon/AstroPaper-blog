@@ -88,12 +88,14 @@ test.describe("Mobile navigation layout", () => {
     await page.goto("/en/");
     await page.locator("#menu-btn").tap();
     const panel = page.locator("#menu-panel");
-    const first = page.locator("#menu-items a").first();
     const toggle = page.locator("[data-dropdown-toggle]");
-    const box = await first.boundingBox();
-    expect(box!.width).toBeGreaterThan(500);
-    expect(box!.height).toBeGreaterThan(100);
-    expect((await toggle.boundingBox())!.y).toBeGreaterThan(800);
+    const menu = await panel.boundingBox();
+    const items = await page.locator("#menu-items").boundingBox();
+    const footer = await panel.locator(".lang-switcher-mobile").boundingBox();
+    expect(menu!.height).toBeCloseTo(page.viewportSize()!.height, 0);
+    expect(items!.width).toBeGreaterThan(menu!.width * 0.8);
+    expect(items!.y + items!.height).toBeCloseTo(footer!.y, 0);
+    expect(footer!.y + footer!.height).toBeCloseTo(menu!.y + menu!.height, 0);
     await page.setViewportSize({ width: 390, height: 400 });
     await toggle.tap();
     await expect(

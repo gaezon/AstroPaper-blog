@@ -5,6 +5,9 @@ import { SOCIALS } from "@/constants";
 import CustomHead from "@/custom/Head.astro";
 import CustomBodyEnd from "@/custom/BodyEnd.astro";
 import "@/styles/global.css";
+import { headingRanges } from "@/utils/heading-fonts";
+import latinFont from "../../tmp/heading-fonts/latin.woff2?no-inline";
+import cjkFont from "../../tmp/heading-fonts/cjk.woff2?no-inline";
 import {
   getCurrentLocale,
   getLangTag,
@@ -44,6 +47,7 @@ const textDirection = getTextDirection(Astro);
 
 export interface Props {
   title?: string;
+  preloadHeading?: string;
   author?: string;
   profile?: string;
   description?: string;
@@ -65,6 +69,7 @@ export interface Props {
 
 const {
   title = getLocalizedSiteTitle(currentLocale),
+  preloadHeading = "",
   author = SITE.author,
   profile = SITE.profile,
   description = getLocalizedSiteDescription(currentLocale),
@@ -248,6 +253,24 @@ const enableMermaidClientFallback = !process.env.GITHUB_ACTIONS;
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
     {enableLocaleRedirect && <LocaleRedirect />}
+    {headingRanges.latin.test(preloadHeading.replaceAll(" ", "")) && (
+      <link
+        rel="preload"
+        href={latinFont}
+        as="font"
+        type="font/woff2"
+        crossorigin
+      />
+    )}
+    {headingRanges.cjk.test(preloadHeading) && (
+      <link
+        rel="preload"
+        href={cjkFont}
+        as="font"
+        type="font/woff2"
+        crossorigin
+      />
+    )}
     <meta name="theme-color" content="#fdfdfd" />
     <script is:inline>
       (() => {

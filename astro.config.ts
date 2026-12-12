@@ -1,5 +1,6 @@
 // Compatibility between unified and vite types: avoid disabling validation, use local ignores
 import { defineConfig, envField } from "astro/config";
+import { generateHeadingFonts } from "./scripts/heading-fonts";
 import { unified, type RehypePlugins } from "@astrojs/markdown-remark";
 import tailwindcss from "@tailwindcss/vite";
 import mdx from "@astrojs/mdx";
@@ -65,6 +66,10 @@ export default defineConfig({
   adapter: vercel(),
   compressHTML: true,
   integrations: [
+    {
+      name: "heading-fonts",
+      hooks: { "astro:config:setup": generateHeadingFonts },
+    },
     mdx(),
     sitemap({
       filter: page =>

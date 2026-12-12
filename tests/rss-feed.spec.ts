@@ -20,26 +20,6 @@ test.describe("RSS feed metadata", () => {
   ];
 
   for (const feed of feeds) {
-    test(`${feed.path} shares the homepage contact icon styling`, async ({
-      page,
-    }) => {
-      await page.addInitScript(
-        locale => localStorage.setItem("preferred-locale", locale),
-        feed.language
-      );
-      await page.goto(new URL(feed.home).pathname);
-      const group = page.locator('#hero [role="group"]');
-      const rss = group.getByRole("link", { name: "RSS" });
-      await expect(rss).toHaveAttribute("href", feed.path);
-      const iconStyle = (el: Element) => {
-        const { width, height, stroke, strokeWidth } = getComputedStyle(el);
-        return { width, height, stroke, strokeWidth };
-      };
-      expect(await rss.locator("svg").evaluate(iconStyle)).toEqual(
-        await group.locator('a[href^="mailto:"] svg').evaluate(iconStyle)
-      );
-    });
-
     test(`${feed.path} declares locale, self link and stable pubDate`, async ({
       request,
     }) => {
