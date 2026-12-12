@@ -58,6 +58,8 @@ pnpm exec playwright test --config=playwright.sitemap.config.ts
 
 `pnpm build:strict` 按顺序执行图片尺寸缓存、双语映射、`astro check`、Astro 构建、Vercel 路由补丁和 Pagefind 索引。`pnpm build` 只省去 `astro check`，两者都可能更新受版本管理的生成文件。本地构建可能访问远程图片或缺失字体，不应笼统视为纯离线检查。
 
+Astro 启动时，[标题字体生成器](../scripts/heading-fonts.ts) 从本地 Noto Serif SC 600 裁剪出两份 WOFF2，覆盖非草稿文章的标题、标签和双语导航等界面文字。产物在 `tmp/heading-fonts/`，由 Vite 添加内容哈希。开发中新增用字后，重启开发服务可刷新子集。正式构建会自动重新生成。常用标点（U+2000–206F）归入西文子集。生成时会报告字体缺失的字形，构建时还会检查页面中使用 `font-heading` 却未收集的字符。新增标题文案时请同步更新生成器。
+
 OG 磁盘缓存由 [`src/utils/generateOgImages.ts`](../src/utils/generateOgImages.ts) 管理。模板指纹变化时按 `.fingerprint` 自动清理；手动排查才需要 `pnpm clean:og`，无需每次构建前清空。`og:preview` 直接渲染模板，不经过这层磁盘缓存。历史缺陷草稿已 [归档](history/og-cache-cleanup.md)。
 
 本地构建与检查不发布站点。`smoke:article-views` 则需要显式 `PREVIEW_URL`，会读取部署后的接口；使用方式和证据限制见 [部署指南](deployment.md#部署验证边界)。

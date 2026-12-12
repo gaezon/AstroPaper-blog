@@ -81,6 +81,31 @@ test.describe("Mobile navigation layout", () => {
     );
   });
 
+  test("fills a tall mobile viewport and keeps short menus scrollable", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 600, height: 980 });
+    await page.goto("/en/");
+    await page.locator("#menu-btn").tap();
+    const panel = page.locator("#menu-panel");
+    const toggle = page.locator("[data-dropdown-toggle]");
+    const menu = await panel.boundingBox();
+    const items = await page.locator("#menu-items").boundingBox();
+    const footer = await panel.locator(".lang-switcher-mobile").boundingBox();
+    expect(menu!.height).toBeCloseTo(page.viewportSize()!.height, 0);
+    expect(items!.width).toBeGreaterThan(menu!.width * 0.8);
+    expect(items!.y + items!.height).toBeCloseTo(footer!.y, 0);
+    expect(footer!.y + footer!.height).toBeCloseTo(menu!.y + menu!.height, 0);
+    await page.setViewportSize({ width: 390, height: 400 });
+    await toggle.tap();
+    await expect(
+      panel.getByRole("menuitem", { name: "简体中文" })
+    ).toBeInViewport({ ratio: 1 });
+    await expect(page.locator("#menu-close")).toBeInViewport({ ratio: 1 });
+    await page.locator("#menu-close").tap();
+    await expect(panel).toBeHidden();
+  });
+
   test("keeps article TOC controls underneath the opened menu overlay", async ({
     page,
   }) => {
@@ -96,32 +121,21 @@ test.describe("Mobile navigation layout", () => {
 
     await fab.click();
     await expect(page.locator("#toc-popover")).toBeVisible();
+    await expect(page.locator("#toc-popover")).toHaveCSS("box-shadow", "none");
 
     await page.getByRole("button", { name: "菜单" }).click();
     await expect(page.locator("#nav-menu")).toBeVisible();
     await expect(page.locator("#toc-popover")).toBeHidden();
 
-    const backdropFilters = await page.evaluate(() => {
-      const readBackdropFilter = (selector: string) => {
-        const element = document.querySelector(selector);
-        if (!element) return "";
-        const style = window.getComputedStyle(element);
-        const webkitStyle = style as CSSStyleDeclaration & {
-          webkitBackdropFilter?: string;
-        };
-        return style.backdropFilter || webkitStyle.webkitBackdropFilter || "";
-      };
-
-      return {
-        nav: readBackdropFilter("#nav-menu").trim().toLowerCase(),
-        panel: readBackdropFilter("#menu-panel").trim().toLowerCase(),
-      };
-    });
-
-    expect(backdropFilters.nav).not.toBe("");
-    expect(backdropFilters.nav).toContain("blur(8px)");
-    expect(backdropFilters.nav).toContain("saturate(1.06)");
-    expect(backdropFilters.panel).toBe("none");
+    const background = await page
+      .locator("body")
+      .evaluate(el => getComputedStyle(el).backgroundColor);
+    for (const selector of ["#nav-menu", "#menu-panel"]) {
+      const surface = page.locator(selector);
+      await expect(surface).toHaveCSS("background-color", background);
+      await expect(surface).toHaveCSS("backdrop-filter", "none");
+      await expect(surface).toHaveCSS("box-shadow", "none");
+    }
 
     const topLayerOwner = await page.evaluate(
       ({ x, y }) => {

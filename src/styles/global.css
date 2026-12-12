@@ -2,6 +2,23 @@
 @import "./theme.css";
 @import "rehype-callouts/theme/obsidian";
 
+/* Keep the two ranges aligned with scripts/heading-fonts.ts. */
+@font-face {
+  font-family: "Noto Serif SC";
+  font-weight: 600;
+  font-display: optional;
+  src: url("../../tmp/heading-fonts/latin.woff2?no-inline") format("woff2");
+  unicode-range: U+0000-00FF, U+2000-206F;
+}
+
+@font-face {
+  font-family: "Noto Serif SC";
+  font-weight: 600;
+  font-display: optional;
+  src: url("../../tmp/heading-fonts/cjk.woff2?no-inline") format("woff2");
+  unicode-range: U+0100-1FFF, U+2070-10FFFF;
+}
+
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
 @layer base {
@@ -59,7 +76,7 @@ html[lang="en"] .page-description {
 }
 
 .active-nav {
-  @apply underline decoration-wavy decoration-2 underline-offset-4;
+  @apply underline decoration-accent decoration-1 underline-offset-8;
 }
 
 /* Source: https://piccalil.li/blog/a-more-modern-css-reset/ */

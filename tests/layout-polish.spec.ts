@@ -17,6 +17,68 @@ const ABOUT_LAYOUT_PATHS = [
 ];
 
 test.describe("layout polish", () => {
+  test("English punctuation loads only the Latin heading font", async ({
+    page,
+  }) => {
+    await page.goto("/en/about/");
+    const files = await page.evaluate(async () => {
+      await document.fonts.load(
+        '600 24px "Noto Serif SC"',
+        "It’s here — finally…"
+      );
+      return performance
+        .getEntriesByType("resource")
+        .map(entry => new URL(entry.name).pathname)
+        .filter(path => path.endsWith(".woff2"));
+    });
+    expect(files).toHaveLength(1);
+    expect(files[0]).toMatch(/\/latin[.]/);
+  });
+
+  test("preloads only the external WOFF2 files used by a mixed title", async ({
+    page,
+  }) => {
+    await page.goto(POST_CASES[0].path);
+    const preloads = page.locator('link[rel="preload"][as="font"]');
+    await expect(preloads).toHaveCount(2);
+    const assets = await page.evaluate(async () => {
+      await document.fonts.ready;
+      return performance.getEntriesByType("resource").map(entry => entry.name);
+    });
+    for (const link of await preloads.all()) {
+      const href = await link.evaluate((el: HTMLLinkElement) => el.href);
+      expect(new URL(href).pathname).toMatch(/\.woff2$/);
+      expect(assets.filter(url => url === href)).toHaveLength(1);
+    }
+    await page.goto("/about/");
+    await expect(preloads).toHaveCount(0);
+  });
+
+  for (const [home, locale, rssPath] of [
+    ["/", "zh-CN", "/rss.xml"],
+    ["/en/", "en", "/rss.en.xml"],
+  ]) {
+    test(`${rssPath} shares the homepage contact icon styling`, async ({
+      page,
+    }) => {
+      await page.addInitScript(
+        locale => localStorage.setItem("preferred-locale", locale),
+        locale
+      );
+      await page.goto(home);
+      const group = page.locator('#hero [role="group"]');
+      const rss = group.getByRole("link", { name: "RSS" });
+      await expect(rss).toHaveAttribute("href", rssPath);
+      const iconStyle = (el: Element) => {
+        const { width, height, stroke, strokeWidth } = getComputedStyle(el);
+        return { width, height, stroke, strokeWidth };
+      };
+      expect(await rss.locator("svg").evaluate(iconStyle)).toEqual(
+        await group.locator('a[href^="mailto:"] svg').evaluate(iconStyle)
+      );
+    });
+  }
+
   for (const { locale, path } of POST_CASES) {
     test(`aligns back button, title, and article column on ${locale} desktop`, async ({
       page,

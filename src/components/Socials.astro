@@ -1,38 +1,50 @@
 ---
 import { SOCIALS } from "@/constants";
+import IconRss from "@/assets/icons/IconRss.svg";
 import LinkButton from "./LinkButton.astro";
 import { t } from "@/i18n/utils";
 
-const tr = (key: string, params?: Record<string, string | number>) =>
-  t(Astro, key, params);
+interface Props {
+  rssPath: string;
+}
+
+const { rssPath } = Astro.props;
+const links = [
+  ...SOCIALS.map(social => ({
+    ...social,
+    label:
+      social.name === "Mail"
+        ? t(Astro, "ui.emailMe")
+        : social.name === "GitHub"
+          ? t(Astro, "ui.githubMe")
+          : social.name,
+  })),
+  { href: rssPath, icon: IconRss, label: t(Astro, "ui.rss") },
+];
 ---
 
-<div class="flex-wrap justify-center gap-1">
-  {SOCIALS.map(social => {
-    const label =
-      social.name === "Mail"
-        ? tr("ui.emailMe")
-        : social.name === "GitHub"
-          ? tr("ui.githubMe")
-          : social.name;
-    const isExternal = social.href.startsWith("http");
-
+<div
+  role="group"
+  aria-label={t(Astro, "ui.socialLinks")}
+  class="-ms-2 flex flex-wrap items-center gap-1 sm:-ms-1"
+>
+  {links.map(({ href, icon: Icon, label }) => {
+    const isExternal = href.startsWith("http");
     return (
       <LinkButton
-        href={social.href}
-        class="p-2 hover:rotate-6 sm:p-1"
+        href={href}
+        class="size-11 justify-center sm:size-8"
         title={label}
         aria-label={label}
+        target={isExternal || href === rssPath ? "_blank" : undefined}
         {...(isExternal && {
-          target: "_blank",
           rel: "noopener noreferrer me",
         })}
       >
-        <social.icon
-          class="inline-block size-6 scale-125 fill-transparent stroke-current stroke-2 opacity-90 group-hover:fill-transparent sm:scale-110"
+        <Icon
+          class="size-7 stroke-current stroke-2 sm:size-6"
           aria-hidden="true"
         />
-        <span class="sr-only">{label}</span>
       </LinkButton>
     );
   })}
