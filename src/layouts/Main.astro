@@ -1,44 +1,49 @@
 ---
-import Breadcrumb from "@/components/Breadcrumb.astro";
 import { SITE } from "@/config";
 import { toTransitionName } from "@/utils/toTransitionName";
 
-interface StringTitleProp {
+export interface Props {
   pageTitle: string;
+  tagTransition?: string;
   pageDesc?: string;
+  pageLabel?: string;
 }
 
-interface ArrayTitleProp {
-  pageTitle: [string, string];
-  tagTransition: string;
-  pageDesc?: string;
-}
-
-export type Props = StringTitleProp | ArrayTitleProp;
-
-const { props } = Astro;
-
+const { pageTitle, tagTransition, pageDesc, pageLabel } = Astro.props;
 const backUrl = SITE.showBackButton ? Astro.url.pathname : "/";
 ---
 
-<Breadcrumb />
 <main
   data-backUrl={backUrl}
   id="main-content"
   tabindex="-1"
   class="mx-auto w-full max-w-app px-4 pb-4"
 >
-  {"tagTransition" in props ? (
-    <h1 class="page-heading font-heading">
-      {props.pageTitle[0]}
-      <span transition:name={toTransitionName(props.tagTransition, "tag")}>
-        {props.pageTitle[1]}
-      </span>
-    </h1>
-  ) : (
-    <h1 class="page-heading font-heading">{props.pageTitle}</h1>
-  )}
-  <p class="page-description mt-2 mb-6">{props.pageDesc}</p>
+  <div
+    class:list={[
+      "mb-6",
+      Astro.slots.has("parent") ? "pt-2 sm:pt-3" : "page-top",
+    ]}
+  >
+    <slot name="parent" />
+    <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+      <h1 class="page-heading font-heading wrap-anywhere">
+        {tagTransition ? (
+          <span transition:name={toTransitionName(tagTransition, "tag")}>
+            {pageTitle}
+          </span>
+        ) : (
+          pageTitle
+        )}
+      </h1>
+      {pageLabel && (
+        <span class="text-sm text-muted-foreground tabular-nums">
+          {pageLabel}
+        </span>
+      )}
+    </div>
+    {pageDesc && <p class="page-description mt-2">{pageDesc}</p>}
+  </div>
   <slot />
 </main>
 
