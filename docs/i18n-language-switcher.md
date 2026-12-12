@@ -12,7 +12,7 @@
 | [language-switcher.ts](../src/scripts/language-switcher.ts)                    | 补全 URL 参数并保存语言偏好                |
 | [Header.astro](../src/components/Header.astro)                                 | 桌面与移动端容器，向切换器传递页面覆盖路径 |
 
-中文页面无语言前缀，英文页面使用 `/en/`。语言链接带 `data-astro-reload`，执行完整页面导航；站内其他视图切换后，`astro:page-load` 为新链接绑定点击事件。
+中文页面无语言前缀，英文页面使用 `/en/`。语言链接带 `data-astro-reload`，执行完整页面导航；站内其他视图切换后，`astro:after-swap` 为新链接绑定点击事件。
 
 ## 目标路径的选择
 

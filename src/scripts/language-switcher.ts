@@ -26,4 +26,5 @@ function initLanguageSwitcher() {
   });
 }
 
-document.addEventListener("astro:page-load", initLanguageSwitcher);
+initLanguageSwitcher();
+document.addEventListener("astro:after-swap", initLanguageSwitcher);

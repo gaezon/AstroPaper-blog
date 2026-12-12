@@ -32,6 +32,36 @@ test.describe("One-click language switcher", () => {
     });
   }
 
+  test("remembers a switch immediately after the new header appears", async ({
+    page,
+  }) => {
+    await page.goto("/en/");
+    await page.evaluate(() => {
+      localStorage.setItem("preferred-locale", "en");
+      document.addEventListener(
+        "astro:after-swap",
+        () => {
+          const link = document.querySelector<HTMLAnchorElement>(
+            "header a[data-locale]"
+          )!;
+          // Keep this document open to inspect the preference before page-load.
+          link.addEventListener("click", event => event.preventDefault(), {
+            once: true,
+          });
+          link.click();
+          document.body.dataset.earlyLocale =
+            localStorage.getItem("preferred-locale") ?? "";
+        },
+        { once: true }
+      );
+    });
+    await page.locator('#menu-items a[href="/en/posts/"]').click();
+    await expect(page.locator("body")).toHaveAttribute(
+      "data-early-locale",
+      "zh-CN"
+    );
+  });
+
   test("keeps the target current across view transitions and hash changes", async ({
     page,
   }) => {
