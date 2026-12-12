@@ -9,9 +9,9 @@ const tr = (key: string, params?: Record<string, string | number>) =>
 ---
 
 {SHARE_LINKS.length > 0 && (
-  <div class="flex flex-none flex-col items-center justify-center gap-1 md:items-start">
-    <span class="italic">{tr("ui.sharePostOn")}</span>
-    <div class="text-center">
+  <div class="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
+    <span>{tr("ui.sharePostOn")}</span>
+    <div class="flex flex-wrap">
       {SHARE_LINKS.map(social => {
         const service =
           social.name === "Mail" ? tr("ui.emailService") : social.name;
@@ -20,12 +20,12 @@ const tr = (key: string, params?: Record<string, string | number>) =>
         return (
           <LinkButton
             href={`${social.href + URL}`}
-            class="scale-90 p-2 hover:rotate-6 sm:p-1"
+            class="size-11 justify-center text-foreground/80 sm:size-9"
             title={label}
             aria-label={label}
           >
             <social.icon
-              class="inline-block size-6 scale-125 fill-transparent stroke-current stroke-2 opacity-90 group-hover:fill-transparent sm:scale-110"
+              class="size-5 fill-transparent stroke-current stroke-2"
               aria-hidden="true"
             />
             <span class="sr-only">{label}</span>

@@ -93,10 +93,7 @@ const guides = ["networking", "streaming", "dividends"].map(topic => ({
 
     {featuredPosts.length > 0 && (
       <section id="featured" class="pb-8">
-        <h2
-          id="featured-heading"
-          class="flex items-center gap-3 font-heading text-3xl font-semibold before:h-6 before:w-1 before:bg-accent"
-        >
+        <h2 id="featured-heading" class="section-heading font-heading text-3xl">
           {t(Astro, "index.featuredPosts")}
         </h2>
         <ul>
@@ -111,7 +108,7 @@ const guides = ["networking", "streaming", "dividends"].map(topic => ({
       <section id="recent-posts" class="pb-8">
         <h2
           id="recent-posts-heading"
-          class="flex items-center gap-3 font-heading text-3xl font-semibold before:h-6 before:w-1 before:bg-accent"
+          class="section-heading font-heading text-3xl"
         >
           {t(Astro, "index.recentPosts")}
         </h2>
@@ -130,7 +127,7 @@ const guides = ["networking", "streaming", "dividends"].map(topic => ({
         aria-label={t(Astro, "index.viewAllPosts")}
       >
         {t(Astro, "index.viewAllPosts")}
-        <IconArrowRight class="inline-block rtl:-rotate-180" />
+        <IconArrowRight class="size-5 rtl:-rotate-180" />
       </LinkButton>
     </div>
   </main>

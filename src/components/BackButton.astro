@@ -22,9 +22,9 @@ const { containerClass = "max-w-app" } = Astro.props;
       <LinkButton
         id="back-button"
         href="/"
-        class="mt-8 mb-2 flex hover:text-foreground/75"
+        class="mt-7 mb-2 min-h-8 text-sm text-muted-foreground"
       >
-        <IconChevronLeft class="inline-block size-6 rtl:rotate-180" />
+        <IconChevronLeft class="-ms-1 size-4 rtl:rotate-180" />
         <span>{t(Astro, "ui.back")}</span>
       </LinkButton>
     </div>

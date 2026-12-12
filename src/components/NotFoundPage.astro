@@ -31,15 +31,18 @@ const siteTitle = getLocalizedSiteTitle(locale);
   <main
     id="main-content"
     tabindex="-1"
-    class="mx-auto my-1 flex max-w-app flex-1 items-center justify-center"
+    class="mx-auto flex w-full max-w-app flex-1 items-center justify-center px-4 py-16 text-center"
   >
-    <div class="mb-14 flex flex-col items-center justify-center">
-      <h1 class="text-9xl font-bold text-accent">404</h1>
-      <span aria-hidden="true">¯\_(ツ)_/¯</span>
-      <p class="mt-4 text-2xl sm:text-3xl">{tr("error.notFound.title")}</p>
+    <div class="flex flex-col items-center justify-center">
+      <h1 class="font-heading text-7xl font-semibold text-accent sm:text-8xl">
+        404
+      </h1>
+      <p class="mt-4 font-heading text-2xl font-semibold sm:text-3xl">
+        {tr("error.notFound.title")}
+      </p>
       <LinkButton
         href={homePath}
-        class="my-6 text-lg underline decoration-dashed underline-offset-8"
+        class="mt-6 min-h-11 text-accent underline decoration-1 underline-offset-4"
       >
         {tr("error.notFound.backHome")}
       </LinkButton>

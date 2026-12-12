@@ -28,7 +28,11 @@ const defaultTargetLocale = getCurrentLocale(Astro) === "en" ? "zh-CN" : "en";
   robots="noindex,follow"
 >
   <Header activeNav="posts" />
-  <main id="main-content" tabindex="-1" class="min-h-screen pt-16">
+  <main
+    id="main-content"
+    tabindex="-1"
+    class="flex flex-1 items-center justify-center py-16"
+  >
     <TranslationNotFoundComponent
       targetLocale={defaultTargetLocale}
       postTitleByPath={postTitleByPath}

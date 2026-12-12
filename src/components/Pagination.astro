@@ -17,28 +17,33 @@ const nextUrl = page.url.next;
 ---
 
 {page.lastPage > 1 && (
-  <nav class="mt-auto mb-8 flex justify-center" aria-label="Pagination">
+  <nav
+    class="mx-auto mt-auto mb-8 flex w-full max-w-app items-center justify-between gap-2 px-4 text-sm"
+    aria-label="Pagination"
+  >
     <LinkButton
       disabled={!prevUrl}
       href={prevUrl}
-      class:list={["me-4 select-none", { "opacity-50": !prevUrl }]}
+      class:list={["min-h-11 select-none", { "opacity-50": !prevUrl }]}
       aria-label={tr("pagination.previous")}
     >
-      <IconArrowLeft class="inline-block rtl:rotate-180" />
+      <IconArrowLeft class="size-4 rtl:rotate-180" />
       {tr("pagination.prev")}
     </LinkButton>
-    {tr("pagination.page", {
-      current: page.currentPage,
-      total: page.lastPage,
-    })}
+    <span class="text-center text-muted-foreground tabular-nums">
+      {tr("pagination.page", {
+        current: page.currentPage,
+        total: page.lastPage,
+      })}
+    </span>
     <LinkButton
       disabled={!nextUrl}
       href={nextUrl}
-      class:list={["ms-4 select-none", { "opacity-50": !nextUrl }]}
+      class:list={["min-h-11 select-none", { "opacity-50": !nextUrl }]}
       aria-label={tr("pagination.next")}
     >
       {tr("pagination.next")}
-      <IconArrowRight class="inline-block rtl:rotate-180" />
+      <IconArrowRight class="size-4 rtl:rotate-180" />
     </LinkButton>
   </nav>
 )}

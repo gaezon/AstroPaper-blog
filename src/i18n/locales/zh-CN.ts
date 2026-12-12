@@ -52,12 +52,15 @@ export default {
 
   // Archives page
   archives: {
+    onePost: "{{count}} 篇",
+    manyPosts: "{{count}} 篇",
     title: "文章归档",
     description: "所有文章按时间归档",
   },
 
   // Search
   search: {
+    devHint: "本地预览若缺少搜索索引，请先运行",
     title: "搜索",
     placeholder: "搜索文章...",
     metaDescription:

@@ -25,7 +25,7 @@ function addHeadingLinks(article: HTMLElement) {
     heading.classList.add("group");
     const link = document.createElement("a");
     link.className =
-      "heading-link ms-2 no-underline opacity-75 md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100";
+      "heading-link ms-2 text-[0.8em] font-normal no-underline opacity-60 md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100";
     link.href = "#" + heading.id;
 
     const span = document.createElement("span");
@@ -74,7 +74,7 @@ function attachCopyButtons(
     const topClass = hasFileNameOffset ? "top-(--file-name-offset)" : "-top-3";
 
     const copyButton = document.createElement("button");
-    copyButton.className = `copy-code absolute end-3 ${topClass} rounded bg-muted border border-muted px-2 py-1 text-xs leading-4 text-foreground font-medium`;
+    copyButton.className = `copy-code absolute end-3 ${topClass} rounded bg-background border border-foreground/25 px-2 py-1 text-xs leading-4 text-foreground hover:text-accent`;
     copyButton.innerHTML = copyCodeLabel;
     codeBlock.setAttribute("tabindex", "0");
     codeBlock.appendChild(copyButton);
@@ -137,7 +137,7 @@ function initLightbox(article: HTMLElement, labels: LightboxLabels) {
     closeButton.type = "button";
     closeButton.setAttribute("aria-label", labels.closeImagePreview);
     closeButton.className =
-      "absolute end-4 top-4 z-10 bg-background p-2 text-3xl leading-none text-foreground";
+      "absolute end-4 top-4 z-10 size-11 rounded border border-foreground/20 bg-background text-xl leading-none text-foreground hover:text-accent";
     closeButton.innerHTML = "&#10005;";
     closeButton.addEventListener("click", close);
 

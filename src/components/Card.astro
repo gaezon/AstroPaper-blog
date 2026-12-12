@@ -7,7 +7,7 @@ import ArticleViews from "./ArticleViews.astro";
 import { t } from "@/i18n/utils";
 
 export interface Props {
-  variant?: "h2" | "h3";
+  variant?: "h2" | "h3" | "h4";
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   data: any;
   id: string;
@@ -20,6 +20,7 @@ const { title, description, pubDatetime, modDatetime, timezone } = data;
 const postPath = getPath(id, filePath, true, data.slug);
 const articleViewPaths = getArticleViewPaths(postPath);
 
+const Heading = variant;
 const headerProps = {
   style: { viewTransitionName: toTransitionName(id) },
   class:
@@ -33,11 +34,7 @@ const headerProps = {
     class="inline-block hover:text-accent hover:underline decoration-1 underline-offset-4"
     aria-label={t(Astro, "ui.readArticle", { title })}
   >
-    {variant === "h2" ? (
-      <h2 {...headerProps}>{title}</h2>
-    ) : (
-      <h3 {...headerProps}>{title}</h3>
-    )}
+    <Heading {...headerProps}>{title}</Heading>
   </a>
   <div class="post-meta">
     <Datetime {pubDatetime} {modDatetime} {timezone} />

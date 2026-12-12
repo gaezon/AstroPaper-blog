@@ -167,9 +167,16 @@ function withCurrentSearch(href: string) {
       width: 1rem;
     }
 
+    /* Let the full-screen menu make space for the choices above the toggle. */
+    .language-switcher-dropdown {
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 0.25rem;
+    }
+
     .lang-dropdown-menu {
-      top: auto;
-      bottom: calc(100% + 0.25rem);
+      position: static;
+      translate: none;
       width: 100%;
     }
 

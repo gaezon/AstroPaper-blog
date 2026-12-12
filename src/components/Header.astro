@@ -247,6 +247,11 @@ const tr = (key: string, params?: Record<string, string | number>) =>
       line-height: 1.4;
     }
 
+    #menu-items > li.col-span-2 > :global(a.active-nav) {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
     #menu-items > li.col-span-2 > :global(a)::after {
       content: "→" / "";
       color: var(--accent);

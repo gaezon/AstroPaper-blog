@@ -56,12 +56,15 @@ const enMessages = {
 
   // Archives page
   archives: {
+    onePost: "{{count}} post",
+    manyPosts: "{{count}} posts",
     title: "Post Archives",
     description: "All posts organized by date",
   },
 
   // Search related
   search: {
+    devHint: "To generate a missing local search index, run",
     title: "Search",
     placeholder: "Search posts...",
     metaDescription:

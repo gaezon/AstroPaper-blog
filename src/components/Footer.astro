@@ -8,9 +8,10 @@ const currentYear = new Date().getFullYear();
 
 export interface Props {
   noMarginTop?: boolean;
+  hasPostFab?: boolean;
 }
 
-const { noMarginTop = false } = Astro.props;
+const { noMarginTop = false, hasPostFab = false } = Astro.props;
 
 // I18n variables
 const currentLocale = getCurrentLocale(Astro);
@@ -20,12 +21,17 @@ const tr = (key: string, params?: Record<string, string | number>) =>
   t(Astro, key, params);
 
 const linkClass =
-  "decoration-dashed underline-offset-4 transition-colors hover:text-accent hover:underline";
+  "decoration-1 underline-offset-4 transition-colors hover:text-accent hover:underline";
 ---
 
 <footer class:list={["w-full", { "mt-auto": !noMarginTop }]}>
   <div class="border-t border-border"></div>
-  <div class="flex flex-col items-center justify-between gap-3 py-6 text-xs text-foreground/75 sm:flex-row sm:gap-4">
+  <div
+    class:list={[
+      "flex flex-col items-center justify-between gap-3 py-6 text-xs text-foreground/75 sm:flex-row sm:gap-4",
+      { "max-[58rem]:pe-20": hasPostFab },
+    ]}
+  >
     <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 sm:justify-start">
       <span>
         {tr("footer.copyright", { year: currentYear, author: "Gaazeon" })}
