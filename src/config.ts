@@ -7,9 +7,9 @@ export const GITHUB_REPOSITORY_URL =
 export const SITE: Site = {
   website: "https://blog.gaazeon.com/", // replace this with your deployed domain
   author: "Gaazeon",
-  desc: "Gaazeon 的个人技术博客，记录软件开发、自托管服务、开发工具与网络配置的第一手实践笔记，也偶尔写写踩过的坑和折腾的过程。",
+  desc: "Gaazeon 的个人博客。写代码，也写生活，记录动手尝试的过程、阅读时的疑问和日常里的所思所感。",
   descEn:
-    "Gaazeon's personal blog: first-hand notes on software development, self-hosted services, developer tools, and networking — including the mistakes made along the way.",
+    "Gaazeon's personal blog about code, books, and everyday life. Notes on things I've tried and questions I'm still thinking about.",
   profile: GITHUB_PROFILE_URL,
   title: "Gaazeon's blog.",
   titleEn: "Gaazeon's Blog",

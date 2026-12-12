@@ -3,7 +3,7 @@ export default {
   site: {
     title: "Gaazeon 的博客",
     description:
-      "Gaazeon 的个人技术博客，记录软件开发、自托管服务、开发工具与网络配置的第一手实践笔记，也偶尔写写踩过的坑和折腾的过程。",
+      "Gaazeon 的个人博客。写代码，也写生活，记录动手尝试的过程、阅读时的疑问和日常里的所思所感。",
   },
 
   // Navigation
@@ -19,9 +19,9 @@ export default {
 
   // Home
   index: {
-    pageTitle: "Gaazeon 的博客 — 自托管、开发工具与网络实践笔记",
+    pageTitle: "Gaazeon 的博客 — 写代码，也写生活",
     introduction:
-      "我是 Gaazeon。这里记录我在家里和学校搭网络、折腾自托管服务的经历，也写直播现场遇到的麻烦，以及我是怎么排查的。",
+      "我喜欢把想法写下来。这里有折腾工具的笔记，有日常里的小事，也有那些合上书后还在想的问题。",
     readingList: "推荐阅读",
     networking: {
       label: "OpenWrt 异地组网",
