@@ -169,9 +169,6 @@
   border: 2px solid transparent;
   background: var(--color-background) padding-box;
   color: var(--color-foreground);
-  box-shadow:
-    0 10px 15px -3px rgb(0 0 0 / 0.15),
-    0 4px 6px -4px rgb(0 0 0 / 0.15);
 }
 /* The ring is the scroll progress: a 4px accent arc over a 2px track, showing
    through the button's transparent border. Accent and track have similar
@@ -239,12 +236,12 @@
   max-height: min(60dvh, 28rem);
   flex-direction: column;
   padding: 0;
-  border: 1px solid var(--color-border);
-  border-radius: 0.5rem;
+  border: 1px solid
+    color-mix(in srgb, var(--color-foreground) 30%, var(--color-background));
+  border-radius: 0.25rem;
   background: var(--color-background);
   color: var(--color-foreground);
   font-size: 0.9rem;
-  box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.2);
 }
 .toc-popover:popover-open {
   display: flex;

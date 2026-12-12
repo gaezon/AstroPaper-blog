@@ -42,7 +42,7 @@ const tr = (key: string, params?: Record<string, string | number>) =>
   <a
     id="skip-to-content"
     href="#main-content"
-    class="absolute start-16 -top-full z-50 bg-background px-3 py-2 text-accent backdrop-blur-lg transition-all focus:top-4"
+    class="absolute start-16 -top-full z-50 bg-background px-3 py-2 text-accent transition-all focus:top-4"
   >
     {tr("ui.skipToContent")}
   </a>
@@ -84,23 +84,23 @@ const tr = (key: string, params?: Record<string, string | number>) =>
       </div>
       <nav
         id="nav-menu"
-        class="fixed inset-0 z-[70] hidden items-center justify-center px-4 py-8 sm:static sm:z-auto sm:ms-2 sm:flex sm:w-auto sm:justify-end sm:bg-transparent sm:p-0"
+        class="fixed inset-0 z-[70] hidden justify-center bg-background sm:static sm:z-auto sm:ms-2 sm:flex sm:w-auto sm:justify-end sm:bg-transparent sm:p-0"
       >
         <div
           id="menu-panel"
-          class="w-full max-w-xs rounded-lg border border-border/70 bg-background p-4 shadow-2xl shadow-foreground/20 sm:flex sm:w-auto sm:max-w-none sm:items-center sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none"
+          class="flex w-full flex-col bg-background sm:w-auto sm:flex-row sm:items-center"
         >
-          <div class="mb-4 flex items-center justify-between sm:hidden">
+          <div class="sticky top-0 z-10 flex items-center justify-between border-b border-foreground/20 bg-background py-3 sm:hidden">
             <span
               id="menu-panel-title"
-              class="text-sm font-semibold tracking-wide text-foreground/70"
+              class="text-base font-medium tracking-wide"
             >
               {tr("ui.menu")}
             </span>
             <button
               id="menu-close"
               type="button"
-              class="rounded-md p-2 text-foreground/80 transition-colors hover:bg-muted/50 hover:text-foreground"
+              class="-me-2 p-2.5 hover:text-accent"
               aria-label={tr("ui.close")}
             >
               <IconX />
@@ -108,11 +108,7 @@ const tr = (key: string, params?: Record<string, string | number>) =>
           </div>
           <ul
             id="menu-items"
-            class:list={[
-              "grid w-full grid-cols-2 gap-2",
-              "[&>li>a]:block [&>li>a]:rounded-md [&>li>a]:px-4 [&>li>a]:py-3 [&>li>a]:text-center [&>li>a]:font-medium [&>li>a]:hover:bg-muted/50 [&>li>a]:hover:text-accent sm:[&>li>a]:px-2 sm:[&>li>a]:py-1 sm:[&>li>a]:hover:bg-transparent",
-              "sm:flex sm:w-auto sm:gap-x-5 sm:gap-y-0",
-            ]}
+            class="grid w-full grid-cols-2 max-sm:font-heading sm:flex sm:w-auto sm:gap-x-5 sm:[&>li>a]:block sm:[&>li>a]:px-2 sm:[&>li>a]:py-1 sm:[&>li>a]:font-medium [&>li>a]:hover:text-accent"
           >
             <li class="col-span-2">
               <a
@@ -205,7 +201,7 @@ const tr = (key: string, params?: Record<string, string | number>) =>
               </li>
             )}
           </ul>
-          <div class="lang-switcher-mobile mt-5 w-full border-t border-border/20 pt-4 sm:ms-3 sm:mt-0 sm:flex sm:w-auto sm:items-center sm:border-0 sm:pt-0">
+          <div class="lang-switcher-mobile w-full border-t border-foreground/15 pt-3 pb-12 sm:ms-4 sm:flex sm:w-auto sm:items-center sm:border-0 sm:py-0">
             <LanguageSwitcher override={switchOverride} />
           </div>
         </div>
@@ -220,17 +216,45 @@ const tr = (key: string, params?: Record<string, string | number>) =>
 <script src="@/scripts/header-nav.ts"></script>
 
 <style>
-  @media (max-width: 639px) {
-    #nav-menu {
-      background: color-mix(in srgb, var(--background) 30%, transparent);
-      backdrop-filter: blur(8px) saturate(1.06);
-      -webkit-backdrop-filter: blur(8px) saturate(1.06);
+  @media (width < 40rem) {
+    #menu-panel {
+      padding: env(safe-area-inset-top) max(1.25rem, 6vw)
+        env(safe-area-inset-bottom);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scroll-padding-top: 5rem;
     }
 
-    #menu-panel {
-      background: var(--background);
-      backdrop-filter: none;
-      -webkit-backdrop-filter: none;
+    #menu-items {
+      flex: 1 0 auto;
+      grid-auto-rows: minmax(min-content, 1fr);
+      font-size: clamp(1.5rem, min(8vw, 4dvh), 2.5rem);
+    }
+
+    #menu-items > li.col-span-2 {
+      display: flex;
+      border-bottom: 1px solid
+        color-mix(in srgb, var(--foreground) 15%, var(--background));
+    }
+
+    #menu-items > li.col-span-2 > :global(a) {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 0.625rem 0;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    #menu-items > li.col-span-2 > :global(a)::after {
+      content: "→" / "";
+      color: var(--accent);
+      font: 1.5rem/1 sans-serif;
+    }
+
+    #menu-items > li.col-span-1 {
+      font-size: 1rem;
     }
   }
 </style>

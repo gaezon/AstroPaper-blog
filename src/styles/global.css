@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "@fontsource/noto-serif-sc/600.css";
 @import "./theme.css";
 @import "rehype-callouts/theme/obsidian";
 
@@ -59,7 +60,7 @@ html[lang="en"] .page-description {
 }
 
 .active-nav {
-  @apply underline decoration-wavy decoration-2 underline-offset-4;
+  @apply underline decoration-accent decoration-1 underline-offset-8;
 }
 
 /* Source: https://piccalil.li/blog/a-more-modern-css-reset/ */

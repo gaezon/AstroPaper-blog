@@ -1,6 +1,37 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("Language Switcher View Transitions", () => {
+  test("keeps both language options visible at the desktop breakpoint", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 640, height: 480 });
+    await page.goto("/en/");
+    const toggle = page.locator("[data-dropdown-toggle]");
+    await expect(toggle).toBeInViewport({ ratio: 1 });
+    await toggle.press("Enter");
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    const center = (el: Element) => {
+      const rect = el.getBoundingClientRect();
+      return rect.left + rect.width / 2;
+    };
+    const triggerCenter = await toggle.evaluate(center);
+    const options = page.locator(".lang-dropdown-item");
+    await expect(options).toHaveCount(2);
+    for (const option of await options.all()) {
+      await expect(option).toBeInViewport({ ratio: 1 });
+      expect(await option.locator(".lang-name").evaluate(center)).toBeCloseTo(
+        triggerCenter,
+        0
+      );
+    }
+    await page.keyboard.press("Tab");
+    await expect(options.first()).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(toggle).toBeFocused();
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(options.first()).toBeHidden();
+  });
+
   test("should function correctly after view transitions", async ({ page }) => {
     // Set viewport to desktop to ensure nav menu is visible
     await page.setViewportSize({ width: 1280, height: 720 });

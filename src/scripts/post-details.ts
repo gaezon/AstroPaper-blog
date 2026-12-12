@@ -131,13 +131,13 @@ function initLightbox(article: HTMLElement, labels: LightboxLabels) {
       alt ? `${labels.imagePreview}: ${alt}` : labels.imagePreview
     );
     overlay.className =
-      "fixed inset-0 z-50 flex cursor-zoom-out items-center justify-center bg-black/70 opacity-0 backdrop-blur-sm transition-opacity duration-200 motion-reduce:transition-none";
+      "fixed inset-0 z-50 flex cursor-zoom-out items-center justify-center bg-background opacity-0 transition-opacity duration-200 motion-reduce:transition-none";
 
     const closeButton = document.createElement("button");
     closeButton.type = "button";
     closeButton.setAttribute("aria-label", labels.closeImagePreview);
     closeButton.className =
-      "absolute end-4 top-4 rounded p-2 text-3xl leading-none text-white";
+      "absolute end-4 top-4 z-10 bg-background p-2 text-3xl leading-none text-foreground";
     closeButton.innerHTML = "&#10005;";
     closeButton.addEventListener("click", close);
 

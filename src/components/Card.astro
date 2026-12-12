@@ -22,14 +22,15 @@ const articleViewPaths = getArticleViewPaths(postPath);
 
 const headerProps = {
   style: { viewTransitionName: toTransitionName(id) },
-  class: "text-lg font-medium decoration-dashed hover:underline",
+  class:
+    "font-heading text-[1.375rem] leading-normal font-semibold text-balance sm:text-2xl",
 };
 ---
 
-<li class="my-6">
+<li class="border-b border-foreground/15 py-7 last:border-0">
   <a
     href={postPath}
-    class="inline-block text-lg font-medium text-accent decoration-dashed underline-offset-4 focus-visible:no-underline focus-visible:underline-offset-0"
+    class="inline-block hover:text-accent hover:underline decoration-1 underline-offset-4"
     aria-label={t(Astro, "ui.readArticle", { title })}
   >
     {variant === "h2" ? (
@@ -38,9 +39,9 @@ const headerProps = {
       <h3 {...headerProps}>{title}</h3>
     )}
   </a>
-  <div class="flex items-center gap-2">
+  <div class="my-2 flex flex-wrap items-center gap-x-2">
     <Datetime {pubDatetime} {modDatetime} {timezone} />
     <ArticleViews paths={articleViewPaths} loading="visible" />
   </div>
-  <p>{description}</p>
+  <p class="leading-relaxed text-foreground/80">{description}</p>
 </li>

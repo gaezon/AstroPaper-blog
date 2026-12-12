@@ -4,6 +4,9 @@
     -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
     "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC",
     sans-serif;
+  --font-heading:
+    "Noto Serif SC", "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC",
+    "STSong", SimSun, Georgia, serif;
   --font-mono:
     ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
     "Courier New", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC",
