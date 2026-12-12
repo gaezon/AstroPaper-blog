@@ -73,7 +73,7 @@ const {
   author = SITE.author,
   profile = SITE.profile,
   description = getLocalizedSiteDescription(currentLocale),
-  ogImage = SITE.ogImage,
+  ogImage = currentLocale === "en" ? "/en/og.png" : SITE.ogImage,
   canonicalURL: canonicalURLProp = new URL(Astro.url.pathname, Astro.site).href,
   pubDatetime,
   modDatetime,

@@ -5,10 +5,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { SITE } from "@/config";
 import type { BlogLocale } from "@/utils/blog-locale";
-import {
-  getLocalizedSiteDescription,
-  getLocalizedSiteTitle,
-} from "@/utils/i18n-pages";
+import { getLocalizedSiteTitle } from "@/utils/i18n-pages";
 import postOgImage from "./og-templates/post";
 import siteOgImage from "./og-templates/site";
 import {
@@ -53,8 +50,8 @@ const TEMPLATE_FILES = [
   path.resolve(CURRENT_DIR, "og-templates/shared.js"),
   path.resolve(CURRENT_DIR, "loadGoogleFont.ts"),
   path.resolve(CURRENT_DIR, "generateOgImages.ts"),
-  // Illustration embedded by the post template (read relative to the repo root).
-  path.resolve(process.cwd(), "assets/og/post-panel.png"),
+  // Illustration embedded by both templates (read relative to the repo root).
+  path.resolve(process.cwd(), "assets/og/notebook.png"),
 ];
 const PNG_SIGNATURE = new Uint8Array([
   0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
@@ -283,7 +280,10 @@ export async function generateOgImageForSite(locale: BlogLocale = "zh-CN") {
   let job = siteOgImageCache.get(locale);
   if (!job) {
     const title = getLocalizedSiteTitle(locale);
-    const description = getLocalizedSiteDescription(locale);
+    const description =
+      locale === "en"
+        ? "Notes on code and everyday life."
+        : "写代码，也写生活。";
 
     job = (async () => {
       try {

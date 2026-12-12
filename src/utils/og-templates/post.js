@@ -1,10 +1,10 @@
-import fs from "node:fs";
-import path from "node:path";
 import satori from "satori";
 import { SITE } from "@/config";
 import loadGoogleFonts, { loadSerifFonts } from "../loadGoogleFont";
 import {
   createPostFooter,
+  createOgFrame,
+  DISPLAY_FONT,
   DESCENDER_SAFE_LINE_HEIGHT,
   OG_ACCENT,
   OG_INK,
@@ -12,26 +12,7 @@ import {
 
 export const TITLE_PADDING_BOTTOM = "12px";
 
-// Serif display faces first (loaded as Google Fonts subsets), then the sans
-// faces that always load, so a failed serif fetch still renders every glyph.
-const FONT_CONFIG = {
-  "zh-CN": "Newsreader, Noto Serif SC, IBM Plex Sans, Noto Sans SC",
-  en: "Newsreader, Noto Serif SC, Noto Sans, IBM Plex Sans",
-  default: "Newsreader, Noto Serif SC, Noto Sans, IBM Plex Sans",
-};
-
-const CARD = { width: 1200, height: 630 };
-const PANEL = { left: 852, top: 44, width: 304, height: 542, radius: 18 };
-const CONTENT = { left: 84, top: 64, bottom: 58, width: 700 };
-const BLOG_NAME = "Gaazeon\u2019s Blog";
-
-let panelDataUri;
-const getPanelDataUri = () => {
-  panelDataUri ??= `data:image/png;base64,${fs
-    .readFileSync(path.resolve(process.cwd(), "assets/og/post-panel.png"))
-    .toString("base64")}`;
-  return panelDataUri;
-};
+const BLOG_NAME = "Gaazeon’s Blog";
 
 const normalizeOgText = value =>
   (value ?? "")
@@ -50,22 +31,6 @@ const injectTitleMetadata = (svg, title) => {
     : `${svg}${metadata}`;
 };
 
-export const getFontFamily = locale => {
-  if (!locale) return FONT_CONFIG.default;
-  const rawLocale = locale.toString();
-  if (FONT_CONFIG[rawLocale]) {
-    return FONT_CONFIG[rawLocale];
-  }
-  const normalized = rawLocale.toLowerCase();
-  if (FONT_CONFIG[normalized]) {
-    return FONT_CONFIG[normalized];
-  }
-  if (normalized.startsWith("en")) {
-    return FONT_CONFIG.en;
-  }
-  return FONT_CONFIG.default;
-};
-
 export const getTitleFontSize = titleText => {
   const len = titleText.length;
   if (len > 80) return 36;
@@ -74,7 +39,7 @@ export const getTitleFontSize = titleText => {
   return 54;
 };
 
-export function createPostTitle(titleText, locale, computedSize) {
+export function createPostTitle(titleText, _locale, computedSize) {
   return {
     type: "p",
     props: {
@@ -89,14 +54,14 @@ export function createPostTitle(titleText, locale, computedSize) {
         // Font sizing keeps real titles within five lines; clamp as a backstop.
         display: "block",
         lineClamp: 5,
-        fontFamily: getFontFamily(locale),
+        fontFamily: DISPLAY_FONT,
       },
       children: titleText,
     },
   };
 }
 
-// Hand-drawn wave shared with the site share card.
+// A short pen stroke beneath the title.
 const ACCENT_STROKE = {
   type: "svg",
   props: {
@@ -118,79 +83,32 @@ const ACCENT_STROKE = {
 };
 
 function createPostCard({ titleText, authorText, siteNameText, locale }) {
-  return {
-    type: "div",
-    props: {
-      style: {
-        display: "flex",
-        position: "relative",
-        width: "100%",
-        height: "100%",
-        background: "#fdfdfd",
+  return createOgFrame([
+    {
+      type: "span",
+      props: {
+        style: {
+          fontFamily: DISPLAY_FONT,
+          fontSize: 26,
+          fontWeight: 500,
+          color: OG_INK,
+          lineHeight: DESCENDER_SAFE_LINE_HEIGHT,
+        },
+        children: BLOG_NAME,
       },
-      children: [
-        {
-          type: "div",
-          props: {
-            style: {
-              position: "absolute",
-              left: CONTENT.left,
-              top: CONTENT.top,
-              bottom: CONTENT.bottom,
-              width: CONTENT.width,
-              display: "flex",
-              flexDirection: "column",
-              justifyContent: "space-between",
-            },
-            children: [
-              {
-                type: "span",
-                props: {
-                  style: {
-                    fontFamily: getFontFamily("en"),
-                    fontSize: 26,
-                    fontWeight: 500,
-                    color: OG_INK,
-                    lineHeight: DESCENDER_SAFE_LINE_HEIGHT,
-                  },
-                  children: BLOG_NAME,
-                },
-              },
-              {
-                type: "div",
-                props: {
-                  style: { display: "flex", flexDirection: "column" },
-                  children: [
-                    createPostTitle(
-                      titleText,
-                      locale,
-                      getTitleFontSize(titleText)
-                    ),
-                    ACCENT_STROKE,
-                  ],
-                },
-              },
-              createPostFooter(authorText, siteNameText),
-            ],
-          },
-        },
-        {
-          type: "img",
-          props: {
-            src: getPanelDataUri(),
-            width: PANEL.width,
-            height: PANEL.height,
-            style: {
-              position: "absolute",
-              left: PANEL.left,
-              top: PANEL.top,
-              borderRadius: PANEL.radius,
-            },
-          },
-        },
-      ],
     },
-  };
+    {
+      type: "div",
+      props: {
+        style: { display: "flex", flexDirection: "column" },
+        children: [
+          createPostTitle(titleText, locale, getTitleFontSize(titleText)),
+          ACCENT_STROKE,
+        ],
+      },
+    },
+    createPostFooter(authorText, siteNameText),
+  ]);
 }
 
 export default async post => {
@@ -208,7 +126,8 @@ export default async post => {
   const svg = await satori(
     createPostCard({ titleText, authorText, siteNameText, locale }),
     {
-      ...CARD,
+      width: 1200,
+      height: 630,
       embedFont: true,
       fonts: [...serifFonts, ...sansFonts],
     }
