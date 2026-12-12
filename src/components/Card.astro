@@ -39,7 +39,7 @@ const headerProps = {
       <h3 {...headerProps}>{title}</h3>
     )}
   </a>
-  <div class="my-2 flex flex-wrap items-center gap-x-2">
+  <div class="post-meta">
     <Datetime {pubDatetime} {modDatetime} {timezone} />
     <ArticleViews paths={articleViewPaths} loading="visible" />
   </div>

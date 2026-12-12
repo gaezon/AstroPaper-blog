@@ -19,6 +19,7 @@ import rehypeImageSize from "./src/utils/rehype-image-size";
 import { shouldIncludeInSitemap } from "./src/utils/sitemap-filter";
 import { LEGACY_TAG_REDIRECTS } from "./src/config/tag-redirects";
 import { LEGACY_PAGE_REDIRECTS } from "./src/config/page-redirects";
+import { serveArticleViewsInDev } from "./src/utils/article-views-dev-server";
 import { serveTwikooRawInDev } from "./src/utils/twikoo-dev-server";
 import { createMermaidConfig } from "./src/utils/mermaidTheme";
 import { unifiedCommentPaths } from "./src/utils/generated/bilingualMapping";
@@ -214,7 +215,7 @@ export default defineConfig({
     },
   },
   vite: {
-    plugins: [tailwindcss(), serveTwikooRawInDev()],
+    plugins: [tailwindcss(), serveTwikooRawInDev(), serveArticleViewsInDev()],
     optimizeDeps: {
       entries: ["src/**/*.{astro,js,ts,jsx,tsx}"],
       exclude: ["@resvg/resvg-js"],

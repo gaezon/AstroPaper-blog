@@ -41,16 +41,29 @@ const dateFormatter = new Intl.DateTimeFormat(localeProfile.langTag, {
   timeZone: resolvedTimezone,
 });
 
-const formattedDate = dateFormatter.format(activeDate);
-const iconClass = size === "lg" ? "size-5 sm:size-[1.375rem]" : "size-5";
+const isChinese = currentLocale === "zh-CN";
 ---
 
-<div class:list={["flex items-center gap-x-2 opacity-80", className]}>
-  <IconCalendar class:list={["inline-block shrink-0", iconClass]} />
+<div
+  class:list={[
+    "flex items-center",
+    isChinese ? "min-h-6 whitespace-nowrap" : "gap-x-2 opacity-80",
+    className,
+  ]}
+>
+  {!isChinese && (
+    <IconCalendar
+      aria-hidden="true"
+      class:list={[
+        "inline-block shrink-0 size-5",
+        { "sm:size-[1.375rem]": size === "lg" },
+      ]}
+    />
+  )}
   <span
     class:list={[
-      "inline-flex items-center",
-      currentLocale === "zh-CN" ? "gap-x-0" : "gap-x-2",
+      "inline-flex items-baseline",
+      isChinese ? "gap-x-1" : "gap-x-2",
     ]}
     data-datetime-text
   >
@@ -60,10 +73,20 @@ const iconClass = size === "lg" ? "size-5 sm:size-[1.375rem]" : "size-5";
       </span>
     )}
     <time
-      class:list={["text-sm", { "sm:text-base": size === "lg" }]}
+      class:list={[
+        "text-sm",
+        {
+          "sm:text-base": size === "lg",
+          "space-x-[0.125em]": isChinese,
+        },
+      ]}
       datetime={activeDate.toISOString()}
     >
-      {formattedDate}
+      {isChinese
+        ? dateFormatter
+            .formatToParts(activeDate)
+            .map(({ value }) => <span>{value}</span>)
+        : dateFormatter.format(activeDate)}
     </time>
   </span>
 </div>
