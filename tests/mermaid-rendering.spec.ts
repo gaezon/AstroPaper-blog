@@ -253,12 +253,12 @@ test.describe("Mermaid accessible descriptions", () => {
     },
     {
       path: "/posts/OBS-safe-broadcast-pitfalls/",
-      alt: "实时机先延迟 20 秒再推到延时机，延时机监听内网 RTMP，经紧急控制后输出到直播平台。",
+      alt: "发送端将音视频延时 20 秒，播出端接收内网流，可在推向平台前静音或切换场景。",
       zoomLabel: "查看图片",
     },
     {
       path: "/en/posts/obs-live-streaming-safe-broadcast-delay-pitfalls/",
-      alt: "The real-time machine applies a 20-second delay and pushes to the delay machine, which listens for the internal RTMP stream and sends it to the platforms after the emergency controls.",
+      alt: "The sender delays the stream by 20 seconds. The receiver can mute it or switch scenes before streaming to the platform.",
       zoomLabel: "Zoom image",
     },
   ] as const;

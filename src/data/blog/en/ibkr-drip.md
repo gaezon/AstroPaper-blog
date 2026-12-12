@@ -1,13 +1,13 @@
 ---
 author: Gaazeon
 pubDatetime: 2025-06-20T20:00:00.000+08:00
-modDatetime: 2026-12-11T16:45:00.000+08:00
-title: "IBKR DRIP Fees & Settings: Is Interactive Brokers Dividend Reinvestment Free?"
+modDatetime: 2026-12-12T08:38:00+08:00
+title: "IBKR DRIP Fees: Why My Statement Showed $0.00"
 featured: true
 draft: false
 tags:
   - Investing
-description: "Real IBKR DRIP fee breakdown ($NVDA test) and step-by-step Interactive Brokers dividend reinvestment settings: 0.1% minimum, rounding rules, and tax notes."
+description: "Is IBKR dividend reinvestment free? Follow one NVDA dividend from the trade report to the cash balance, then check your DRIP settings and rounding rules."
 locale: en
 originalTitle: IBKR 股息再投资 (DRIP) 是零佣金吗？美股盈透证券佣金小数点后的收费规则
 ---
@@ -113,8 +113,6 @@ To turn Dividend Reinvestment on or off in Interactive Brokers[^5]:
 1. Sign in to **IBKR Client Portal** and open **Settings**.
 2. Under **Trading**, click **Dividend Election**.
 3. Choose **Reinvest** to enable automatic dividend reinvestment for eligible stocks/ETFs, or switch back to **Receive Cash** to disable DRIP and receive cash payouts.
-
-Keep in mind that eligible accounts also need **Fractional Share Trading** permissions enabled[^4], changes apply only to upcoming dividend record dates, and manual fractional share orders follow the standard `max($0.01, 1% × Trade Value)` fee rule rather than DRIP's `0.1%` minimum. In your IBKR Activity Statement, U.S. stock DRIP fills typically appear under execution code `IBDRIPUS`, which makes dividend stock compounding on IBKR Pro Tiered/Fixed significantly cheaper than manual tiny orders.
 
 ### Erratum
 

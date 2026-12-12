@@ -1,8 +1,8 @@
 ---
 author: Gaazeon
 pubDatetime: 2025-04-10T15:32:00+08:00
-modDatetime: 2026-12-11T16:45:00.000+08:00
-title: "Cline + Notion MCP Setup Guide: Automate Notion Databases with AI"
+modDatetime: 2026-12-12T08:38:00+08:00
+title: "Cline + Notion MCP: Automate Database Entries"
 featured: false
 draft: false
 tags:

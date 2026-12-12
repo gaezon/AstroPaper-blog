@@ -1,8 +1,8 @@
 ---
 author: Gaazeon
 pubDatetime: 2024-06-08T17:21:00.000+08:00
-modDatetime: 2026-12-11T16:45:00.000+08:00
-title: "Self-Host Karakeep (Hoarder) with Docker: Privacy-First Cubox Alternative & Setup"
+modDatetime: 2026-12-12T08:38:00+08:00
+title: "Self-Host Karakeep (Hoarder) with Docker Compose"
 featured: true
 draft: false
 tags:

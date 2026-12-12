@@ -1,17 +1,19 @@
 ---
 author: Gaazeon
 pubDatetime: 2025-06-22T20:00:00.000+08:00
-modDatetime: 2026-12-11T16:45:00.000+08:00
-title: "OBS Broadcast Delay Guide: Fix Audio Crackling on 20s Live Stream Delay (Dual-OBS)"
+modDatetime: 2026-12-12T08:38:00+08:00
+title: "OBS Broadcast Delay: A 20-Second Dual-OBS Setup"
 featured: false
 draft: false
 tags:
   - Live Streaming
-description: "How to set up a 20-second OBS broadcast delay without audio crackling: why Render Delay fails past 960ms and how a zero-cost Dual-OBS RTMP setup fixes it."
+description: "Set a 20-second stream delay in OBS, send the feed over RTMP or SRT, and use a second OBS instance to mute audio or switch scenes before going live."
 locale: en
 originalTitle: OBS 直播声音延迟与爆音排查：20 秒安全播出延时为何炸音频？双机 OBS 解决方案
 slug: obs-live-streaming-safe-broadcast-delay-pitfalls
 ---
+
+For a 20-second broadcast delay, enable **Settings → Advanced → Stream Delay** on the sending OBS and enter **20 seconds**. If you also need time to intervene, send that delayed feed to a second OBS over the LAN. Watch the live source and mute or switch scenes on the second OBS before the incident reaches its output.
 
 ## Background: why 'safe broadcast' is required
 
@@ -32,77 +34,28 @@ Delay  → 20000 ms
 
 ![obs-video-delay-filter](https://img.gaazeon.com/2025/06/obs-video-delay-filter.avif)
 
-Important: the Video Delay (Async) filter delays video frames only. Audio is still sent with real‑time timestamps.
-
-> So how should we delay the audio?
+This filter applies to one source[^1]. My mix also included separate audio sources.
 
 ### How I tried to delay the audio
 
 Here's what I tried:
 
 1. In **Mixer → Advanced Audio Properties**, set the **Sync Offset** of all outbound audio sources to `20000 ms` to match the video delay.
-2. In Audio Monitoring, enable **Monitor and Output** so local monitoring stays real‑time while the outbound stream is 20 seconds late (matching video).
+2. I selected **Monitor and Output** to listen locally.
 
 ![obs-audio-sync-offset](https://img.gaazeon.com/2025/06/OBS-audio-sync-offset.avif)
 
 **However, once pushed upstream, the live room soon turned into a disaster: intermittent crackling and unusable audio on the platform side.**
 
-### Root cause: where the distortion comes from
+### What the YouTube test showed
 
-This puzzled me, so I combed through GitHub issues and the OBS forum. Here's what I found:
+When I repeated the test on YouTube with more than ten seconds of video delay, viewers heard crackling almost every time. Local monitoring alone missed it. The old OBS forum discussion about a 960 ms audio buffer[^2] doesn't establish a limit for Video Delay (Async) or explain the distortion in this test.
 
-**1) Video Delay (Async) is not designed for 'safe broadcast'**[^1] — its real purpose is correcting lip‑sync differences on the order of 100–200 ms. It was never designed for tens‑of‑seconds broadcast delay — even if you can type a big number in the UI.
+## How I split the work between two OBS instances
 
-**2) OBS audio buffering has a hard cap at ~960 ms**[^2] — in OBS's code, the maximum audio buffering (`max buffering`) is effectively limited to about `960 ms`. No matter what you type in the filter, audio won't delay beyond ~1 second.
-
-**3) Mixers/filters can't 'fill' a 20‑second gap** — After noticing video was behind, I tried forcing `20000 ms` in **Advanced Audio Properties → Sync Offset** and delaying monitoring on the mic channel. Still failed, for two reasons:
-
-- **The 960 ms ceiling still applies** — Sync Offset relies on the same buffer and gets clipped.
-- **Mixers don't rewrite timestamps** — even if monitoring sounds "in sync", RTMP packets keep original timestamps. The server still sees "audio early, video late" and starts resampling/dropping.
-
-In short, _what you hear locally is not what the audience hears_. Mixer sliders and 'sync offset' filters are for sub‑second lip‑sync tweaks — not 20‑second broadcast delays.
-
-With `20000 ms` set:
-
-- **Video** really was 20 seconds late.
-- **Audio** ignored the offset due to the 960 ms cap and remained close to real time.
-
-That ~20‑second timestamp gap forced the RTMP server (YouTube/Bilibili) to "fix" sync by aggressive resampling/dropping on the audio track — the source of the crackling.
-
-I validated this repeatedly on YouTube: **once Video Delay exceeds ~10 seconds, crackling/distortion almost always appears for viewers.**
-
----
-
-## Lesson learned: fix the layer, not the knob
-
-My mistake was treating **render‑layer knobs** as if they were **transport‑layer buffers**. Proper broadcast delay must happen at the **stream/packaging layer** (RTMP/SRT), where audio and video packets are delayed together.
-
-### Engineering takeaways
-
-1. **Layering matters** — a small UI slider can hide a very different abstraction underneath. Delay belongs to the transport layer; forcing it in the render layer yields a fragile illusion.
-2. **End‑to‑end view** — local monitoring "feels fine" is not the same as CDN ingest being logically in sync. Always inspect the final output stream.
-
-## A pragmatic dual‑OBS 'safe broadcast' architecture
-
-If you don't have a hardware delay box, architecture can still save you:
-
-- **Technique**: keep the delay upstream and monitor locally; your broadcast box consumes an already‑delayed stream.
-- **Operations**: bind `DUMP/MUTE` to a Stream Deck (or similar) to give operators a 5–10‑second reaction window.
-
-### Concrete setup
-
-The core idea: **the upstream delay box** handles buffering and emergency actions; **the broadcast box** just listens and forwards.
-
-1. **Delay / upstream box**
-   - Use **OBS's Broadcast Delay**, vMix, or a dedicated delay unit on this box.
-   - Buffer ~20 seconds, and map hotkeys for `DUMP` (drop frames) / `MUTE` (silence) in emergencies.
-
-2. **Main broadcast box (your primary OBS)**
-   - **Listen** to the delayed stream via **RTMP or SRT**.
-   - **Do not** use any delay filters here.
-   - Push to platforms as usual.
-
-This way audio and video arrive already in sync, and the broadcast box does not need to buffer 20 seconds of frames — eliminating the root cause of crackling.
+1. **Sender** — Mix audio and video normally. Reset the experimental offsets and filters, then apply Stream Delay to the complete output.
+2. **Receiver** — Add the delayed feed as a Media Source and stream to the platform. Set hotkeys to mute that source or switch to a backup scene. Muting the sender won't change material already queued.
+3. **Rehearsal** — Clap in view of the camera. Check the clap against the picture on a viewer device, measure the actual delay and rehearse switching away and back. Keep the backup scene on until the unwanted segment has passed.
 
 ### Minimal OBS‑only setup: no plugins, make OBS the server
 
@@ -169,25 +122,25 @@ Diagram (dual‑OBS over RTMP)
 
 ```mermaid
 graph TD
-accDescr: The real-time machine applies a 20-second delay and pushes to the delay machine, which listens for the internal RTMP stream and sends it to the platforms after the emergency controls.
+accDescr: The sender delays the stream by 20 seconds. The receiver can mute it or switch scenes before streaming to the platform.
     subgraph A ["Real-time Machine"]
         A1["OBS Studio<br/>Capture Live Scene"]
         A2["Settings-Advanced-Stream Delay<br/>Enable 20s Delay"]
-        A3["Stream Config<br/>rtmp://delay-machine-IP:1935/live/app"]
+        A3["Stream Config<br/>rtmp://broadcast-machine-IP:1935/live/app"]
         A1 --> A2
         A2 --> A3
     end
 
-    subgraph B ["Delay Machine"]
+    subgraph B ["Broadcast OBS"]
         B1["OBS Studio<br/>Broadcast Console"]
         B2["Media Source Config<br/>Listen RTMP Internal Stream<br/>listen=1"]
-        B3["Mute/Dump<br/>Emergency Control"]
+        B3["Mute or switch scenes<br/>Emergency Control"]
         B4["Stream Output<br/>Major Streaming Platforms"]
         B5["Firewall Settings<br/>Open Port 1935"]
 
         B1 --> B2
-        B1 --> B3
-        B1 --> B4
+        B2 --> B3
+        B3 --> B4
         B2 -.-> B5
     end
 
@@ -205,13 +158,13 @@ accDescr: The real-time machine applies a 20-second delay and pushes to the dela
 
 A: No. NDI is built for real‑time, low‑latency transport. Using it for long LAN delays is the wrong tool for the job.
 
-**Q: Why can't OBS Render Delay or Audio Sync Offset handle a 20-second broadcast delay?**
+**Q: Do I need two OBS instances just to delay a stream?**
 
-A: OBS caps audio buffering via `MAX_BUFFERING_TICKS` at around `960 ms`[^2]. Pushing a video `Render Delay` or audio `Sync Offset` into multi-second territory overflows that audio buffer, triggering distorted/crackling audio or audio-video desync. Real multi-second broadcast delays belong in **Settings → Advanced → Stream Delay**, paired with a second OBS instance if moderators still need pre-delay DUMP/MUTE control.
+A: One instance with Stream Delay is enough for a fixed delay. The second gives the operator a place to change the delayed feed before it reaches the platform.
 
 **Q: Should the internal Dual-OBS hop use RTMP or SRT?**
 
-A: On a reliable wired Gigabit LAN, RTMP over TCP (`listen=1`) is simple and zero-loss; if your capture machine and broadcast machine are connected over lossy Wi-Fi or across sites, switch the internal hop to **SRT** (`mode=listener` / `mode=caller`)[^5] to handle packet recovery better.
+A: On a reliable wired Gigabit LAN, RTMP over TCP (`listen=1`) is a simple starting point; if your capture machine and broadcast machine are connected over lossy Wi-Fi or across sites, switch the internal hop to **SRT** (`mode=listener` / `mode=caller`)[^5] to handle packet recovery better.
 
 ---
 
@@ -233,7 +186,7 @@ Touching any of the above can get a live room suspended instantly. Hence **safe 
 
 ## Footnotes
 
-[^1]: [Render Delay Filter | Official Documentation](https://obsproject.com/kb/render-delay-filter)
+[^1]: [OBS Studio — Video Delay (Async)](https://github.com/obsproject/obs-studio/blob/master/plugins/obs-filters/async-delay-filter.c)
 
 [^2]: [MAX_BUFFERING_TICKS — Artificial Limit to Audio Sync Offset? | OBS 960 ms Audio Buffer Cap Discussion](https://obsproject.com/forum/threads/max_buffering_ticks-artificial-limit-to-audio-sync_offset.54867/)
 

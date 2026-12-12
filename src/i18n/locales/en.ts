@@ -23,6 +23,18 @@ const enMessages = {
   // Homepage
   index: {
     pageTitle: "Gaazeon's Blog — Self-Hosting, Dev Tools & Networking Notes",
+    introduction:
+      "I write about the tools I run at home and the problems I hit in production. These English guides include my OpenWrt routes and a two-machine OBS setup.",
+    readingList: "Start here",
+    networking: {
+      label: "Connect two LANs",
+      slug: "tailscale-site-to-site-openwrt-p2p",
+    },
+    streaming: {
+      label: "Delay an OBS stream",
+      slug: "obs-live-streaming-safe-broadcast-delay-pitfalls",
+    },
+    dividends: { label: "Check IBKR DRIP fees", slug: "ibkr-drip" },
     featuredPosts: "Featured Posts",
     recentPosts: "Recent Posts",
     viewAllPosts: "View All Posts",
