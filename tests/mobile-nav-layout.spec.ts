@@ -88,27 +88,26 @@ test.describe("Mobile navigation layout", () => {
     await page.goto("/en/");
     await page.locator("#menu-btn").tap();
     const panel = page.locator("#menu-panel");
-    const toggle = page.locator("[data-dropdown-toggle]");
+    const language = panel.getByRole("link", { name: "中文" });
     const menu = await panel.boundingBox();
     const items = await page.locator("#menu-items").boundingBox();
-    const footer = await panel.locator(".lang-switcher-mobile").boundingBox();
+    const footer = await panel.locator("#reading-preferences").boundingBox();
     expect(menu!.height).toBeCloseTo(page.viewportSize()!.height, 0);
     expect(items!.width).toBeGreaterThan(menu!.width * 0.8);
     expect(items!.y + items!.height).toBeCloseTo(footer!.y, 0);
     expect(footer!.y + footer!.height).toBeCloseTo(menu!.y + menu!.height, 0);
-    await toggle.tap();
-    const choices = panel.getByRole("menu");
-    await expect(choices).toBeVisible();
-    const theme = await panel.locator("#theme-btn").boundingBox();
-    expect((await choices.boundingBox())!.y).toBeGreaterThanOrEqual(
-      theme!.y + theme!.height
+    await expect(language).toBeInViewport({ ratio: 1 });
+    const theme = panel.locator("#theme-btn");
+    await expect(theme).toBeVisible();
+    const initial = await page.locator("html").getAttribute("data-theme");
+    await theme.tap();
+    await expect(page.locator("html")).not.toHaveAttribute(
+      "data-theme",
+      initial!
     );
-    await toggle.tap();
     await page.setViewportSize({ width: 390, height: 400 });
-    await toggle.tap();
-    await expect(
-      panel.getByRole("menuitem", { name: "简体中文" })
-    ).toBeInViewport({ ratio: 1 });
+    await language.scrollIntoViewIfNeeded();
+    await expect(language).toBeInViewport({ ratio: 1 });
     await expect(page.locator("#menu-close")).toBeInViewport({ ratio: 1 });
     await page.locator("#menu-close").tap();
     await expect(panel).toBeHidden();
