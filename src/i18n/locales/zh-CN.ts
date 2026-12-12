@@ -47,7 +47,7 @@ export default {
     relatedPosts: "相关推荐",
     editPost: "建议修改",
     listTitle: "所有文章",
-    listDescription: "浏览 Gaazeon 博客发布的全部技术文章与教程。",
+    listDescription: "最近发布或更新的文章排在前面。",
   },
 
   // Archives page

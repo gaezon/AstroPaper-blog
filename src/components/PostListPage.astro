@@ -45,8 +45,8 @@ const pageEntries = page.data;
   disableAutoAlternates={disableAutoAlternates}
 >
   <Header />
-  <Main pageTitle={pageTitle} pageDesc={pageDescription}>
-    <ul>
+  <Main {pageTitle} {pageLabel} pageDesc={pageDescription}>
+    <ul class="[&>li:first-child]:pt-0">
       {pageEntries.map(data => (
         <Card {...data} />
       ))}

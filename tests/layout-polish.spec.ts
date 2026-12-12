@@ -5,7 +5,15 @@ const POST_CASES = [
   { locale: "en", path: "/en/posts/self-host-hoarder-replace-cubox/" },
 ];
 
-const ABOUT_LAYOUT_PATHS = [
+const TOP_LEVEL_PATHS = [
+  "/posts/",
+  "/en/posts/",
+  "/tags/",
+  "/en/tags/",
+  "/archives/",
+  "/en/archives/",
+  "/search/",
+  "/en/search/",
   "/about/",
   "/en/about/",
   "/contact/",
@@ -153,22 +161,35 @@ test.describe("layout polish", () => {
     });
   }
 
-  for (const [path, label] of [
-    ["/milestones/", "里程碑"],
-    ["/en/milestones/", "Milestones"],
-  ]) {
-    test(`${path} localizes the milestone breadcrumb`, async ({ page }) => {
-      await page.goto(path);
-      await expect(
-        page.locator('nav[aria-label="breadcrumb"] [aria-current="page"]')
-      ).toHaveText(label);
-    });
-  }
+  test("list headings stay close to the header and group the description with the title", async ({
+    page,
+  }) => {
+    await page.goto("/posts/");
+    for (const width of [375, 900]) {
+      await page.setViewportSize({ width, height: 800 });
+      const gaps = await page.evaluate(() => {
+        const bounds = (selector: string) =>
+          document.querySelector(selector)!.getBoundingClientRect();
+        const title = bounds("main h1");
+        const description = bounds(".page-description");
+        return {
+          top: title.top - bounds("header").bottom,
+          subtitle: description.top - title.bottom,
+          article: bounds("main li h2").top - description.bottom,
+        };
+      });
+      expect(gaps.top).toBeGreaterThan(gaps.subtitle);
+      expect(gaps.top).toBeLessThanOrEqual(gaps.article);
+      expect(gaps.article).toBeLessThanOrEqual(24);
+    }
+  });
 
-  for (const path of ABOUT_LAYOUT_PATHS) {
+  for (const path of TOP_LEVEL_PATHS) {
     test(`${path} renders a single h1 heading`, async ({ page }) => {
       await page.goto(path, { waitUntil: "domcontentloaded" });
       await expect(page.locator("main h1")).toHaveCount(1);
+      await expect(page.locator('nav[aria-label="breadcrumb"]')).toHaveCount(0);
+      await expect(page.locator("main h1")).toBeVisible();
     });
   }
 
@@ -227,10 +248,8 @@ test.describe("shared page styles", () => {
       page,
     }) => {
       await page.goto(base + "privacy/");
-      await expect(
-        page.locator('[aria-label="breadcrumb"] [aria-current="page"]')
-      ).toHaveText(expected);
       const heading = page.locator("main h1");
+      await expect(heading).toHaveText(expected);
       await expect(heading).toHaveCSS("font-family", /Noto Serif SC/);
       await page.goto(base + "tags/");
       const tag = page.locator("main li a").first();
@@ -239,6 +258,21 @@ test.describe("shared page styles", () => {
       await tag.focus();
       expect(await tag.boundingBox()).toEqual(before);
       expect(before!.height).toBeGreaterThanOrEqual(44);
+      const name = (await tag.innerText()).trim();
+      await tag.click();
+      await expect(heading).toHaveText(name);
+      await expect(page.locator("main .page-description")).toHaveCount(0);
+      const parent = page.getByRole("main").getByRole("link", {
+        name: base === "/" ? "所有标签" : "All Tags",
+        exact: true,
+      });
+      await expect(parent).toHaveAttribute("href", base + "tags/");
+      await parent.click();
+      await expect(page).toHaveURL(new URL(base + "tags/", page.url()).href);
+      await page.goto(base + "posts/2/");
+      await expect(page.locator("main h1 + span")).toHaveText(
+        base === "/" ? "第 2 页" : "Page 2"
+      );
       await page.goto(base + "archives/");
       const year = page.locator("main h2").first();
       await expect(year).toHaveText(/^\d{4}$/);

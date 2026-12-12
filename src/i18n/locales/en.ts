@@ -50,8 +50,7 @@ const enMessages = {
     relatedPosts: "Related Posts",
     editPost: "Suggest Changes",
     listTitle: "All Posts",
-    listDescription:
-      "Browse all technical articles and tutorials published on Gaazeon's blog.",
+    listDescription: "New and recently updated posts appear first.",
   },
 
   // Archives page

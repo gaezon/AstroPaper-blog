@@ -1,5 +1,7 @@
 ---
 import type { BlogTagPaginatedPageProps } from "@/types/pagination";
+import IconChevronLeft from "@/assets/icons/IconChevronLeft.svg";
+import LinkButton from "@/components/LinkButton.astro";
 import Main from "@/layouts/Main.astro";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
@@ -9,7 +11,7 @@ import Pagination from "@/components/Pagination.astro";
 import { getCurrentLocale, t } from "@/i18n/utils";
 import { normalizeBlogLocale } from "@/utils/blog-locale";
 import { getTagSwitchOverride } from "@/utils/getTagSwitchOverride";
-import { getLocalizedSiteTitle } from "@/utils/i18n-pages";
+import { getLocalizedPath, getLocalizedSiteTitle } from "@/utils/i18n-pages";
 import { buildBreadcrumbs } from "@/utils/breadcrumbs";
 import { SITE } from "@/config";
 
@@ -52,12 +54,16 @@ const crumbs = buildBreadcrumbs({
   breadcrumbs={crumbs}
 >
   <Header switchOverride={switchOverride} />
-  <Main
-    pageTitle={[`${t(Astro, "tags.title")}:`, `${tagName}`]}
-    tagTransition={tag}
-    pageDesc={pageDescription}
-  >
-    <ul>
+  <Main pageTitle={tagName} tagTransition={tag} {pageLabel}>
+    <LinkButton
+      slot="parent"
+      href={getLocalizedPath(currentLocale, "tags")}
+      class="mb-1 min-h-11 text-sm text-muted-foreground"
+    >
+      <IconChevronLeft aria-hidden="true" class="-ms-1 size-4 rtl:rotate-180" />
+      {t(Astro, "tags.allTags")}
+    </LinkButton>
+    <ul class="[&>li:first-child]:pt-0">
       {pageEntries.map(entry => (
         <Card {...entry} />
       ))}
