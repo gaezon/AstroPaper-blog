@@ -27,6 +27,7 @@ export async function generateHeadingFonts(root: URL, warn: Warn) {
     messages.index.recentPosts,
     messages.post.listTitle,
     messages.post.relatedPosts,
+    messages.comment.title,
     messages.error.notFound.title,
     messages.language.missing.title.replace(
       "{{language}}",

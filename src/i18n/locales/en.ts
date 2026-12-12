@@ -144,8 +144,8 @@ const enMessages = {
 
   // Comments
   comment: {
-    placeholder:
-      "Enter a QQ email to show a QQ avatar, or comment anonymously.",
+    title: "Discussion",
+    placeholder: "Share your thoughts. Anonymous comments are welcome.",
     loadTrigger: "Load comments",
     autoLoadHint: "Or scroll near this section to load automatically",
     loading: "Loading comments...",

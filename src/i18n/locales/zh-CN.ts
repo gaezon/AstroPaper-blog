@@ -139,7 +139,8 @@ export default {
 
   // Comments
   comment: {
-    placeholder: "可输入 QQ 邮箱显示 QQ 头像，也可匿名评论。",
+    title: "留言",
+    placeholder: "写下你的想法，也可以匿名留言。",
     loadTrigger: "点击加载评论",
     autoLoadHint: "或滚动到评论区附近自动加载",
     loading: "正在加载评论...",
