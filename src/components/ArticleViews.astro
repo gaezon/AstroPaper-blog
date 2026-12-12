@@ -13,11 +13,10 @@ const { paths, loading = "eager", size = "sm" } = Astro.props;
 const articlePaths = [...new Set(paths)].slice(0, 2);
 const requestUrl = getUmamiArticleViewsUrl(articlePaths);
 const currentLocale = getCurrentLocale(Astro);
-const viewsLabel =
-  currentLocale === "zh-CN"
-    ? t(Astro, "post.views")
-    : `\u00a0${t(Astro, "post.views")}`;
-const iconClass = size === "lg" ? "size-5 sm:size-[1.375rem]" : "size-5";
+const isChinese = currentLocale === "zh-CN";
+const viewsLabel = isChinese
+  ? t(Astro, "post.views")
+  : `\u00a0${t(Astro, "post.views")}`;
 ---
 
 <span
@@ -25,21 +24,30 @@ const iconClass = size === "lg" ? "size-5 sm:size-[1.375rem]" : "size-5";
   data-request-url={requestUrl}
   data-locale={currentLocale}
   data-loading={loading}
-  class="inline-flex min-h-6 items-center gap-2 opacity-80"
+  class:list={[
+    "inline-flex min-h-6 items-center gap-2",
+    { "opacity-80": !isChinese },
+  ]}
   aria-live="polite"
   aria-atomic="true"
   aria-busy="true"
 >
-  <span aria-hidden="true">|</span>
+  {!isChinese && <span aria-hidden="true">|</span>}
   <span class="inline-flex items-center gap-x-1" data-article-views-content>
-    <IconEye
-      aria-hidden="true"
-      class:list={["inline-block shrink-0", iconClass]}
-    />
+    {!isChinese && (
+      <IconEye
+        aria-hidden="true"
+        class:list={[
+          "inline-block shrink-0 size-5",
+          { "sm:size-[1.375rem]": size === "lg" },
+        ]}
+      />
+    )}
     <!-- prettier-ignore -->
     <span
       class:list={[
-        "inline-flex items-baseline gap-x-0",
+        "inline-flex items-baseline",
+        isChinese ? "gap-x-[0.125em] min-w-[calc(3ch+3.125em)]" : "gap-x-0",
         "text-sm",
         { "sm:text-base": size === "lg" },
       ]}
@@ -47,12 +55,12 @@ const iconClass = size === "lg" ? "size-5 sm:size-[1.375rem]" : "size-5";
     >
       <span
         data-article-views-value
-        class="min-w-[3ch] text-right tabular-nums"
+        class:list={["tabular-nums", { "min-w-[3ch] text-right": !isChinese }]}
       >
         <span
           data-article-views-placeholder
           aria-hidden="true"
-          class="inline-block h-2.5 w-6 rounded-full bg-current opacity-20 motion-safe:animate-pulse"
+          class="inline-block h-2.5 w-[3ch] rounded-full bg-current opacity-20 motion-safe:animate-pulse"
         ></span>
       </span><span>{viewsLabel}</span>
     </span>

@@ -105,12 +105,20 @@ test.describe("Chinese typography", () => {
     );
   });
 
-  test("keeps the update label tight to Chinese dates", async ({ page }) => {
+  test("spaces the Chinese update label and date without changing English dates", async ({
+    page,
+  }) => {
     await page.goto("/posts/");
     await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
-    await expect(page.locator("[data-datetime-text]").first()).toHaveCSS(
-      "column-gap",
-      "0px"
+    const date = page
+      .locator("[data-datetime-text]")
+      .filter({ hasText: "更新于" })
+      .first();
+    await expect(date).toHaveCSS("column-gap", "4px");
+    await expect(date).not.toContainText("：");
+    await expect(date.locator("time")).toHaveText(
+      /^\s*\d{4}年\d{1,2}月\d{1,2}日\s*$/,
+      { useInnerText: true }
     );
 
     await page.goto("/en/posts/");

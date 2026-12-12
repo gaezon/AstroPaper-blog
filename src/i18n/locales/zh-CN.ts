@@ -158,7 +158,7 @@ export default {
     skipToContent: "跳至正文",
     skipTableOfContents: "跳过目录",
     readArticle: "阅读文章：{{title}}",
-    updated: "更新于：",
+    updated: "更新于",
     privacyPolicy: "隐私政策",
     openToc: "打开文章目录",
     closeToc: "关闭目录",

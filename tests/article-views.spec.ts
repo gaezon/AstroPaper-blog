@@ -116,9 +116,7 @@ test.describe("combined bilingual article views", () => {
 
     const articleCard = await scrollToArticleViews(page);
     await expect(articleCard.getByText("691次阅读")).toBeVisible();
-    await expect(
-      articleCard.locator("[data-article-views-content] svg")
-    ).toHaveCSS("width", "20px");
+    await expect(articleCard.locator(".post-meta svg")).toHaveCount(0);
     await expectRequest(requests, [ZH_PATH, EN_PATH]);
   });
 
@@ -215,6 +213,42 @@ test.describe("combined bilingual article views", () => {
     await expectRequest(requests, [ZH_PATH, EN_PATH]);
   });
 
+  test("keeps the date and view count together on a phone and wraps by group", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.addInitScript(() =>
+      localStorage.setItem("preferred-locale", "zh-CN")
+    );
+    await mockArticleViews(page);
+    await page.goto("/");
+    const row = page.locator("#recent-posts .post-meta").first();
+    await row.scrollIntoViewIfNeeded();
+    const views = row.locator("[data-article-views-content]");
+    await expect(views).toHaveText("691次阅读");
+    const date = row.locator("[data-datetime-text]");
+
+    const center = (el: Element) => {
+      const box = el.getBoundingClientRect();
+      return box.y + box.height / 2;
+    };
+    expect(await date.evaluate(center)).toBeCloseTo(
+      await views.evaluate(center),
+      0
+    );
+    await page.setViewportSize({ width: 320, height: 640 });
+    await row
+      .locator("[data-article-views-value]")
+      .evaluate(el => (el.textContent = "1,234,567"));
+    expect(await views.evaluate(center)).toBeGreaterThan(
+      await date.evaluate(center)
+    );
+    await expect(row).not.toContainText("|");
+    expect(await row.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(
+      true
+    );
+  });
+
   test("aligns the Chinese view count and label on one baseline", async ({
     page,
   }) => {
@@ -224,12 +258,26 @@ test.describe("combined bilingual article views", () => {
     await expect(page.getByText("691次阅读")).toBeVisible();
 
     const text = page.locator("[data-article-views-text]");
-    const value = page.locator("[data-article-views-value]");
     const content = page.locator("[data-article-views-content]");
     await expect(text).toHaveCSS("align-items", "baseline");
-    await expect(text).toHaveCSS("column-gap", "0px");
-    await expect(value).toHaveCSS("text-align", "right");
-    await expect(content).toHaveCSS("column-gap", "4px");
+    await expect(text).toHaveCSS("column-gap", "2px");
+    await expect(content.locator("svg")).toHaveCount(0);
+    const date = page.locator("[data-datetime-text]");
+    const bounds = await page
+      .locator("[data-datetime-text] time, [data-article-views-text] > span")
+      .evaluateAll(elements =>
+        elements.map(element => {
+          const box = element.getBoundingClientRect();
+          return [box.top, box.bottom];
+        })
+      );
+    expect(bounds).toHaveLength(3);
+    expect(bounds[1]).toEqual(bounds[0]);
+    expect(bounds[2]).toEqual(bounds[0]);
+    await expect(date).toHaveCSS(
+      "font-family",
+      await text.evaluate(el => getComputedStyle(el).fontFamily)
+    );
   });
 });
 
