@@ -96,6 +96,14 @@ test.describe("Mobile navigation layout", () => {
     expect(items!.width).toBeGreaterThan(menu!.width * 0.8);
     expect(items!.y + items!.height).toBeCloseTo(footer!.y, 0);
     expect(footer!.y + footer!.height).toBeCloseTo(menu!.y + menu!.height, 0);
+    await toggle.tap();
+    const choices = panel.getByRole("menu");
+    await expect(choices).toBeVisible();
+    const theme = await panel.locator("#theme-btn").boundingBox();
+    expect((await choices.boundingBox())!.y).toBeGreaterThanOrEqual(
+      theme!.y + theme!.height
+    );
+    await toggle.tap();
     await page.setViewportSize({ width: 390, height: 400 });
     await toggle.tap();
     await expect(

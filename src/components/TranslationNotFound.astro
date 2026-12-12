@@ -46,13 +46,13 @@ const payloadJson = JSON.stringify({
 <div
   data-translation-missing
   data-default-target={normalizedTargetLocale}
-  class="flex min-h-[80vh] flex-col items-center justify-center px-4 text-center"
+  class="flex flex-col items-center justify-center px-4 text-center"
 >
-  <div class="mb-8 rounded-full bg-accent/10 p-6">
+  <div class="mb-5">
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      width="64"
-      height="64"
+      width="40"
+      height="40"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -68,15 +68,12 @@ const payloadJson = JSON.stringify({
     </svg>
   </div>
 
-  <h1
-    data-missing-title
-    class="mb-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl"
-  >
+  <h1 data-missing-title class="page-heading mb-4 font-heading">
     {tr("language.missing.title", { language: missingLanguageName })}
   </h1>
 
-  <div class="mb-8 max-w-lg space-y-2 text-muted-foreground/80">
-    <p class="text-sm" data-missing-description>
+  <div class="mb-8 max-w-lg text-foreground/75">
+    <p class="text-pretty" data-missing-description>
       {tr("language.missing.description", {
         title: fallbackTitle,
         language: missingLanguageName,
@@ -89,7 +86,7 @@ const payloadJson = JSON.stringify({
       type="button"
       data-back-trigger
       aria-label={tr("language.missing.back")}
-      class="inline-flex items-center justify-center rounded-lg bg-accent px-6 py-3 text-base font-medium text-accent-foreground transition-colors hover:bg-accent/90"
+      class="inline-flex items-center justify-center rounded bg-accent px-6 py-3 text-base font-medium text-accent-foreground transition-colors hover:bg-accent/90"
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -114,7 +111,7 @@ const payloadJson = JSON.stringify({
       aria-label={tr("language.missing.readAvailable", {
         language: availableLanguageName,
       })}
-      class="inline-flex items-center justify-center rounded-lg border border-border bg-background px-6 py-3 text-base font-medium text-foreground transition-colors hover:bg-muted"
+      class="inline-flex items-center justify-center rounded border border-foreground/25 bg-background px-6 py-3 text-base font-medium text-foreground transition-colors hover:bg-muted"
       data-available-link
     >
       {tr("language.missing.readAvailable", {
@@ -123,7 +120,7 @@ const payloadJson = JSON.stringify({
     </a>
   </div>
 
-  <p class="mt-10 text-sm text-muted-foreground">
+  <p class="mt-6 text-sm text-muted-foreground">
     <a
       href={browseAllLink}
       class="font-medium text-accent hover:underline"

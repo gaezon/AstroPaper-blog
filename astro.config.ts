@@ -15,6 +15,7 @@ import { SITE } from "./src/config";
 import vercel from "@astrojs/vercel";
 import rehypeMermaidFast from "./src/utils/rehype-mermaid-fast";
 import rehypeCallouts from "rehype-callouts";
+import rehypeTables from "./src/utils/rehype-tables";
 import rehypeImageSize from "./src/utils/rehype-image-size";
 import { shouldIncludeInSitemap } from "./src/utils/sitemap-filter";
 import { LEGACY_TAG_REDIRECTS } from "./src/config/tag-redirects";
@@ -195,6 +196,7 @@ export default defineConfig({
         // Build-time Mermaid rendering in GitHub Actions only; otherwise this plugin is skipped.
         ...mermaidConfig,
         rehypeCallouts,
+        rehypeTables,
         // Normalize Markdown image priority and fallback rendering attributes
         rehypeImageSize,
       ],

@@ -1,12 +1,16 @@
+/* Search results also use the heading stack outside Tailwind utilities. */
+@theme {
+  --font-heading:
+    "Noto Serif SC", "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC",
+    "STSong", SimSun, Georgia, serif;
+}
+
 /* Register design tokens for Tailwind v4 */
 @theme inline {
   --font-sans:
     -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
     "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC",
     sans-serif;
-  --font-heading:
-    "Noto Serif SC", "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC",
-    "STSong", SimSun, Georgia, serif;
   --font-mono:
     ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
     "Courier New", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC",
@@ -37,8 +41,8 @@
   --background: #212737;
   --foreground: #eaedf3;
   --accent: #ff6b01;
-  --accent-foreground: #ffffff;
+  --accent-foreground: #212737;
   --muted: #343f60;
   --muted-foreground: #afb9ca;
-  --border: #ab4b08;
+  --border: #424c60;
 }

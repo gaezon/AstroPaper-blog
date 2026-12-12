@@ -16,26 +16,26 @@ const { posts } = Astro.props;
   <section
     aria-labelledby="related-posts-heading"
     data-pagefind-ignore
-    class="my-8"
+    class="my-8 px-0"
   >
     <h2
       id="related-posts-heading"
-      class="mb-4 text-xl font-semibold tracking-wide"
+      class="section-heading mb-4 font-heading text-2xl"
     >
       {t(Astro, "post.relatedPosts")}
     </h2>
-    <ul class="space-y-4">
+    <ul class="divide-y divide-border">
       {posts.map(post => {
         const href = getPath(post.id, post.filePath, true, post.data.slug);
         return (
-          <li class="border-s-2 border-border ps-4">
+          <li class="py-4 first:pt-1 last:pb-0">
             <a
               href={href}
-              class="inline-block font-medium text-accent decoration-dashed underline-offset-4 hover:underline focus-visible:no-underline"
+              class="inline-block font-heading text-lg leading-relaxed font-semibold text-balance underline-offset-4 hover:text-accent hover:underline"
             >
               {post.data.title}
             </a>
-            <p class="mt-1 line-clamp-2 text-sm opacity-80">
+            <p class="mt-1 line-clamp-2 text-sm leading-relaxed text-foreground/75">
               {post.data.description}
             </p>
           </li>

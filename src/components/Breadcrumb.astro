@@ -24,6 +24,7 @@ const translationMap: Record<string, string> = {
   about: tr("nav.about"),
   milestones: tr("nav.milestones"),
   contact: tr("ui.contact"),
+  privacy: tr("ui.privacyPolicy"),
   archives: tr("nav.archives"),
   search: tr("nav.search"),
 };
@@ -80,29 +81,34 @@ visibleSegments.forEach((segment, index) => {
 });
 ---
 
-<nav class="mx-auto mt-8 mb-1 w-full max-w-app px-4" aria-label="breadcrumb">
-  <ul class="font-light [&>li]:inline [&>li:not(:last-child)>a]:hover:opacity-100">
+<nav
+  class="mx-auto mt-7 mb-3 w-full max-w-app px-4 text-sm text-muted-foreground"
+  aria-label="breadcrumb"
+>
+  <ul class="flex flex-wrap items-center gap-x-2 [&>li]:flex [&>li]:items-center [&>li]:gap-2">
     <li>
-      <a href={buildHref([])} class="opacity-80">
+      <a href={buildHref([])} class="hover:text-accent">
         {tr("nav.home")}
       </a>
-      <span aria-hidden="true" class="opacity-80">
-        &raquo;
+      <span aria-hidden="true" class="opacity-65">
+        /
       </span>
     </li>
     {breadcrumbItems.map(item =>
       item.isCurrent ? (
         <li>
-          <span class="capitalize opacity-75" aria-current="page">
+          <span class="capitalize text-foreground/80" aria-current="page">
             {item.label}
           </span>
         </li>
       ) : (
         <li>
-          <a href={item.href} class="capitalize opacity-70">
+          <a href={item.href} class="capitalize hover:text-accent">
             {item.label}
           </a>
-          <span aria-hidden="true">&raquo;</span>
+          <span aria-hidden="true" class="opacity-65">
+            /
+          </span>
         </li>
       )
     )}

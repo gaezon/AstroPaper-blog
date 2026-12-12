@@ -26,10 +26,28 @@ export async function generateHeadingFonts(root: URL, warn: Warn) {
     messages.index.featuredPosts,
     messages.index.recentPosts,
     messages.post.listTitle,
+    messages.post.relatedPosts,
+    messages.error.notFound.title,
+    messages.language.missing.title.replace(
+      "{{language}}",
+      messages.language.missing.english
+    ),
+    messages.language.missing.title.replace(
+      "{{language}}",
+      messages.language.missing.chinese
+    ),
     messages.tags.title,
     messages.archives.title,
     messages.search.title,
   ]);
+  // Static information pages share the same title face as post lists.
+  for (const file of globSync("src/pages/**/*.md", { cwd })) {
+    const { data } = parseMarkdownFrontmatter(
+      readFileSync(join(cwd, file), "utf8")
+    );
+    if (typeof data.title === "string") headings.push(data.title);
+  }
+
   for (const file of globSync(`${BLOG_PATH}/**/[^_]*.${POST_GLOB_EXT}`, {
     cwd,
   })) {

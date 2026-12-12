@@ -215,3 +215,52 @@ test.describe("layout polish", () => {
     );
   });
 });
+
+test.describe("shared page styles", () => {
+  test.use({ viewport: { width: 320, height: 780 } });
+
+  for (const [base, expected] of [
+    ["/", "隐私政策"],
+    ["/en/", "Privacy Policy"],
+  ]) {
+    test(`${base} uses localized information page headings and stable tag links`, async ({
+      page,
+    }) => {
+      await page.goto(base + "privacy/");
+      await expect(
+        page.locator('[aria-label="breadcrumb"] [aria-current="page"]')
+      ).toHaveText(expected);
+      const heading = page.locator("main h1");
+      await expect(heading).toHaveCSS("font-family", /Noto Serif SC/);
+      await page.goto(base + "tags/");
+      const tag = page.locator("main li a").first();
+      const before = await tag.boundingBox();
+      await tag.hover();
+      await tag.focus();
+      expect(await tag.boundingBox()).toEqual(before);
+      expect(before!.height).toBeGreaterThanOrEqual(44);
+      await page.goto(base + "archives/");
+      const year = page.locator("main h2").first();
+      await expect(year).toHaveText(/^\d{4}$/);
+      await expect(page.locator("main h3").first()).toBeVisible();
+      await expect(page.locator("main h4").first()).toBeVisible();
+    });
+  }
+
+  test("wide comparison tables scroll independently of the article", async ({
+    page,
+  }) => {
+    await page.goto("/en/posts/ibkr-drip/");
+    const table = page.getByRole("table").first();
+    await expect(table.getByRole("columnheader").first()).toBeVisible();
+    const wrapper = table.locator("..");
+    await wrapper.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect
+      .poll(() => wrapper.evaluate(el => el.scrollLeft))
+      .toBeGreaterThan(0);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth)
+    ).toBeLessThanOrEqual(320);
+  });
+});

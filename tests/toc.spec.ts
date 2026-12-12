@@ -275,3 +275,18 @@ test.describe("post table of contents", () => {
     await expect(page.locator(".toc-side")).toBeVisible();
   });
 });
+
+test("floating controls leave the footer links reachable on narrow screens", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.goto(POST_PATH);
+  await scrollPastArticle(page);
+  const fab = page.locator("#post-fab button");
+  await expect(fab).toBeVisible();
+  const buttonBox = await fab.boundingBox();
+  for (const link of await page.locator("footer a").all()) {
+    const box = await link.boundingBox();
+    expect(box!.x + box!.width).toBeLessThanOrEqual(buttonBox!.x);
+  }
+});
