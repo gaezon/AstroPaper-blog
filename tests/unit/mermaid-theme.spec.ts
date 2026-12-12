@@ -36,7 +36,7 @@ describe("mermaidTheme", () => {
     }
   });
 
-  it("builds classic flat Mermaid config with wrappingWidth 200 for light and dark", () => {
+  it("builds classic flat Mermaid config with compact spacing for light and dark", () => {
     const light = createMermaidConfig("light");
     const dark = createMermaidConfig("dark");
 
@@ -46,7 +46,10 @@ describe("mermaidTheme", () => {
       expect(cfg.flowchart).toEqual({
         look: "classic",
         curve: "basis",
-        wrappingWidth: 200,
+        padding: 10,
+        nodeSpacing: 20,
+        rankSpacing: 36,
+        wrappingWidth: 224,
       });
     }
 

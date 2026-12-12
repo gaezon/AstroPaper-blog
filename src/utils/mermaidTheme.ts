@@ -16,6 +16,9 @@ export interface MermaidThemeVariables {
   primaryBorderColor: string;
   lineColor: string;
   clusterBkg: string;
+  clusterBorder: string;
+  edgeLabelBackground: string;
+  noteBorderColor: string;
   titleColor: string;
   tertiaryColor: string;
   noteBkgColor: string;
@@ -37,14 +40,18 @@ export interface MermaidThemeVariables {
 
 /** Shared font family configuration across all themes */
 export const SHARED_FONT_FAMILY =
-  'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif';
+  '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';
 
 export type MermaidThemeMode = "light" | "dark";
 
 export interface MermaidDiagramConfig {
   theme: "base";
   look: "classic";
+  themeCSS: string;
   flowchart: {
+    padding: number;
+    nodeSpacing: number;
+    rankSpacing: number;
     look: "classic";
     curve: "basis";
     wrappingWidth: number;
@@ -68,23 +75,37 @@ export function createThemeVariables(
 
 /**
  * Creates the full Mermaid initialization config shared by both build-time
- * and client-side pipelines, pinning classic flat look and Mermaid 11-era
- * wrapping width under Mermaid 12.
+ * and client-side pipelines, including the styles embedded in standalone SVG images.
  */
 export function createMermaidConfig(
   theme: MermaidThemeMode
 ): MermaidDiagramConfig {
+  const dark = theme === "dark";
+  const colors = dark ? darkThemeColors : lightThemeColors;
+  const accent = dark ? "#ff9147" : "#006cac";
   return {
     theme: "base",
+    themeCSS: `
+      .node rect.basic { rx: 8px; ry: 8px; }
+      .cluster rect { rx: 12px; ry: 12px; }
+      .cluster-label span, .cluster-label p, .nodeLabel strong { color: ${accent}; font-weight: 600; }
+      .edgeLabel { font-size: 14px; }
+      .milestone rect.basic { fill: none; stroke: none; }
+      .milestone .label div { max-width: 350px !important; }
+      .milestone strong {
+        font: 600 21px/1.7 Georgia, "Songti SC", "Noto Serif CJK SC", serif;
+      }
+    `,
     look: "classic",
     flowchart: {
       look: "classic",
       curve: "basis",
-      wrappingWidth: 200,
+      padding: 10,
+      nodeSpacing: 20,
+      rankSpacing: 36,
+      wrappingWidth: 224,
     },
-    themeVariables: createThemeVariables(
-      theme === "dark" ? darkThemeColors : lightThemeColors
-    ),
+    themeVariables: createThemeVariables(colors),
   };
 }
 
@@ -97,13 +118,16 @@ export const darkThemeColors: Omit<MermaidThemeVariables, "fontFamily"> = {
   secondaryColor: "#343f60",
   primaryTextColor: "#eaedf3",
   secondaryTextColor: "#eaedf3",
-  primaryBorderColor: "#ff6b01",
-  lineColor: "#ff6b01",
-  clusterBkg: "#343f60",
+  primaryBorderColor: "#586379",
+  lineColor: "#9ca9c0",
+  clusterBkg: "#272f40",
+  clusterBorder: "#434e64",
+  edgeLabelBackground: "#212737",
+  noteBorderColor: "#a87551",
   titleColor: "#eaedf3",
   tertiaryColor: "#2d3548",
-  noteBkgColor: "#ff8534",
-  noteTextColor: "#ffffff",
+  noteBkgColor: "#40332e",
+  noteTextColor: "#eaedf3",
   cScale0: "#2d3548",
   cScale1: "#343f60",
   cScale2: "#2d3548",
@@ -123,22 +147,25 @@ export const darkThemeColors: Omit<MermaidThemeVariables, "fontFamily"> = {
  */
 export const lightThemeColors: Omit<MermaidThemeVariables, "fontFamily"> = {
   background: "transparent",
-  primaryColor: "#e6f4fb",
-  secondaryColor: "#f0f7fb",
+  primaryColor: "#faf9f6",
+  secondaryColor: "#edf4f8",
   primaryTextColor: "#282728",
   secondaryTextColor: "#282728",
-  primaryBorderColor: "#006cac",
-  lineColor: "#006cac",
-  clusterBkg: "#f5fafc",
+  primaryBorderColor: "#c9c8c3",
+  lineColor: "#74777c",
+  clusterBkg: "#f4f3ef",
+  clusterBorder: "#e1dfd7",
+  edgeLabelBackground: "#fdfdfd",
+  noteBorderColor: "#9bbcd1",
   titleColor: "#282728",
   tertiaryColor: "#ffffff",
-  noteBkgColor: "#0088cc",
-  noteTextColor: "#ffffff",
-  cScale0: "#e6f4fb",
-  cScale1: "#f0f7fb",
+  noteBkgColor: "#edf4f8",
+  noteTextColor: "#282728",
+  cScale0: "#faf9f6",
+  cScale1: "#edf4f8",
   cScale2: "#ffffff",
-  cScale3: "#e6f4fb",
-  cScale4: "#f0f7fb",
+  cScale3: "#faf9f6",
+  cScale4: "#edf4f8",
   cScale5: "#ffffff",
   cScaleLabel0: "#282728",
   cScaleLabel1: "#282728",
