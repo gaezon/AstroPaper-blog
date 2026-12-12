@@ -1,0 +1,265 @@
+/* Twikoo injects its own stylesheet at runtime. Scope overrides to the public thread. */
+#tcomment .tk-comments {
+  --field-border: color-mix(in srgb, var(--foreground) 24%, var(--background));
+  color: var(--foreground);
+
+  /* Keep avatar previews and interactive avatars, omit the anonymous silhouette. */
+  .tk-submit .tk-avatar:not(.tk-clickable, .tk-has-avatar):has(.tk-icon) {
+    display: none;
+  }
+
+  .tk-submit,
+  .tk-row.actions {
+    margin: 0;
+  }
+
+  .tk-row.actions {
+    margin-top: 0.75rem;
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+  }
+
+  .tk-col,
+  .tk-meta,
+  .tk-input {
+    min-width: 0;
+  }
+
+  .tk-meta-input {
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .tk-meta-input .tk-input {
+    margin: 0;
+    border-bottom: 1px solid var(--field-border);
+  }
+
+  .tk-input-group__prepend,
+  .tk-input__inner {
+    background: transparent;
+    height: 2.625rem;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    border-color: var(--field-border);
+  }
+
+  .tk-input-group__prepend {
+    padding: 0;
+    border: 0;
+  }
+
+  .tk-meta-input .tk-input__inner {
+    border: 0;
+    padding-inline: 0.75rem 0;
+  }
+
+  .tk-textarea__inner {
+    height: auto;
+    min-height: 8rem;
+    padding: 0.75rem 1rem 1.875rem;
+  }
+
+  .tk-input__inner:focus,
+  .tk-meta-input .tk-input:focus-within {
+    border-color: var(--accent);
+  }
+
+  .tk-input__inner::placeholder,
+  .tk-input__count,
+  .tk-submit-action-icon,
+  .tk-comments-no,
+  .tk-time,
+  .tk-extras {
+    color: var(--muted-foreground);
+  }
+
+  .tk-button {
+    min-height: 2.5rem;
+    padding-inline: 1.25rem;
+    font-size: 0.875rem;
+    border-radius: 0.25rem;
+    border-color: var(--field-border);
+    color: var(--foreground);
+    background: var(--background);
+  }
+
+  .tk-button--primary {
+    background: var(--accent);
+    color: var(--accent-foreground);
+    border-color: var(--accent);
+  }
+
+  .tk-preview:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .tk-button.is-disabled {
+    opacity: 1;
+    border-color: var(--border);
+    background: var(--muted);
+    color: var(--muted-foreground);
+  }
+
+  .tk-comments-title {
+    flex-wrap: wrap;
+    margin: 2rem 0 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 1rem;
+    line-height: 1.5;
+    font-weight: 600;
+  }
+
+  .tk-sort-item,
+  .tk-icon.__comments,
+  .tk-action-link {
+    color: var(--muted-foreground);
+    min-height: 2rem;
+    justify-content: center;
+    min-width: 1.5rem;
+  }
+
+  .tk-sort-item {
+    font-size: 0.875rem;
+    font-weight: 400;
+  }
+
+  .tk-icon.__comments {
+    padding: 0.25rem;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .tk-action-icon {
+    color: inherit;
+  }
+
+  .tk-sort-item.__active,
+  .tk-icon.__active,
+  .tk-liked,
+  .tk-disliked,
+  :is(.tk-sort-item, .tk-action-link, .tk-icon.__comments, .tk-nick-link):hover,
+  .tk-expand,
+  .tk-content a {
+    color: var(--accent);
+  }
+
+  :is(button, a, [tabindex]):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .tk-avatar {
+    border-radius: 50%;
+    margin-right: 0.75rem;
+  }
+
+  .tk-avatar-img {
+    color: var(--field-border);
+  }
+
+  .tk-comment {
+    word-break: normal;
+    overflow-wrap: anywhere;
+    margin-top: 0.75rem;
+  }
+
+  .tk-comment + .tk-comment {
+    border-top: 1px solid var(--border);
+    padding-top: 1.25rem;
+    margin-top: 1.25rem;
+  }
+
+  .tk-main > .tk-row {
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .tk-meta {
+    column-gap: 0.625rem;
+  }
+
+  .tk-tag-green,
+  .tk-tag-blue {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    color: var(--accent);
+  }
+
+  .tk-content {
+    margin-top: 0.25rem;
+    line-height: 1.75;
+  }
+
+  .tk-content img {
+    max-width: min(100%, 300px);
+  }
+
+  .tk-comment .tk-submit {
+    margin-top: 1rem;
+  }
+
+  .tk-content blockquote {
+    border-left: 2px solid var(--border);
+    padding-left: 0.75rem;
+    color: var(--muted-foreground);
+  }
+
+  .tk-content pre {
+    background: var(--muted);
+    padding: 0.75rem;
+  }
+
+  .tk-expand:hover {
+    background: var(--muted);
+  }
+
+  @media (width < 48rem) {
+    .tk-meta-input {
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .tk-meta-input .tk-input {
+      width: auto;
+    }
+
+    .tk-input__inner {
+      font-size: 1rem;
+    }
+
+    .tk-button {
+      min-height: 2.75rem;
+      padding-inline: 1rem;
+    }
+
+    .tk-avatar {
+      margin-right: 0.5rem;
+    }
+
+    .tk-comments-container > .tk-comment > .tk-avatar {
+      width: 2rem;
+      height: 2rem;
+    }
+
+    .tk-avatar .tk-avatar-img {
+      height: 100%;
+    }
+
+    .tk-comments-title,
+    .tk-comments-actions {
+      gap: 0.25rem;
+    }
+
+    .tk-comments-sort {
+      margin: 0;
+    }
+  }
+}
+
+#tcomment .tk-footer {
+  color: var(--muted-foreground);
+}

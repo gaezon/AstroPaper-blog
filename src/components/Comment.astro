@@ -1,4 +1,5 @@
 ---
+import "@/styles/components/twikoo.css";
 import { getLangTag, t } from "@/i18n/utils";
 import { TWIKOO_SCRIPT_URL } from "@/config/twikoo";
 import { unifiedCommentPaths } from "@/utils/generated/bilingualMapping";
@@ -38,62 +39,41 @@ scroll-triggered load. dns-prefetch (not preconnect): comments sit at the bottom
 of the page, and browsers drop unused preconnect sockets after ~10s. -->
 <link rel="dns-prefetch" href="https://comment.gaazeon.com" />
 
-<div
-  id="tcomment"
-  data-comment-root="true"
-  data-twikoo-src={TWIKOO_SCRIPT_URL}
-  data-lang-tag={langTag}
-  data-twikoo-placeholder={tr("comment.placeholder")}
-  data-comment-path={commentPath ?? ""}
-  data-comment-loading={tr("comment.loading")}
-  data-comment-error={tr("comment.loadError")}
-  data-twikoo-observer-offset={String(twikooObserverOffset)}
-  class="min-h-[140px]"
+<section
+  aria-labelledby="comments-heading"
+  data-pagefind-ignore
+  class="my-8 px-0"
 >
+  <h2 id="comments-heading" class="section-heading mb-4 font-heading text-2xl">
+    {tr("comment.title")}
+  </h2>
   <div
-    data-comment-trigger-ui
-    class="my-4 flex flex-col items-center gap-2 text-center text-sm text-muted-foreground"
+    id="tcomment"
+    data-comment-root="true"
+    data-twikoo-src={TWIKOO_SCRIPT_URL}
+    data-lang-tag={langTag}
+    data-twikoo-placeholder={tr("comment.placeholder")}
+    data-comment-path={commentPath ?? ""}
+    data-comment-loading={tr("comment.loading")}
+    data-comment-error={tr("comment.loadError")}
+    data-twikoo-observer-offset={String(twikooObserverOffset)}
+    class="min-h-[140px]"
   >
-    <button
-      type="button"
-      data-comment-load-trigger
-      class="min-h-11 rounded border border-foreground/25 bg-background px-4 py-2 text-foreground transition-colors hover:border-accent hover:text-accent"
-      aria-label={commentLoadTriggerLabel}
+    <div
+      data-comment-trigger-ui
+      class="my-4 flex flex-col items-center gap-2 text-center text-sm text-muted-foreground"
     >
-      {commentLoadTriggerLabel}
-    </button>
-    <p>{tr("comment.autoLoadHint")}</p>
+      <button
+        type="button"
+        data-comment-load-trigger
+        class="min-h-11 rounded border border-foreground/25 bg-background px-4 py-2 text-foreground transition-colors hover:border-accent hover:text-accent"
+        aria-label={commentLoadTriggerLabel}
+      >
+        {commentLoadTriggerLabel}
+      </button>
+      <p>{tr("comment.autoLoadHint")}</p>
+    </div>
   </div>
-</div>
+</section>
 
 <script src="@/scripts/comment-loader.ts"></script>
-
-<style>
-  /* Twikoo injects these controls after the article has loaded. */
-  #tcomment :global(.tk-input__inner:focus),
-  #tcomment :global(.tk-preview:hover) {
-    border-color: var(--accent);
-  }
-
-  #tcomment :global(.tk-input__inner::placeholder) {
-    color: var(--muted-foreground);
-  }
-
-  #tcomment :global(.tk-comments-actions .tk-icon),
-  #tcomment :global(.tk-preview:hover) {
-    color: var(--accent);
-  }
-
-  #tcomment :global(.tk-send),
-  #tcomment :global(.tk-comments-search .tk-button--primary) {
-    border-color: var(--accent);
-    background: var(--accent);
-    color: var(--accent-foreground);
-  }
-
-  #tcomment :global(.tk-send.is-disabled) {
-    border-color: var(--border);
-    background: var(--muted);
-    color: var(--muted-foreground);
-  }
-</style>

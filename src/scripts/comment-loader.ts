@@ -19,6 +19,7 @@ export {};
 const COMMENT_ROOT_SELECTOR = "[data-comment-root='true']";
 
 const activeCommentLoaders = new Set<() => void>();
+let twikooStyle: HTMLStyleElement | null = null;
 let twikooScriptPromise: Promise<TwikooGlobal> | null = null;
 
 const ensureTwikooScript = (
@@ -46,6 +47,9 @@ const ensureTwikooScript = (
 
     script.onload = () => {
       if (window.twikoo && typeof window.twikoo.init === "function") {
+        // Twikoo injects its base CSS only when the script runs. Astro swaps
+        // the head on navigation but keeps window.twikoo alive.
+        twikooStyle = document.querySelector("style[data-twikoo]");
         resolve(window.twikoo);
       } else {
         script.remove();
@@ -136,6 +140,10 @@ const setupCommentLoader = (commentsContainer: Element) => {
     ensureTwikooScript(twikooScriptUrl)
       .then(() => {
         if (isDisposed || !commentsContainer.isConnected) return;
+
+        if (twikooStyle && !twikooStyle.isConnected) {
+          document.head.appendChild(twikooStyle);
+        }
 
         const twikooConfig: Record<string, unknown> = {
           envId: "https://comment.gaazeon.com/",

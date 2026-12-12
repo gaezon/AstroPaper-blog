@@ -194,7 +194,7 @@ test.describe("Twikoo lazy-load triggers", () => {
     await expect
       .poll(() => getTwikooInitConfig(page))
       .toMatchObject({
-        placeholder: "可输入 QQ 邮箱显示 QQ 头像，也可匿名评论。",
+        placeholder: "写下你的想法，也可以匿名留言。",
       });
   });
 
@@ -209,8 +209,7 @@ test.describe("Twikoo lazy-load triggers", () => {
     await expect
       .poll(() => getTwikooInitConfig(page))
       .toMatchObject({
-        placeholder:
-          "Enter a QQ email to show a QQ avatar, or comment anonymously.",
+        placeholder: "Share your thoughts. Anonymous comments are welcome.",
       });
   });
 
