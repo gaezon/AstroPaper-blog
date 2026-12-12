@@ -79,7 +79,8 @@ test("Twikoo keeps its base layout after navigating between posts and back", asy
   const second = "/posts/OBS-safe-broadcast-pitfalls/";
   const checkLayout = async (path: string) => {
     await page.waitForURL(url => url.pathname === path);
-    const root = page.locator("#tcomment");
+    // History changes the URL before Astro swaps out the previous article.
+    const root = page.locator(`#tcomment[data-comment-path="${path}"]`);
     await root.scrollIntoViewIfNeeded();
     await expect(root.locator(".tk-meta-input").first()).toHaveCSS(
       "display",
@@ -99,6 +100,10 @@ test("Twikoo keeps its base layout after navigating between posts and back", asy
   await checkLayout(second);
   await page.goBack();
   await page.waitForURL("**/posts/");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    /\/posts\/$/
+  );
   await page.goBack();
   await checkLayout(first);
 });

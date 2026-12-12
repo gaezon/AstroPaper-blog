@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import path from "node:path";
+
 export const DESCENDER_SAFE_LINE_HEIGHT = 1.3;
 export const DESCENDER_SAFE_PADDING_BOTTOM = "4px";
 
@@ -77,67 +80,49 @@ const SITE_LOGO_SVG = {
   },
 };
 
+export const DISPLAY_FONT =
+  "Newsreader, Noto Serif SC, IBM Plex Sans, Noto Sans SC, Noto Sans";
+let illustration;
+
 export function createOgFrame(children) {
+  illustration ??= fs.readFileSync(
+    path.resolve(process.cwd(), "assets/og/notebook.png"),
+    "base64"
+  );
   return {
     type: "div",
     props: {
       style: {
-        background: "#fefbfb",
+        display: "flex",
         width: "100%",
         height: "100%",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
+        background: "#faf8f3",
+        color: OG_INK,
       },
       children: [
         {
           type: "div",
           props: {
             style: {
-              position: "absolute",
-              top: "-1px",
-              right: "-1px",
-              border: "4px solid #000",
-              background: "#ecebeb",
-              opacity: "0.9",
-              borderRadius: "4px",
               display: "flex",
-              justifyContent: "center",
-              margin: "2.5rem",
-              width: "88%",
-              height: "80%",
+              flexDirection: "column",
+              justifyContent: "space-between",
+              position: "absolute",
+              left: 76,
+              top: 64,
+              bottom: 58,
+              width: 656,
             },
+            children,
           },
         },
         {
-          type: "div",
+          type: "img",
           props: {
-            style: {
-              position: "relative",
-              zIndex: 1,
-              border: "4px solid #000",
-              background: "#fefbfb",
-              borderRadius: "4px",
-              display: "flex",
-              justifyContent: "center",
-              margin: "2rem",
-              width: "88%",
-              height: "80%",
-            },
-            children: {
-              type: "div",
-              props: {
-                style: {
-                  display: "flex",
-                  flexDirection: "column",
-                  justifyContent: "space-between",
-                  margin: "20px",
-                  width: "90%",
-                  height: "90%",
-                },
-                children,
-              },
-            },
+            src: "data:image/png;base64," + illustration,
+            width: 426,
+            height: 426,
+            style: { position: "absolute", right: 46, top: 92 },
           },
         },
       ],
@@ -151,10 +136,10 @@ export function createFooter(siteName) {
     props: {
       style: {
         display: "flex",
-        justifyContent: "flex-end",
+        color: OG_ACCENT,
         width: "100%",
         marginBottom: "8px",
-        fontSize: 28,
+        fontSize: 23,
         lineHeight: DESCENDER_SAFE_LINE_HEIGHT,
       },
       children: {
@@ -168,7 +153,7 @@ export function createFooter(siteName) {
             lineHeight: DESCENDER_SAFE_LINE_HEIGHT,
             paddingBottom: DESCENDER_SAFE_PADDING_BOTTOM,
           },
-          children: [SITE_LOGO_SVG, siteName],
+          children: [siteName],
         },
       },
     },

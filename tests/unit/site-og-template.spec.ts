@@ -11,6 +11,7 @@ vi.mock("satori", () => ({
 
 vi.mock("../../src/utils/loadGoogleFont", () => ({
   default: mockLoadGoogleFonts,
+  loadSerifFonts: vi.fn().mockResolvedValue([]),
 }));
 
 import renderSiteOg from "../../src/utils/og-templates/site";
@@ -104,15 +105,15 @@ describe("site OG template", () => {
     expect(texts).toContain("example.com");
 
     const nodes = collectNodes(tree);
-    const shadowLayerIdx = nodes.findIndex(
-      n => n.props?.style?.position === "absolute"
-    );
-    const foregroundLayerIdx = nodes.findIndex(
-      n =>
-        n.props?.style?.position === "relative" && n.props?.style?.zIndex === 1
-    );
-    expect(shadowLayerIdx).toBeGreaterThan(-1);
-    expect(foregroundLayerIdx).toBeGreaterThan(shadowLayerIdx);
+    const artwork = nodes.find(n => n.type === "img");
+    expect(artwork?.props).toMatchObject({
+      src: expect.stringMatching(/^data:image\/png;base64,iVBOR/),
+      width: 426,
+      height: 426,
+    });
+    expect(
+      nodes.find(n => n.props?.style?.fontFamily)?.props?.style?.fontFamily
+    ).toContain("Newsreader");
 
     const footerHostnameSpan = nodes.find(
       n =>

@@ -53,7 +53,6 @@ export async function getLocalizedPostOgStaticPaths(locale: BlogLocale) {
     .map(post => ({
       params: {
         slug: getPath(post.id, post.filePath, false, post.data.slug),
-        image: "index.png",
       },
       props: post,
     }));

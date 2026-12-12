@@ -160,3 +160,28 @@ test.describe("OG text normalization", () => {
     );
   });
 });
+
+for (const [home, post] of [
+  ["/", "/posts/hoarder-app-replace-cubox/"],
+  ["/en/", "/en/posts/self-host-hoarder-replace-cubox/"],
+]) {
+  test(`OG images for ${home} and its articles resolve as 1200 × 630 PNGs`, async ({
+    request,
+  }) => {
+    for (const [path, file] of [
+      [home, "og.png"],
+      [post, "index.png"],
+    ]) {
+      const html = await (await request.get(path)).text();
+      const image = html.match(/property="og:image" content="([^"]+)"/)?.[1];
+      expect(image).toBeTruthy();
+      const url = new URL(image!);
+      expect(url.pathname).toBe(path + file);
+      const response = await request.get(url.pathname);
+      expect(response.status()).toBe(200);
+      expect(response.headers()["content-type"]).toContain("image/png");
+      const png = await response.body();
+      expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+    }
+  });
+}
