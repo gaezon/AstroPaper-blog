@@ -17,6 +17,24 @@ const ABOUT_LAYOUT_PATHS = [
 ];
 
 test.describe("layout polish", () => {
+  test("English punctuation loads only the Latin heading font", async ({
+    page,
+  }) => {
+    await page.goto("/en/about/");
+    const files = await page.evaluate(async () => {
+      await document.fonts.load(
+        '600 24px "Noto Serif SC"',
+        "It’s here — finally…"
+      );
+      return performance
+        .getEntriesByType("resource")
+        .map(entry => new URL(entry.name).pathname)
+        .filter(path => path.endsWith(".woff2"));
+    });
+    expect(files).toHaveLength(1);
+    expect(files[0]).toMatch(/\/latin[.]/);
+  });
+
   test("preloads only the external WOFF2 files used by a mixed title", async ({
     page,
   }) => {

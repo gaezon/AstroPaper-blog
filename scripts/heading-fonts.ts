@@ -1,4 +1,9 @@
 import { globSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import type { AstroIntegration } from "astro";
+import { create } from "fontkitten";
+import { parse, type DefaultTreeAdapterTypes } from "parse5";
 import subsetFont from "subset-font";
 import { parseMarkdownFrontmatter } from "./lib/frontmatter";
 import { BLOG_PATH, POST_GLOB_EXT } from "../src/utils/post-extensions";
@@ -6,7 +11,16 @@ import { headingRanges } from "../src/utils/heading-fonts";
 import zh from "../src/i18n/locales/zh-CN";
 import en from "../src/i18n/locales/en";
 
-export async function generateHeadingFonts() {
+type Warn = (message: string) => void;
+
+function describe(char: string) {
+  const hex = char.codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0");
+  return `${char} (U+${hex})`;
+}
+
+export async function generateHeadingFonts(root: URL, warn: Warn) {
+  const cwd = fileURLToPath(root);
+  const output = join(cwd, "tmp/heading-fonts");
   const headings = [zh, en].flatMap(messages => [
     ...Object.values(messages.nav),
     messages.index.featuredPosts,
@@ -16,8 +30,12 @@ export async function generateHeadingFonts() {
     messages.archives.title,
     messages.search.title,
   ]);
-  for (const file of globSync(`${BLOG_PATH}/**/[^_]*.${POST_GLOB_EXT}`)) {
-    const { data } = parseMarkdownFrontmatter(readFileSync(file, "utf8"));
+  for (const file of globSync(`${BLOG_PATH}/**/[^_]*.${POST_GLOB_EXT}`, {
+    cwd,
+  })) {
+    const { data } = parseMarkdownFrontmatter(
+      readFileSync(join(cwd, file), "utf8")
+    );
     if (data.draft || typeof data.title !== "string") continue;
     headings.push(data.title);
     if (Array.isArray(data.tags)) headings.push(...data.tags);
@@ -26,7 +44,7 @@ export async function generateHeadingFonts() {
   const fontFile =
     "@fontsource/noto-serif-sc/files/noto-serif-sc-chinese-simplified-600-normal.woff2";
   const source = readFileSync(new URL(import.meta.resolve(fontFile)));
-  mkdirSync("tmp/heading-fonts", { recursive: true });
+  mkdirSync(output, { recursive: true });
   // Keep Latin-only pages independent of the larger CJK subset.
   const chars = [...new Set(headings.join("") + " :0123456789")].sort();
   for (const [name, range] of Object.entries(headingRanges)) {
@@ -35,6 +53,76 @@ export async function generateHeadingFonts() {
       targetFormat: "woff2",
       preserveNameIds: [0, 13, 14],
     });
-    writeFileSync(`tmp/heading-fonts/${name}.woff2`, font);
+    const face = create(font);
+    if (face.isCollection) throw new Error("Expected a single heading font");
+    const missing = [...text].filter(
+      char => !face.hasGlyphForCodePoint(char.codePointAt(0)!)
+    );
+    if (missing.length) {
+      warn(
+        `${name}.woff2 缺少以下字形，将使用系统字体回退：${missing.map(describe).join(" ")}`
+      );
+    }
+    writeFileSync(join(output, `${name}.woff2`), font);
   }
+  return new Set(chars);
+}
+
+// Check the rendered text as well as the generator inputs, so a new UI label
+// that bypasses the collection above is reported with a page to inspect.
+export function checkRenderedHeadings(
+  dir: URL,
+  collected: ReadonlySet<string>,
+  warn: Warn
+) {
+  const cwd = fileURLToPath(dir);
+  const missing = new Map<string, string>();
+  function visit(
+    node: DefaultTreeAdapterTypes.Node,
+    page: string,
+    heading = false
+  ) {
+    if ("attrs" in node) {
+      if (["script", "style", "svg"].includes(node.tagName)) return;
+      const classes =
+        node.attrs.find(attr => attr.name === "class")?.value ?? "";
+      if (/(?:^|\s)sr-only(?:\s|$)/.test(classes)) return;
+      heading ||= /(?:^|[\s:])font-heading(?:\s|$)/.test(classes);
+    }
+    if (heading && "value" in node) {
+      for (const char of node.value) {
+        if (!collected.has(char) && !/\s/u.test(char) && !missing.has(char))
+          missing.set(char, page);
+      }
+    }
+    if ("childNodes" in node) {
+      for (const child of node.childNodes) visit(child, page, heading);
+    }
+  }
+  for (const file of globSync("**/*.html", { cwd })) {
+    const html = readFileSync(join(cwd, file), "utf8");
+    if (html.includes("font-heading")) visit(parse(html), file);
+  }
+  for (const [char, page] of missing) {
+    warn(
+      `${page} 使用了未收集的标题字符 ${describe(char)}，请检查 scripts/heading-fonts.ts`
+    );
+  }
+}
+
+export function headingFonts(): AstroIntegration {
+  let collected: ReadonlySet<string>;
+  return {
+    name: "heading-fonts",
+    hooks: {
+      async "astro:config:setup"({ config, logger }) {
+        collected = await generateHeadingFonts(config.root, message =>
+          logger.warn(message)
+        );
+      },
+      "astro:build:generated"({ dir, logger }) {
+        checkRenderedHeadings(dir, collected, message => logger.warn(message));
+      },
+    },
+  };
 }
