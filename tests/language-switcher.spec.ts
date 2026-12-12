@@ -1,173 +1,69 @@
 import { test, expect } from "@playwright/test";
 
-test.describe("Language Switcher View Transitions", () => {
-  test("keeps both language options visible at the desktop breakpoint", async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 640, height: 480 });
-    await page.goto("/en/");
-    const toggle = page.locator("[data-dropdown-toggle]");
-    await expect(toggle).toBeInViewport({ ratio: 1 });
-    await toggle.press("Enter");
-    await expect(toggle).toHaveAttribute("aria-expanded", "true");
-    const center = (el: Element) => {
-      const rect = el.getBoundingClientRect();
-      return rect.left + rect.width / 2;
-    };
-    const triggerCenter = await toggle.evaluate(center);
-    const options = page.locator(".lang-dropdown-item");
-    await expect(options).toHaveCount(2);
-    for (const option of await options.all()) {
-      await expect(option).toBeInViewport({ ratio: 1 });
-      expect(await option.locator(".lang-name").evaluate(center)).toBeCloseTo(
-        triggerCenter,
-        0
-      );
-    }
-    await page.keyboard.press("Tab");
-    await expect(options.first()).toBeFocused();
-    await page.keyboard.press("Escape");
-    await expect(toggle).toBeFocused();
-    await expect(toggle).toHaveAttribute("aria-expanded", "false");
-    await expect(options.first()).toBeHidden();
-  });
-
-  test("should function correctly after view transitions", async ({ page }) => {
-    // Set viewport to desktop to ensure nav menu is visible
-    await page.setViewportSize({ width: 1280, height: 720 });
-
-    // 1. Start at the home page (explicitly English to match Playwright default)
-    await page.goto("/en/");
-
-    // Helper to check switcher functionality
-    const checkSwitcher = async () => {
-      const dropdown = page.locator(".language-switcher-dropdown").first();
-      const button = dropdown.locator("[data-dropdown-toggle]");
-
-      // Ensure it's initially closed
-      await expect(dropdown).toHaveAttribute("data-open", "false");
-
-      // Click to open
-      await button.click();
-      await expect(dropdown).toHaveAttribute("data-open", "true");
-
-      // Click to close
-      await button.click();
-      await expect(dropdown).toHaveAttribute("data-open", "false");
-    };
-
-    // Verify on initial load
-    await checkSwitcher();
-
-    // 2. Navigate to another page (e.g., /en/posts/) to trigger view transition
-    // Use CSS selector with href for robustness
-    await page.locator('nav#nav-menu a[href="/en/posts/"]').click();
-    await page.waitForURL("**/en/posts/");
-
-    // Verify on second page
-    await checkSwitcher();
-
-    // 3. Navigate back to home
-    await page.getByLabel("Home").click();
-    await page.waitForURL("**/en/");
-
-    // Verify again after navigating back
-    await checkSwitcher();
-  });
-
-  test("should clean up event listeners correctly", async ({ page }) => {
-    // Set viewport to desktop
-    await page.setViewportSize({ width: 1280, height: 720 });
-
-    // This test attempts to detect duplicate listeners by checking toggle behavior
-    // If listeners are duplicated, a single click might toggle ON then OFF immediately
-
-    await page.goto("/en/");
-
-    // Navigate back and forth a few times to potentially accumulate listeners if cleanup is broken
-    for (let i = 0; i < 3; i++) {
-      await page.locator('nav#nav-menu a[href="/en/posts/"]').click();
-      await page.waitForURL("**/en/posts/");
-      await page.getByLabel("Home").click();
-      await page.waitForURL("**/en/");
-    }
-
-    const dropdown = page.locator(".language-switcher-dropdown").first();
-    const button = dropdown.locator("[data-dropdown-toggle]");
-
-    // Ensure it's closed
-    await expect(dropdown).toHaveAttribute("data-open", "false");
-
-    // Verify exact number of listeners using CDPSession (Chrome DevTools Protocol)
-    // This is more robust than checking toggle behavior
-    const client = await page.context().newCDPSession(page);
-
-    // Get the button's objectId
-    // 1. Get document root
-    const {
-      root: { nodeId: documentNodeId },
-    } = await client.send("DOM.getDocument");
-
-    // 2. Query for the button
-    const { nodeId: buttonNodeId } = await client.send("DOM.querySelector", {
-      nodeId: documentNodeId,
-      selector: ".language-switcher-dropdown [data-dropdown-toggle]",
+test.describe("One-click language switcher", () => {
+  for (const [path, label, locale, target] of [
+    ["/posts/", "English", "en", "/en/posts/"],
+    ["/en/posts/", "中文", "zh-CN", "/posts/"],
+  ]) {
+    test(`desktop order and keyboard switch from ${path}`, async ({ page }) => {
+      await page.setViewportSize({ width: 640, height: 480 });
+      await page.goto(path);
+      const nav = page.locator("#nav-menu");
+      const links = nav.locator("#menu-items a");
+      expect(
+        await links.evaluateAll(items =>
+          items.map(el => el.getAttribute("href")?.replace(/^\/en\//, "/"))
+        )
+      ).toEqual(["/posts/", "/tags/", "/archives/", "/about/", "/milestones/"]);
+      const link = nav.getByRole("link", { name: label, exact: true });
+      await expect(link).toHaveAttribute("hreflang", locale);
+      await expect(link).toHaveAttribute("lang", locale);
+      await expect(link).toBeInViewport({ ratio: 1 });
+      await nav.locator('a[href$="/search/"]').focus();
+      await page.keyboard.press("Tab");
+      await expect(nav.locator("#theme-btn")).toBeFocused();
+      await page.keyboard.press("Tab");
+      await expect(link).toBeFocused();
+      await page.keyboard.press("Enter");
+      await page.waitForURL(url => url.pathname === target);
+      expect(
+        await page.evaluate(() => localStorage.getItem("preferred-locale"))
+      ).toBe(locale);
     });
+  }
 
-    // 3. Resolve node to object to get objectId
-    const { object } = await client.send("DOM.resolveNode", {
-      nodeId: buttonNodeId,
-    });
-
-    if (!object.objectId) {
-      throw new Error("Failed to resolve button objectId");
-    }
-
-    // 4. Get event listeners
-    const { listeners } = await client.send("DOMDebugger.getEventListeners", {
-      objectId: object.objectId,
-    });
-
-    // Filter for 'click' listeners
-    const clickListeners = listeners.filter(
-      (l: { type: string }) => l.type === "click"
-    );
-
-    // We expect exactly 1 click listener (the toggle handler)
-    // Note: Astro or other scripts might attach listeners, but our component attaches exactly one.
-    // If accumulation is happening, this number would be > 1 (likely 4 or more after 3 navigations)
-    expect(clickListeners.length).toBe(1);
-
-    // Click ONCE to verify functional correctness as well
-    await button.click();
-    await expect(dropdown).toHaveAttribute("data-open", "true");
-  });
-});
-
-test.describe("Language Switcher Accessibility", () => {
-  test("button accessible name should contain visible language label (zh-CN)", async ({
-    page,
-  }) => {
-    await page.goto("/posts/");
-
-    const button = page
-      .locator(".language-switcher-dropdown [data-dropdown-toggle]")
-      .first();
-
-    await expect(button).toHaveAccessibleName(/中文.*选择语言/u);
-  });
-
-  test("button accessible name should contain visible language label (en)", async ({
+  test("keeps the target current across view transitions and hash changes", async ({
     page,
   }) => {
     await page.goto("/en/");
-
-    const button = page
-      .locator(".language-switcher-dropdown [data-dropdown-toggle]")
-      .first();
-
-    await expect(button).toHaveAccessibleName(/English.*Select Language/);
+    await page.locator('#menu-items a[href="/en/posts/"]').click();
+    const link = page.locator("header a[data-locale]");
+    await expect(link).toHaveAttribute("href", "/posts/");
+    await page.evaluate(() => history.replaceState(null, "", "?q=test#notes"));
+    await link.click();
+    await expect(page).toHaveURL(/\/posts\/\?q=test#notes$/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
   });
+
+  for (const [path, target] of [
+    ["/posts/2/", "/en/posts/2/"],
+    ["/posts/3/", "/en/posts/"],
+    [
+      "/posts/hoarder-app-replace-cubox/",
+      "/en/posts/self-host-hoarder-replace-cubox/",
+    ],
+    [
+      "/en/translation-not-found/?target=en&path=%2Fposts%2Fupgrade-astropaper-git%2F",
+      "/posts/upgrade-astropaper-git/",
+    ],
+  ]) {
+    test(`switches directly from ${path}`, async ({ page }) => {
+      await page.goto(path);
+      await page.locator("header a[data-locale]").click();
+      await page.waitForURL(url => url.pathname === target && !url.search);
+      await expect(page.locator("main h1")).toBeVisible();
+    });
+  }
 });
 
 test.describe("Translation Missing Page Localization", () => {
@@ -209,44 +105,24 @@ test.describe("Language Switcher Mobile Navigation", () => {
     hasTouch: true,
   });
 
-  test("mobile menu language link should navigate before focusout closes dropdown", async ({
-    page,
-  }) => {
-    await page.addInitScript(() => {
-      window.localStorage.setItem("preferred-locale", "zh-CN");
+  for (const [path, label, target] of [
+    ["/posts/", "English", "/en/posts/"],
+    ["/en/posts/", "中文", "/posts/"],
+  ]) {
+    test(`switches directly by touch from ${path}`, async ({ page }) => {
+      await page.goto(path);
+      await page.locator("#menu-btn").tap();
+      await page
+        .locator("#nav-menu")
+        .getByRole("link", { name: label, exact: true })
+        .tap();
+      await page.waitForURL(url => url.pathname === target);
     });
-    await page.goto("/");
+  }
 
-    await page.getByRole("button", { name: "菜单" }).click();
-
-    const dropdown = page.locator(".lang-switcher-mobile");
-    await dropdown.getByRole("button", { name: /中文.*选择语言/u }).click();
-
-    const englishLink = dropdown.getByRole("menuitem", { name: "English" });
-    await expect(englishLink).toHaveAttribute("href", "/en/");
-
-    await Promise.all([page.waitForURL("**/en/"), englishLink.tap()]);
-  });
-});
-
-test.describe("Language Switcher Mobile Click", () => {
-  test.use({ viewport: { width: 390, height: 844 } });
-
-  test("navigate with click on mobile viewport", async ({ page }) => {
-    await page.goto("/en/");
-
-    await page.locator("#menu-btn").click();
-
-    const dropdown = page.locator(".lang-switcher-mobile");
-    await dropdown
-      .getByRole("button", { name: /English.*Select Language/u })
-      .click();
-
-    const zhLink = dropdown.getByRole("menuitem", { name: "简体中文" });
-    await expect(zhLink).toHaveAttribute("href", "/");
-    await Promise.all([
-      page.waitForURL((url: URL) => url.pathname === "/" && !url.hash),
-      zhLink.click(),
-    ]);
+  test("search is available without opening the menu", async ({ page }) => {
+    await page.goto("/posts/");
+    await page.getByRole("link", { name: "搜索", exact: true }).tap();
+    await page.waitForURL("**/search/");
   });
 });

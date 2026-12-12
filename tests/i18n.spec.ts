@@ -51,9 +51,7 @@ test.describe("i18n regressions", () => {
     page,
   }) => {
     await page.goto("/en/search/?q=astro");
-    const dropdown = page.locator(".language-switcher-dropdown").first();
-    await dropdown.locator("button").click();
-    const zhLink = dropdown.locator('a[hreflang="zh-CN"]').first();
+    const zhLink = page.locator('header a[hreflang="zh-CN"]').first();
     const href = await zhLink.getAttribute("href");
     expect(href).toContain("?q=astro");
   });
@@ -73,10 +71,7 @@ test.describe("i18n regressions", () => {
   }) => {
     await page.goto("/tags/自托管/");
 
-    const dropdown = page.locator(".language-switcher-dropdown").first();
-    await dropdown.locator("button").click();
-
-    const enLink = dropdown.locator('a[hreflang="en"]').first();
+    const enLink = page.locator('header a[hreflang="en"]').first();
     await expect(enLink).toHaveAttribute("href", "/en/tags/self-hosting/");
 
     const alternateHref = await page.evaluate(
@@ -94,10 +89,7 @@ test.describe("i18n regressions", () => {
   }) => {
     await page.goto("/tags/ai/");
 
-    const dropdown = page.locator(".language-switcher-dropdown").first();
-    await dropdown.locator("button").click();
-
-    const enLink = dropdown.locator('a[hreflang="en"]').first();
+    const enLink = page.locator('header a[hreflang="en"]').first();
     await expect(enLink).toHaveAttribute("href", "/en/tags/ai/");
 
     const alternateHref = await page.evaluate(
@@ -115,10 +107,7 @@ test.describe("i18n regressions", () => {
   }) => {
     await page.goto("/tags/开发/");
 
-    const dropdown = page.locator(".language-switcher-dropdown").first();
-    await dropdown.locator("button").click();
-
-    const enLink = dropdown.locator('a[hreflang="en"]').first();
+    const enLink = page.locator('header a[hreflang="en"]').first();
     await expect(enLink).toHaveAttribute("href", "/en/tags/");
 
     const alternateHref = await page.evaluate(
@@ -136,10 +125,7 @@ test.describe("i18n regressions", () => {
   }) => {
     await page.goto("/en/tags/self-hosting/");
 
-    const dropdown = page.locator(".language-switcher-dropdown").first();
-    await dropdown.locator("button").click();
-
-    const zhLink = dropdown.locator('a[hreflang="zh-CN"]').first();
+    const zhLink = page.locator('header a[hreflang="zh-CN"]').first();
     const href = await zhLink.getAttribute("href");
     expect(href).toMatch(
       /\/tags\/%E8%87%AA%E6%89%98%E7%AE%A1\/|\/tags\/自托管\//
@@ -162,10 +148,7 @@ test.describe("i18n regressions", () => {
   }) => {
     await page.goto("/en/tags/productivity/");
 
-    const dropdown = page.locator(".language-switcher-dropdown").first();
-    await dropdown.locator("button").click();
-
-    const zhLink = dropdown.locator('a[hreflang="zh-CN"]').first();
+    const zhLink = page.locator('header a[hreflang="zh-CN"]').first();
     const href = await zhLink.getAttribute("href");
     expect(href).toMatch(
       /\/tags\/%E6%95%88%E7%8E%87%E5%B7%A5%E5%85%B7\/|\/tags\/效率工具\//

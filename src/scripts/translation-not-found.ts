@@ -108,15 +108,13 @@ function initTranslationNotFound() {
   }
 
   document
-    .querySelectorAll<HTMLAnchorElement>(
-      ".language-switcher-dropdown a[data-locale]"
-    )
+    .querySelectorAll<HTMLAnchorElement>("header a[data-locale]")
     .forEach(link => {
       link.href =
         link.dataset.locale === targetLocale
           ? `${window.location.pathname}${window.location.search}`
           : currentPath;
-      link.dataset.baseHref = link.href;
+      delete link.dataset.baseHref;
     });
 }
 

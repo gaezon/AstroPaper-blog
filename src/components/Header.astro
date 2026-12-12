@@ -2,10 +2,8 @@
 import IconX from "@/assets/icons/IconX.svg";
 import IconMoon from "@/assets/icons/IconMoon.svg";
 import IconSearch from "@/assets/icons/IconSearch.svg";
-import IconArchive from "@/assets/icons/IconArchive.svg";
 import IconSunHigh from "@/assets/icons/IconSunHigh.svg";
 import IconMenuDeep from "@/assets/icons/IconMenuDeep.svg";
-import LinkButton from "./LinkButton.astro";
 import { SITE } from "@/config";
 import logoUrl from "@/assets/dummy-logo.svg?url";
 import { SUPPORTED_LOCALES } from "@/i18n/config";
@@ -36,6 +34,14 @@ const isActive = (path: string) => activeSegment === firstSegment(path);
 const localeUrl = (path: string) => getLocalizedPath(currentLocale, path);
 const tr = (key: string, params?: Record<string, string | number>) =>
   t(Astro, key, params);
+const sections = [
+  "posts",
+  "tags",
+  ...(SITE.showArchives ? ["archives"] : []),
+  "about",
+  "milestones",
+];
+const searchLabel = tr("nav.search");
 ---
 
 <header>
@@ -69,10 +75,20 @@ const tr = (key: string, params?: Record<string, string | number>) =>
             class="h-auto w-[45px] sm:w-[50px]"
           />
         </a>
+        <a
+          class:list={[
+            "ms-auto flex size-11 items-center justify-center hover:text-accent sm:hidden",
+            { "text-accent": isActive("/search") },
+          ]}
+          href={localeUrl("/search")}
+          aria-label={searchLabel}
+        >
+          <IconSearch aria-hidden="true" />
+        </a>
         <button
           id="menu-btn"
           type="button"
-          class="rounded-md p-2 sm:hidden"
+          class="-me-2 flex size-11 items-center justify-center hover:text-accent sm:hidden"
           aria-label={tr("ui.menu")}
           aria-expanded="false"
           aria-controls="nav-menu"
@@ -108,100 +124,57 @@ const tr = (key: string, params?: Record<string, string | number>) =>
           </div>
           <ul
             id="menu-items"
-            class="grid w-full grid-cols-2 max-sm:font-heading sm:flex sm:w-auto sm:gap-x-5 sm:[&>li>a]:block sm:[&>li>a]:px-2 sm:[&>li>a]:py-1 sm:[&>li>a]:font-medium [&>li>a]:hover:text-accent"
+            class="grid w-full max-sm:font-heading sm:flex sm:w-auto sm:gap-x-3 md:gap-x-6"
           >
-            <li class="col-span-2">
-              <a
-                href={localeUrl("/posts")}
-                class:list={{ "active-nav": isActive("/posts") }}
-              >
-                {tr("nav.blog")}
-              </a>
-            </li>
-            <li class="col-span-2">
-              <a
-                href={localeUrl("/tags")}
-                class:list={{ "active-nav": isActive("/tags") }}
-              >
-                {tr("nav.tags")}
-              </a>
-            </li>
-            <li class="col-span-2">
-              <a
-                href={localeUrl("/about")}
-                class:list={{ "active-nav": isActive("/about") }}
-              >
-                {tr("nav.about")}
-              </a>
-            </li>
-            <li class="col-span-2">
-              <a
-                href={localeUrl("/milestones")}
-                class:list={{ "active-nav": isActive("/milestones") }}
-              >
-                {tr("nav.milestones")}
-              </a>
-            </li>
-            {SITE.showArchives && (
-              <li class="col-span-2">
-                <LinkButton
-                  href={localeUrl("/archives")}
+            {sections.map(section => (
+              <li>
+                <a
+                  href={localeUrl(section)}
                   class:list={[
-                    "flex justify-center p-3 sm:p-1",
-                    {
-                      "active-nav [&>svg]:stroke-accent": isActive("/archives"),
-                    },
+                    "flex items-center font-medium hover:text-accent sm:min-h-11",
+                    { "active-nav": isActive(section) },
                   ]}
-                  aria-label={tr("nav.archives")}
-                  title={tr("nav.archives")}
                 >
-                  <IconArchive
-                    class="hidden sm:inline-block"
-                    aria-hidden="true"
-                  />
-                  <span class="sm:sr-only">{tr("nav.archives")}</span>
-                </LinkButton>
+                  {tr(section === "posts" ? "nav.blog" : `nav.${section}`)}
+                </a>
               </li>
-            )}
-            <li class="col-span-1 flex items-center justify-center">
-              <LinkButton
-                href={localeUrl("/search")}
-                class:list={[
-                  "flex p-3 sm:p-1",
-                  { "[&>svg]:stroke-accent": isActive("/search") },
-                ]}
-                aria-label={tr("nav.search")}
-                title={tr("nav.search")}
-              >
-                <IconSearch aria-hidden="true" />
-                <span class="sr-only">{tr("nav.search")}</span>
-              </LinkButton>
-            </li>
-            {SITE.lightAndDarkMode && (
-              <li class="col-span-1 flex items-center justify-center">
-                <button
-                  id="theme-btn"
-                  class="relative size-12 p-4 sm:size-8 hover:[&>svg]:stroke-accent"
-                  title={tr("theme.toggle")}
-                  aria-label={tr("theme.toggle")}
-                  aria-live="polite"
-                  data-label-light={tr("theme.switchToLight")}
-                  data-label-dark={tr("theme.switchToDark")}
-                >
-                  <IconMoon
-                    class="absolute top-[50%] left-[50%] -translate-[50%] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90"
-                    aria-hidden="true"
-                  />
-                  <IconSunHigh
-                    class="absolute top-[50%] left-[50%] -translate-[50%] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0"
-                    aria-hidden="true"
-                  />
-                  <span class="sr-only">{tr("theme.toggle")}</span>
-                </button>
-              </li>
-            )}
+            ))}
           </ul>
-          <div class="lang-switcher-mobile w-full border-t border-foreground/15 pt-3 pb-12 sm:ms-4 sm:flex sm:w-auto sm:items-center sm:border-0 sm:py-0">
+          <a
+            href={localeUrl("/search")}
+            aria-label={searchLabel}
+            title={searchLabel}
+            class:list={[
+              "hidden size-11 items-center justify-center hover:text-accent sm:ms-3 sm:flex md:ms-5",
+              { "text-accent": isActive("/search") },
+            ]}
+          >
+            <IconSearch aria-hidden="true" />
+          </a>
+          <div
+            id="reading-preferences"
+            class="flex items-center justify-between gap-3 py-5 sm:ms-2 sm:gap-2 sm:py-0 sm:before:me-1 sm:before:h-5 sm:before:w-px sm:before:bg-foreground/20"
+          >
+            {SITE.lightAndDarkMode && (
+              <button
+                id="theme-btn"
+                class="flex min-h-11 min-w-11 items-center gap-2 hover:text-accent sm:justify-center"
+                title={tr("theme.toggle")}
+                aria-label={tr("theme.toggle")}
+                aria-live="polite"
+                data-label-light={tr("theme.switchToLight")}
+                data-label-dark={tr("theme.switchToDark")}
+              >
+                <IconMoon class="dark:hidden" aria-hidden="true" />
+                <IconSunHigh class="hidden dark:block" aria-hidden="true" />
+                <span class="sm:hidden">
+                  <span class="dark:hidden">{tr("theme.switchToDark")}</span>
+                  <span class="hidden dark:inline">
+                    {tr("theme.switchToLight")}
+                  </span>
+                </span>
+              </button>
+            )}
             <LanguageSwitcher override={switchOverride} />
           </div>
         </div>
@@ -231,13 +204,13 @@ const tr = (key: string, params?: Record<string, string | number>) =>
       font-size: clamp(1.5rem, min(8vw, 4dvh), 2.5rem);
     }
 
-    #menu-items > li.col-span-2 {
+    #menu-items > li {
       display: flex;
       border-bottom: 1px solid
         color-mix(in srgb, var(--foreground) 15%, var(--background));
     }
 
-    #menu-items > li.col-span-2 > :global(a) {
+    #menu-items > li > a {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -247,19 +220,15 @@ const tr = (key: string, params?: Record<string, string | number>) =>
       line-height: 1.4;
     }
 
-    #menu-items > li.col-span-2 > :global(a.active-nav) {
+    #menu-items > li > a.active-nav {
       color: var(--accent);
       text-decoration: none;
     }
 
-    #menu-items > li.col-span-2 > :global(a)::after {
+    #menu-items > li > a::after {
       content: "→" / "";
       color: var(--accent);
       font: 1.5rem/1 sans-serif;
-    }
-
-    #menu-items > li.col-span-1 {
-      font-size: 1rem;
     }
   }
 </style>

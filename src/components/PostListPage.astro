@@ -8,7 +8,11 @@ import Card from "@/components/Card.astro";
 import Pagination from "@/components/Pagination.astro";
 import { getCurrentLocale, t } from "@/i18n/utils";
 import { normalizeBlogLocale } from "@/utils/blog-locale";
-import { getBlogPosts, getLocalizedSiteTitle } from "@/utils/i18n-pages";
+import {
+  getBlogPosts,
+  getLocalizedPath,
+  getLocalizedSiteTitle,
+} from "@/utils/i18n-pages";
 import { SITE } from "@/config";
 
 type Props = BlogPaginatedPageProps;
@@ -44,7 +48,16 @@ const pageEntries = page.data;
   description={metaDescription}
   disableAutoAlternates={disableAutoAlternates}
 >
-  <Header />
+  <Header
+    switchOverride={{
+      [otherLocale]: getLocalizedPath(
+        otherLocale,
+        page.currentPage > 1 && !disableAutoAlternates
+          ? `posts/${page.currentPage}`
+          : "posts"
+      ),
+    }}
+  />
   <Main {pageTitle} {pageLabel} pageDesc={pageDescription}>
     <ul class="[&>li:first-child]:pt-0">
       {pageEntries.map(data => (

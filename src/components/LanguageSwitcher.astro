@@ -1,15 +1,27 @@
 ---
-import Dropdown from "./LanguageSwitcher/Dropdown.astro";
+import { getCurrentLocale, getLocaleSwitchUrl } from "@/i18n/utils";
+import { getLocaleProfile } from "@/i18n/config";
 
-const { class: className = "", override } = Astro.props;
+interface Props {
+  override?: Record<string, string | undefined>;
+}
+
+const target = getCurrentLocale(Astro) === "en" ? "zh-CN" : "en";
+const profile = getLocaleProfile(target);
+const href =
+  Astro.props.override?.[target] ?? getLocaleSwitchUrl(Astro, target);
 ---
 
-<Dropdown class={className} override={override} />
+<a
+  class="inline-flex min-h-11 items-center justify-center font-medium hover:text-accent sm:min-w-14"
+  href={href}
+  data-base-href={href}
+  data-locale={target}
+  lang={profile.langTag}
+  hreflang={profile.langTag}
+  data-astro-reload
+>
+  {profile.label || profile.name}
+</a>
 
-<script>
-  import { initLanguageSwitcher } from "./LanguageSwitcher/client";
-
-  // Initialize on load and setup view transitions
-  initLanguageSwitcher();
-  document.addEventListener("astro:after-swap", initLanguageSwitcher);
-</script>
+<script src="@/scripts/language-switcher.ts"></script>

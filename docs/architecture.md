@@ -40,7 +40,7 @@
 
 [`astro.config.ts`](../astro.config.ts) 使用静态输出和 Vercel adapter。文章与站点 OG 路由在构建阶段生成图片，Pagefind 索引在 Astro 构建后写入 `.vercel/output/static/`。
 
-[`Layout.astro`](../src/layouts/Layout.astro) 负责全站元数据和 ClientRouter。主题保留最小的首次绘制内联脚本，后续行为交给浏览器模块；修改交互时考虑首次加载和页面切换后的初始化。现有语言下拉框有就近放置的 `src/components/LanguageSwitcher/client.ts`，保留其组织方式；新增需要打包的浏览器模块放在 `src/scripts/`。
+[`Layout.astro`](../src/layouts/Layout.astro) 负责全站元数据和 ClientRouter。主题保留最小的首次绘制内联脚本，后续行为交给浏览器模块；修改交互时考虑首次加载和页面切换后的初始化。语言链接由 `src/scripts/language-switcher.ts` 处理，新增需要打包的浏览器模块放在 `src/scripts/`。
 
 Mermaid 在 GitHub Actions 中构建为 SVG 图片；其他环境使用浏览器回退，详见 [渲染说明](mermaid-rendering.md)。Markdown 转换由 [`astro.config.ts`](../astro.config.ts) 管理，详见 [插件说明](remark-plugins.md)。
 
