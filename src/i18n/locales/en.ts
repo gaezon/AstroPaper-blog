@@ -6,7 +6,7 @@ const enMessages = {
   site: {
     title: "Gaazeon's Blog",
     description:
-      "Gaazeon's personal blog: first-hand notes on software development, self-hosted services, developer tools, and networking — including the mistakes made along the way.",
+      "Gaazeon's personal blog about code, books, and everyday life. Notes on things I've tried and questions I'm still thinking about.",
   },
 
   // Navigation related
@@ -22,9 +22,9 @@ const enMessages = {
 
   // Homepage
   index: {
-    pageTitle: "Gaazeon's Blog — Self-Hosting, Dev Tools & Networking Notes",
+    pageTitle: "Gaazeon's Blog — Notes on Code and Everyday Life",
     introduction:
-      "I write about the tools I run at home and the problems I hit in production. These English guides include my OpenWrt routes and a two-machine OBS setup.",
+      "I write to think things through. Here you'll find notes on tools I tinker with, small moments from everyday life, and questions that stay with me after I close a book.",
     readingList: "Start here",
     networking: {
       label: "Connect two LANs",
