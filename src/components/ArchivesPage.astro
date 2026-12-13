@@ -4,8 +4,9 @@ import Main from "@/layouts/Main.astro";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
-import Card from "@/components/Card.astro";
-import getPostsByGroupCondition from "@/utils/getPostsByGroupCondition";
+import { SITE } from "@/config";
+import { getPath } from "@/utils/getPath";
+import { toTransitionName } from "@/utils/toTransitionName";
 import { getCurrentLocale, t } from "@/i18n/utils";
 import { normalizeBlogLocale } from "@/utils/blog-locale";
 import { getLocalizedSiteTitle } from "@/utils/i18n-pages";
@@ -24,77 +25,71 @@ const layoutTitle = `${pageTitle} | ${getLocalizedSiteTitle(currentLocale)}`;
 const postCount = (count: number) =>
   t(Astro, count === 1 ? "archives.onePost" : "archives.manyPosts", { count });
 
-const monthKeys = [
-  "january",
-  "february",
-  "march",
-  "april",
-  "may",
-  "june",
-  "july",
-  "august",
-  "september",
-  "october",
-  "november",
-  "december",
-];
-
-const months = monthKeys.map(key => t(Astro, `datetime.months.${key}`));
+const entries = posts
+  .map(({ id, filePath, data }) => {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: data.timezone || SITE.timezone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).formatToParts(data.pubDatetime);
+    const part = (key: "year" | "month" | "day") =>
+      parts.find(({ type }) => type === key)!.value;
+    return {
+      id,
+      title: data.title,
+      href: getPath(id, filePath, true, data.slug),
+      year: part("year"),
+      monthDay: `${part("month")}.${part("day")}`,
+      published: data.pubDatetime,
+    };
+  })
+  .sort((a, b) => b.published.getTime() - a.published.getTime());
+const years = Map.groupBy(entries, entry => entry.year);
 ---
 
-<Layout title={layoutTitle} description={pageDescription}>
+<Layout
+  title={layoutTitle}
+  description={pageDescription}
+  preloadHeading={pageTitle}
+>
   <Header />
-  <Main pageTitle={pageTitle} pageDesc={pageDescription}>
-    {Object.entries(
-      getPostsByGroupCondition(posts, post =>
-        post.data.pubDatetime.getFullYear()
-      )
-    )
-      .sort(([yearA], [yearB]) => Number(yearB) - Number(yearA))
-      .map(([year, yearGroup], index) => (
-        <div class:list={[{ "mt-8": index > 0 }]}>
-          <div class="flex items-center justify-between border-b border-foreground/20 pb-3">
-            <h2 class="section-heading font-heading text-3xl">{year}</h2>
-            <span class="text-sm text-muted-foreground tabular-nums">
-              {postCount(yearGroup.length)}
-            </span>
-          </div>
-          {Object.entries(
-            getPostsByGroupCondition(
-              yearGroup,
-              post => post.data.pubDatetime.getMonth() + 1
-            )
-          )
-            .sort(([monthA], [monthB]) => Number(monthB) - Number(monthA))
-            .map(([month, monthGroup]) => (
-              <div class="border-b border-border last:border-0 sm:grid sm:grid-cols-[8rem_minmax(0,1fr)]">
-                <div class="flex items-baseline justify-between pt-5 sm:block sm:pt-8">
-                  <h3 class="font-medium text-accent">
-                    {months[Number(month) - 1]}
-                  </h3>
-                  <span class="text-sm text-muted-foreground tabular-nums">
-                    {postCount(monthGroup.length)}
-                  </span>
-                </div>
-                <ul class="max-sm:[&>li:first-child]:pt-3">
-                  {monthGroup
-                    .sort(
-                      (a, b) =>
-                        Math.floor(
-                          new Date(b.data.pubDatetime).getTime() / 1000
-                        ) -
-                        Math.floor(
-                          new Date(a.data.pubDatetime).getTime() / 1000
-                        )
-                    )
-                    .map(data => (
-                      <Card variant="h4" {...data} />
-                    ))}
-                </ul>
-              </div>
-            ))}
+  <Main {pageTitle} pageDesc={pageDescription}>
+    {[...years].map(([year, group]) => (
+      <section class="mt-8 px-0 first-of-type:mt-0">
+        <div class="flex items-baseline justify-between border-b border-foreground/20 pb-2">
+          <h2 class="font-heading text-2xl font-semibold sm:text-3xl">
+            {year}
+          </h2>
+          <span class="text-sm text-muted-foreground tabular-nums">
+            {postCount(group.length)}
+          </span>
         </div>
-      ))}
+        <ul class="divide-y divide-foreground/10">
+          {group.map(({ id, href, title, published, monthDay }) => (
+            <li>
+              <a
+                href={href}
+                class="grid min-h-11 grid-cols-[3rem_minmax(0,1fr)] items-baseline gap-2 py-3 hover:text-accent sm:grid-cols-[4rem_minmax(0,1fr)] sm:gap-4 sm:text-lg"
+              >
+                <time
+                  datetime={published.toISOString()}
+                  class="text-sm text-muted-foreground tabular-nums"
+                >
+                  {monthDay}
+                </time>
+                <span
+                  transition:name={toTransitionName(id)}
+                  class="text-pretty wrap-anywhere"
+                >
+                  {title}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
   </Main>
   <Footer />
 </Layout>

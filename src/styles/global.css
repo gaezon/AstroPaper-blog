@@ -51,6 +51,9 @@
       "WenQuanYi Zen Hei", sans-serif;
     font-variant-numeric: tabular-nums;
     text-autospace: no-autospace;
+  }
+  .post-meta:lang(zh-CN),
+  .post-meta-list {
     @apply items-baseline text-muted-foreground;
     --meta-gap: 1.5rem;
     column-gap: var(--meta-gap);

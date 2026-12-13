@@ -12,11 +12,22 @@ test.describe("i18n regressions", () => {
         localStorage.setItem("preferred-locale", "zh-CN")
       );
       await page.goto(home);
-      const links = page.locator("#hero nav a");
+      const links = page.locator("#featured a");
       await expect(links).toHaveCount(3);
+      await expect(links.first()).toHaveAttribute(
+        "href",
+        prefix +
+          (home === "/"
+            ? "Why-did-I-start-blogging/"
+            : "why-i-started-blogging/")
+      );
+      await expect(page.locator("#recent-posts h3")).toHaveCount(4);
       for (const link of await links.all()) {
         const href = await link.getAttribute("href");
         expect(href?.startsWith(prefix)).toBe(true);
+        await expect(
+          page.locator(`#recent-posts a[href="${href}"]`)
+        ).toHaveCount(0);
         const response = await page.request.get(href!, { maxRedirects: 0 });
         expect(response.status(), href!).toBe(200);
       }

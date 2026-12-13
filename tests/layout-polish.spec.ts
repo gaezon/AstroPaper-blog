@@ -161,6 +161,33 @@ test.describe("layout polish", () => {
     });
   }
 
+  for (const width of [320, 768, 1200]) {
+    test(`list summaries fit the reading column at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await page.addInitScript(() =>
+        localStorage.setItem("preferred-locale", "zh-CN")
+      );
+      for (const path of ["/", "/posts/", "/en/", "/en/posts/"]) {
+        await page.goto(path);
+        const summary = page.locator("main li > p").first();
+        await expect(summary).toBeVisible();
+        await expect(page.locator("main li .post-meta svg")).toHaveCount(0);
+        expect(
+          await summary.evaluate(
+            el =>
+              el.getBoundingClientRect().height /
+              parseFloat(getComputedStyle(el).lineHeight)
+          )
+        ).toBeLessThanOrEqual(width < 640 ? 3 : 2);
+        expect(
+          await page.evaluate(() => document.documentElement.scrollWidth)
+        ).toBeLessThanOrEqual(width);
+      }
+    });
+  }
+
   test("list headings stay close to the header and group the description with the title", async ({
     page,
   }) => {
@@ -275,9 +302,29 @@ test.describe("shared page styles", () => {
       );
       await page.goto(base + "archives/");
       const year = page.locator("main h2").first();
-      await expect(year).toHaveText(/^\d{4}$/);
-      await expect(page.locator("main h3").first()).toBeVisible();
-      await expect(page.locator("main h4").first()).toBeVisible();
+      expect((await year.innerText()).trim()).toMatch(/^\d{4}$/);
+      const rows = page.locator("main section li a");
+      expect((await rows.first().locator("time").innerText()).trim()).toMatch(
+        /^\d{2}\.\d{2}$/
+      );
+      await expect(page.locator("main li :is(.post-meta,p)")).toHaveCount(0);
+      const times = await rows
+        .locator("time")
+        .evaluateAll(nodes =>
+          nodes.map(node => Date.parse(node.getAttribute("datetime")!))
+        );
+      expect(times).toEqual([...times].sort((a, b) => b - a));
+      await expect(
+        page.locator("main section").first().locator("h2 + span")
+      ).toContainText(
+        String(await page.locator("main section").first().locator("li").count())
+      );
+      expect((await year.boundingBox())!.x).toEqual(
+        (await heading.boundingBox())!.x
+      );
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth)
+      ).toBeLessThanOrEqual(320);
     });
   }
 
