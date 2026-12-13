@@ -22,18 +22,17 @@ export default {
     pageTitle: "Gaazeon 的博客 — 写代码，也写生活",
     introduction:
       "我喜欢把想法写下来。这里有折腾工具的笔记，有日常里的小事，也有那些合上书后还在想的问题。",
-    readingList: "推荐阅读",
-    networking: {
-      label: "OpenWrt 异地组网",
-      slug: "tailscale-site-to-site-connect",
+    featuredPosts: "从这里开始",
+    essay: { label: "我為什麼要寫博客", slug: "Why-did-I-start-blogging" },
+    bookmarks: {
+      label: "用 Karakeep 搭建自己的收藏夹",
+      slug: "hoarder-app-replace-cubox",
     },
-    streaming: { label: "OBS 直播延时", slug: "OBS-safe-broadcast-pitfalls" },
     dividends: {
-      label: "IBKR 股息再投资费用",
+      label: "IBKR 股息再投资真的免佣金吗？",
       slug: "is-ibkr-drip-really-commission-free",
     },
-    featuredPosts: "精选文章",
-    recentPosts: "最新文章",
+    recentPosts: "最近更新",
     viewAllPosts: "查看所有文章",
   },
 
@@ -55,7 +54,7 @@ export default {
     onePost: "{{count}} 篇",
     manyPosts: "{{count}} 篇",
     title: "文章归档",
-    description: "所有文章按时间归档",
+    description: "按首次发表时间排列。",
   },
 
   // Search

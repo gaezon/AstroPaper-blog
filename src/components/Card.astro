@@ -7,7 +7,7 @@ import ArticleViews from "./ArticleViews.astro";
 import { t } from "@/i18n/utils";
 
 export interface Props {
-  variant?: "h2" | "h3" | "h4";
+  variant?: "h2" | "h3";
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   data: any;
   id: string;
@@ -24,11 +24,11 @@ const Heading = variant;
 const headerProps = {
   style: { viewTransitionName: toTransitionName(id) },
   class:
-    "font-heading text-[1.375rem] leading-normal font-semibold text-balance sm:text-2xl",
+    "font-heading text-xl leading-normal font-semibold text-balance wrap-anywhere sm:text-[1.375rem]",
 };
 ---
 
-<li class="border-b border-foreground/15 py-7 last:border-0">
+<li class="border-b border-foreground/10 py-5 sm:py-6 last:border-0">
   <a
     href={postPath}
     class="inline-block hover:text-accent hover:underline decoration-1 underline-offset-4"
@@ -36,9 +36,11 @@ const headerProps = {
   >
     <Heading {...headerProps}>{title}</Heading>
   </a>
-  <div class="post-meta">
+  <div class="post-meta post-meta-list my-1.5">
     <Datetime {pubDatetime} {modDatetime} {timezone} />
     <ArticleViews paths={articleViewPaths} loading="visible" />
   </div>
-  <p class="leading-relaxed text-foreground/80">{description}</p>
+  <p class="line-clamp-3 leading-relaxed text-foreground/80 sm:line-clamp-2">
+    {description}
+  </p>
 </li>

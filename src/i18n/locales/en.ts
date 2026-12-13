@@ -25,18 +25,17 @@ const enMessages = {
     pageTitle: "Gaazeon's Blog — Notes on Code and Everyday Life",
     introduction:
       "I write to think things through. Here you'll find notes on tools I tinker with, small moments from everyday life, and questions that stay with me after I close a book.",
-    readingList: "Start here",
-    networking: {
-      label: "Connect two LANs",
-      slug: "tailscale-site-to-site-openwrt-p2p",
+    featuredPosts: "Start here",
+    essay: { label: "Why I Started Blogging", slug: "why-i-started-blogging" },
+    bookmarks: {
+      label: "Building My Own Bookmark Library with Karakeep",
+      slug: "self-host-hoarder-replace-cubox",
     },
-    streaming: {
-      label: "Delay an OBS stream",
-      slug: "obs-live-streaming-safe-broadcast-delay-pitfalls",
+    dividends: {
+      label: "Is IBKR Dividend Reinvestment Really Free?",
+      slug: "ibkr-drip",
     },
-    dividends: { label: "Check IBKR DRIP fees", slug: "ibkr-drip" },
-    featuredPosts: "Featured Posts",
-    recentPosts: "Recent Posts",
+    recentPosts: "Recent writing",
     viewAllPosts: "View All Posts",
   },
 
@@ -58,7 +57,7 @@ const enMessages = {
     onePost: "{{count}} post",
     manyPosts: "{{count}} posts",
     title: "Post Archives",
-    description: "All posts organized by date",
+    description: "Posts by original publication date.",
   },
 
   // Search related
