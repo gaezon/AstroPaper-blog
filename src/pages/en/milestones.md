@@ -1,144 +1,51 @@
 ---
 layout: ../../layouts/AboutLayout.astro
 title: "Blog Milestones"
-description: "The journey of tinkering with this blog - from Hexo to Astro, from monolingual to international. Every technical choice has a story behind it."
+description: "One essay from 2021 has been with me through a change of frameworks, a second language and a new home page."
 ---
 
-This blog is like my tech notebook, documenting my tinkering journey at different stages. Every refactor is a learning experience, every feature hides lessons from mistakes.
-
----
-
-## Evolution timeline
+One essay here dates back to 2021. It's two years older than the site itself. I've changed frameworks and added a second language since then, and that essay has come along for every move.
 
 ```mermaid
 flowchart TB
-accDescr: The blog started on Hexo and GitHub Pages in 2023, moved to Astro in 2024, and added Chinese and English editions in 2025.
-    start["`**2023 · First posts**
-    A static blog on Hexo and GitHub Pages`"]:::milestone
-    rebuild["`**2024 · Rebuild**
-    Astro, TypeScript and Tailwind CSS
-    Dark mode and Mermaid diagrams`"]:::milestone
+accDescr: In 2023 the blog started on Hexo. In 2024 it moved to Astro and gained comments. In 2025 English posts arrived. In 2026 Anthropic's illustrations and typography inspired a redesign.
+    start["`**2023 · A first home**
+    Hexo and GitHub Pages`"]:::milestone
+    rebuild["`**2024 · Moving day**
+    A move to Astro and room for replies`"]:::milestone
     bilingual["`**2025 · Two languages**
-    An i18n framework for Chinese and English posts`"]:::milestone
-    start --- rebuild --- bilingual
+    A second way to read the same post`"]:::milestone
+    reading["`**2026 · Reading**
+    A redesign inspired by Anthropic`"]:::milestone
+    start --- rebuild --- bilingual --- reading
 ```
 
 ---
 
-## Tinkering Log
+## What came along for the move
 
-### <small>2023 & Earlier</small> The Beginning
+With Hexo, starting a post meant opening a new Markdown file. By 2024, I was spending whole afternoons hunting for plugins to make small changes. I decided to try Astro.
 
-When I first started blogging, I chose the simplest option: Hexo. Configure `_config.yml`, drop some Markdown files into `source/_posts/`, and `hexo g && hexo d` - done. Basic but sufficient, focusing on content was the priority.
+The writing was the easiest part to move. I copied the files over, and there it all was. Smaller questions took longer. How do you make a diagram as comfortable to read at night as the paragraph above it?
 
-GitHub Pages offered free hosting. Sure, it was slow in China, but it was beginner-friendly.
+That April I added comments. There was finally space after the last sentence for someone else to write back.
 
-### <small>Early 2024</small> Bold Refactor
+## Reading in another language
 
-After using Hexo for over a year, I started feeling constrained. Adding features meant digging through documentation for plugins, customizing styles meant wrestling with EJS templates. Astro was gaining traction, and I liked its component-based approach and performance, so I decided to give it a shot.
+In October 2025, I started writing English versions of some posts. Translating a sentence that read perfectly well in Chinese could make me notice a step I'd skipped. Back to the original I'd go.
 
-The migration went smoother than expected:
+That's why I care about the little language switch at the top of the page. If you're halfway through a post and want to compare the two versions, you should land on the same piece.
 
-- Articles were all Markdown, just copy them over
-- Found AstroPaper theme - clean and minimal, exactly what I wanted
-- Vercel deployment was simpler than GitHub Actions, plus it came with CDN
+## Back to the home page
 
-Upgraded the tech stack while I was at it:
+In 2026, I redesigned the blog with Anthropic's visual style in mind. What caught my eye first was the loose linework in the illustrations. It reminded me of doodles in the margins of a book. I wanted this place to feel just as informal, with room for notes on tools and for questions that linger after I finish a book.
 
-- **TypeScript**: Finally got autocomplete, no more guessing APIs
-- **TailwindCSS**: Atomic classes are genuinely nice, styling got much faster
-- **Pagefind**: Client-side search, no backend needed, blazing fast
+That's how the little bird flying out of a notebook found its way onto the home page. I kept the blue and orange, chose a serif face for headings in both languages, and gave paragraphs more room. On a phone, the contents button slips out of sight as you read.
 
-### <small>Mid-2024</small> Polishing Details
+While rearranging the home page, I put [Why I Started Blogging](/en/posts/why-i-started-blogging/) first under "Start here." That's the essay from 2021.
 
-With the basic framework in place, I started adding features I wanted:
-
-- **Dark mode**: Essential for night owls, and the transition is smooth
-- **OG image generation**: Pretty preview cards when sharing on social media - OCD satisfied
-- **Mermaid support**: Drawing flowcharts in technical articles is too common
-- **Comment system**: Integrated Twikoo comment service in April 2024, readers can finally interact with me
-- **RSS feed**: Old-school but practical, for readers who truly care
-
-This period was mainly about tweaking details to make the blog more comfortable to use. The addition of the comment system was a significant milestone - the blog was no longer just one-way broadcasting.
-
-### <small>October 2025</small> Going International
-
-After a year of writing, I realized some technical content was worth sharing in English to reach a wider audience. But maintaining two separate blogs was too exhausting, so I committed to implementing i18n.
-
-This was a significant change:
-
-- **Routing system refactor**: Chinese at `/blog/`, English at `/en/blog/`, completely separated at the code level
-- **Language switcher**: Not just simple redirects, but recognizing corresponding translated articles
-- **Content organization**: Establishing relationships between Chinese and English articles on the same topic
-- **SEO optimization**: `hreflang` tags, separated sitemaps - did everything that needed doing
-
-The biggest takeaway was understanding that i18n isn't just translating text - routing, navigation, search, and SEO all need consideration.
+Newer posts will keep pushing older ones down the page. I'd like someone visiting for the first time to have a chance to start with that old essay.
 
 ---
 
-## What It Looks Like Now
-
-After all this tinkering, here's what the blog has become:
-
-### Content Side
-
-- Bilingual writing in Chinese and English, use whichever language you want
-- Full-text search with instant response, works offline too
-- Auto-switching dark theme to protect your eyes at night
-
-### Technical Side
-
-- Lighthouse scores are basically perfect, nothing to complain about performance-wise
-- Looks just as good on mobile as on desktop
-- GDPR compliant with all necessary privacy protections
-
-### Experience Side
-
-- CDN acceleration, fast access globally
-- Static generation, zero server load
-- No ads; traffic analytics use self-hosted [Umami](https://github.com/gaezon/umami) with public source code, keeping the experience reading-first
-- Reader interaction, Twikoo comment system makes communication convenient
-
----
-
-## Some Reflections
-
-### Why Astro?
-
-Initially, I was attracted by "zero JS runtime." Later, I discovered what's really great:
-
-- **Component-based development**: Extract a component whenever you want to reuse something, way more flexible than Hexo templates
-- **Content collections**: TypeScript type-safe content management, more reliable than manual categorization
-- **Ecosystem**: Integrating various tools is convenient, no need to reinvent wheels
-
-### About Internationalization
-
-A bilingual blog definitely adds workload, but it also brings new perspectives. Writing technical articles in Chinese allows more nuanced expression, while English writing emphasizes logical structure. Switching between languages subtly shifts thinking patterns.
-
-### What's Next?
-
-Functionality is sufficient now, not planning any major changes. Next focus will be on:
-
-- Writing more high-quality content
-- Optimizing reading experience details
-- Comment system is already stable, considering minor adjustments based on reader feedback
-
-Technology serves content - there's a point where you should stop tinkering. With the comment system, the blog feels more like a real community now.
-
----
-
-## Acknowledgments
-
-Standing on the shoulders of giants:
-
-- **[Astro](https://astro.build/)**: The framework that made me fall in love with blogging again
-- **[AstroPaper](https://github.com/satnaing/astro-paper)**: Sat Naing's theme saved me countless hours
-- **[TailwindCSS](https://tailwindcss.com/)**: Classes can get long, but it really works
-- **[Pagefind](https://pagefind.app/)**: CloudCannon team's work, the best static search solution
-- **[Twikoo](https://twikoo.js.org/)**: A simple comment system developed by imaegoo that brought community atmosphere to the blog
-
-And all open source contributors - you make independent blogging meaningful.
-
----
-
-_This blog will keep going, documenting every stage of technical growth._
+Built with [Astro](https://astro.build/) and [AstroPaper](https://github.com/satnaing/astro-paper). My thanks to the people behind [Tailwind CSS](https://tailwindcss.com/), [Pagefind](https://pagefind.app/) and [Twikoo](https://twikoo.js.org/).

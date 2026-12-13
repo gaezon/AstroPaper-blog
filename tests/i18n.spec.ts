@@ -293,3 +293,55 @@ test.describe("i18n regressions", () => {
     ).toHaveCount(0);
   });
 });
+
+for (const prefix of ["/", "/en/"]) {
+  test(`home teasers keep the full post title available on ${prefix}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 710 });
+    await page.addInitScript(() =>
+      localStorage.setItem("preferred-locale", "zh-CN")
+    );
+    await page.goto(prefix);
+    const card = page
+      .locator("#recent-posts li")
+      .filter({ has: page.locator('a[href*="cline-notion-mcp-gcp"]') });
+    const label =
+      prefix === "/"
+        ? "用一句话记下一笔订阅"
+        : "Logging a subscription in one sentence";
+    await expect(card.locator("h3")).toHaveText(label);
+    await expect(card.locator("p")).toHaveCSS("-webkit-line-clamp", "none");
+    await card.locator("a").click();
+    await expect(page.locator("#article-title")).toContainText(
+      "Cline + Notion MCP"
+    );
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+      "content",
+      /Notion/i
+    );
+  });
+  test(`contact and milestones stay readable on a phone at ${prefix}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 710 });
+    await page.goto(prefix + "contact/");
+    await expect(page.locator('main a[href^="mailto:"]')).toBeInViewport({
+      ratio: 1,
+    });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth)
+    ).toBeLessThanOrEqual(320);
+    await page.goto(prefix + "milestones/");
+    await expect(
+      page.locator('main a[href^="' + prefix + 'posts/"]')
+    ).toHaveAttribute(
+      "href",
+      prefix +
+        "posts/" +
+        (prefix === "/"
+          ? "Why-did-I-start-blogging/"
+          : "why-i-started-blogging/")
+    );
+  });
+}

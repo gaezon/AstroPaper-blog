@@ -43,3 +43,24 @@ test.describe("localized 404 pages", () => {
     ).toHaveAttribute("href", "/en/");
   });
 });
+
+for (const prefix of ["/", "/en/"]) {
+  test(`narrow 404 offers a local search route at ${prefix}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 710 });
+    await page.goto(prefix + "404/");
+    const main = page.locator("main");
+    const search = main.getByRole("link", {
+      name: prefix === "/" ? "搜索文章" : "Search posts",
+    });
+    await expect(search).toHaveAttribute("href", prefix + "search/");
+    await expect(search).toBeInViewport({ ratio: 1 });
+    await expect(main.locator("svg").first()).toHaveAttribute(
+      "aria-hidden",
+      "true"
+    );
+    await search.click();
+    await expect(page).toHaveURL(prefix + "search/");
+  });
+}

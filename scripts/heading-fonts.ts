@@ -73,6 +73,7 @@ export async function generateHeadingFonts(root: URL, warn: Warn) {
     if (data.draft || typeof data.title !== "string") continue;
     collectSections(body);
     headings.push(data.title);
+    if (typeof data.homeTitle === "string") headings.push(data.homeTitle);
     if (Array.isArray(data.tags)) headings.push(...data.tags);
   }
 

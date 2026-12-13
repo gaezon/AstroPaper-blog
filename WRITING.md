@@ -42,6 +42,8 @@ draft: true
 | `featured`      | 可选，首页「从这里开始」的指定文章不足三篇时，按最近更新顺序从精选文章补齐。                  |
 | `slug`          | 可选，自定义 URL 中的文章段；发布后保持稳定。                                                 |
 | `locale`        | 按内容集合默认填写：中文为 `zh-CN`，英文为 `en`；文件应放在对应语言目录。                     |
+| `homeTitle` | 可选。仅用于首页「最近更新」的短标题，省略时使用文章标题。 |
+| `homeIntro` | 可选。仅用于首页的一两句导读，完整显示。省略时使用常规摘要。 |
 | `originalTitle` | 英文译文填写中文原文的完整 `title`，包括标点和空格。                                          |
 | `timezone`      | 可选，覆盖页面日期显示时区，默认是站点配置的 `Asia/Shanghai`。                                |
 | `ogImage`       | 可选，指定分享图，如 `/assets/my-first-post/cover.png`；省略时使用动态 OG。                   |

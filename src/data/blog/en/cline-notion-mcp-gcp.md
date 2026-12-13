@@ -3,6 +3,8 @@ author: Gaazeon
 pubDatetime: 2025-04-10T15:32:00+08:00
 modDatetime: 2026-12-12T08:38:00+08:00
 title: "Cline + Notion MCP: Automate Database Entries"
+homeTitle: "Logging a subscription in one sentence"
+homeIntro: "I kept forgetting to update my Notion table. Could I just tell Cline what I paid and when?"
 featured: false
 draft: false
 tags:

@@ -2,6 +2,8 @@
 author: Gaazeon
 pubDatetime: 2024-05-23T09:30:37.000+08:00
 title: "Why I Switched from Hapigo to Raycast After Two Years: Stalled Development and Superior Alternatives"
+homeTitle: "Leaving Hapigo after two years"
+homeIntro: "The feature that first sold me on Hapigo had found a new home in LobeChat. What did I still need from a launcher?"
 featured: true
 draft: false
 tags:
