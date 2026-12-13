@@ -37,7 +37,7 @@ test("reads and writes under the Astro root and warns about missing glyphs", asy
   mkdirSync(blog, { recursive: true });
   writeFileSync(
     join(blog, "sample.mdx"),
-    "---\ntitle: It’s here — finally… 🤖\n---\n"
+    "---\ntitle: It’s here — finally… 🤖\n---\n## 松鼠\n### 松茸\n~~~\n## 棕榈\n~~~\n"
   );
   const warnings: string[] = [];
   await generateHeadingFonts(pathToFileURL(root), message =>
@@ -45,12 +45,17 @@ test("reads and writes under the Astro root and warns about missing glyphs", asy
   );
   expect(warnings).toHaveLength(1);
   expect(warnings[0]).toContain("🤖 (U+1F916)");
-  for (const name of ["latin", "cjk"]) {
+  for (const name of ["latin", "cjk", "sections"]) {
     const font = create(
       readFileSync(join(root, "tmp/heading-fonts", name + ".woff2"))
     );
     if (font.isCollection) throw new Error("Expected a single font");
-    for (const char of "—’…") {
+    expect(font.hasGlyphForCodePoint("鼠".codePointAt(0)!)).toBe(
+      name === "sections"
+    );
+    for (const char of "茸棕")
+      expect(font.hasGlyphForCodePoint(char.codePointAt(0)!)).toBe(false);
+    for (const char of "—‘’“”…") {
       expect(font.hasGlyphForCodePoint(char.codePointAt(0)!)).toBe(
         name === "latin"
       );

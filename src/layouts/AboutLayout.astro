@@ -21,6 +21,7 @@ const currentLocale = normalizeBlogLocale(getCurrentLocale(Astro));
 <Layout
   title={`${frontmatter.title} | ${getLocalizedSiteTitle(currentLocale)}`}
   description={frontmatter.description}
+  preloadHeading={frontmatter.title}
 >
   <Header />
   <main id="main-content" tabindex="-1" class="page-top">

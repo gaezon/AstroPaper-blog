@@ -21,6 +21,7 @@ const closeTocLabel = t(Astro, "ui.closeToc");
 const backToTopLabel = t(Astro, "post.backToTop");
 ---
 
+<div id="reading-progress" aria-hidden="true"></div>
 <div id="post-fab" class="post-fab" data-pagefind-ignore>
   <button
     type="button"
@@ -34,14 +35,13 @@ const backToTopLabel = t(Astro, "post.backToTop");
     data-close-label={closeTocLabel}
     data-back-label={backToTopLabel}
   >
-    <span class="post-fab-progress" aria-hidden="true"></span>
     {withToc && (
       <>
-        <IconListTree class="post-fab-icon-toc size-6" aria-hidden="true" />
-        <IconX class="post-fab-icon-close size-6" aria-hidden="true" />
+        <IconListTree class="post-fab-icon-toc size-5" aria-hidden="true" />
+        <IconX class="post-fab-icon-close size-5" aria-hidden="true" />
       </>
     )}
-    <IconArrowNarrowUp class="post-fab-icon-top size-6" aria-hidden="true" />
+    <IconArrowNarrowUp class="post-fab-icon-top size-5" aria-hidden="true" />
   </button>
 </div>
 

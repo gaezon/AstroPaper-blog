@@ -49,6 +49,34 @@ test.describe("post table of contents", () => {
     ).toHaveAttribute("href", /^#/);
   });
 
+  test("tucks away the mobile TOC during reading and restores it on upward scroll", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(POST_PATH);
+    await waitForToc(page);
+    const fab = page.locator("#post-fab");
+    await expect(fab).toHaveCSS("opacity", "1");
+    await expect(fab.locator("button")).toHaveCSS("height", "44px");
+    const scroll = (top: number) =>
+      page.evaluate(top => window.scrollBy({ top, behavior: "instant" }), top);
+    await scroll(450);
+    await expect(fab).toHaveCSS("opacity", "0");
+    await expect(fab).toHaveCSS("pointer-events", "none");
+    const progress = page.locator("#reading-progress");
+    expect((await progress.boundingBox())!.width).toBeGreaterThan(0);
+    await scroll(-60);
+    await openPopover(page);
+    await scroll(180);
+    await expect(fab).toHaveCSS("opacity", "1");
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#toc-popover")).toBeHidden();
+    await scrollPastArticle(page);
+    await expect
+      .poll(async () => (await progress.boundingBox())!.width)
+      .toBe(390);
+  });
+
   test("uses the floating TOC below the side breakpoint", async ({ page }) => {
     await page.setViewportSize({ width: 1279, height: 900 });
     await page.goto(POST_PATH);

@@ -1,6 +1,15 @@
 @reference "./global.css";
 @plugin "@tailwindcss/typography";
 
+/* Only prose headings can request the supplementary Chinese glyphs. */
+@font-face {
+  font-family: "Section Serif";
+  font-weight: 600;
+  font-display: fallback;
+  src: url("../../tmp/heading-fonts/sections.woff2?no-inline") format("woff2");
+  unicode-range: U+0100-1FFF, U+2070-10FFFF;
+}
+
 @layer base {
   /* ===== Override default Tailwind Typography styles ===== */
   .app-prose {
@@ -17,11 +26,12 @@
     }
 
     h2 {
-      @apply text-[1.375rem] leading-snug font-semibold text-balance sm:text-2xl;
+      font-family: "Noto Serif SC", "Section Serif", var(--font-heading);
+      @apply mt-10 mb-4 text-[1.375rem] leading-snug font-semibold text-balance sm:mt-12 sm:text-[1.625rem];
     }
 
     h3 {
-      @apply leading-snug font-semibold text-pretty italic;
+      @apply mt-8 text-[1.1875rem] leading-snug font-semibold text-pretty italic sm:text-xl;
     }
 
     h5 {
@@ -129,7 +139,10 @@
     }
 
     blockquote {
-      @apply border-s-2 border-s-accent ps-5 break-words text-foreground/80;
+      @apply my-7 border-s-2 border-s-foreground/25 ps-4 font-normal break-words text-foreground/80 sm:ps-6;
+      p {
+        color: inherit;
+      }
     }
 
     summary {
@@ -138,6 +151,40 @@
 
     pre {
       @apply rounded-sm focus-visible:border-transparent focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-dashed;
+    }
+  }
+
+  #article {
+    .heading-link {
+      @apply font-sans text-sm;
+    }
+    @media (width >= 64rem) {
+      :is(h2, h3, h4, h5, h6):has(.heading-link) {
+        position: relative;
+      }
+      .heading-link {
+        position: absolute;
+        inset-inline-end: 100%;
+        inset-block-start: 0;
+        padding-inline-end: 0.5rem;
+        line-height: inherit;
+      }
+    }
+    @apply leading-[1.8] sm:text-[1.0625rem];
+    > p {
+      @apply my-5 text-pretty;
+    }
+    > :first-child {
+      margin-top: 0;
+    }
+    > :last-child {
+      margin-bottom: 0;
+    }
+    figcaption {
+      @apply text-sm leading-relaxed text-muted-foreground opacity-100;
+    }
+    li {
+      @apply marker:text-foreground/65;
     }
   }
 
