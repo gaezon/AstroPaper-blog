@@ -18,9 +18,9 @@
 ## 文章目录
 
 - [PostToc.astro](../src/components/PostToc.astro) 渲染宽屏侧栏；`>= 80rem` 时显示在正文列右侧，空间不足时自动隐藏。
-- [PostFab.astro](../src/components/PostFab.astro) 渲染移动端浮动按钮、popover 列表、回顶入口和阅读进度环。
+- [PostFab.astro](../src/components/PostFab.astro) 渲染移动端浮动按钮、popover 列表、回顶入口和页顶阅读进度条。
 - [buildTocTree.ts](../src/utils/toc/buildTocTree.ts) 负责过滤与建树：收录 `h2` / `h3`，过滤脚注、`fnref-` / `fn-` 以及作者手写的目录标题；少于 2 个有效标题时不显示目录。
-- [toc.ts](../src/scripts/toc.ts) 负责阅读线高亮、当前项自动滚入视野、FAB 显隐、进度环和 popover / 回顶交互。
+- [toc.ts](../src/scripts/toc.ts) 负责阅读线高亮、当前项自动滚入视野、FAB 显隐、页顶阅读进度条和 popover / 回顶交互。
 - [toc.css](../src/styles/components/toc.css) 维护侧栏、popover、FAB 和打印样式。
 
 目录开关由 [src/config.ts](../src/config.ts) 的 `SITE.showToc` 控制；单篇文章可在 frontmatter 用 `hideToc: true` 关闭。默认收录层级为 `h2` / `h3`；若要改变层级，调整 `buildTocTree.ts` 的 `TOC_MAX_DEPTH`，并同时验证桌面侧栏与移动 popover。

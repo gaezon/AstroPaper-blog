@@ -16,6 +16,18 @@ test.describe("Chinese typography", () => {
 
     await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
 
+    await expect(page.locator("#article h2").first()).toHaveCSS(
+      "font-family",
+      /Section Serif/
+    );
+    await expect(page.locator("#article h2").first()).toHaveCSS(
+      "font-size",
+      "26px"
+    );
+    await expect(page.locator("#article > p").first()).toHaveCSS(
+      "font-size",
+      "17px"
+    );
     const typography = await page.evaluate(() => {
       const article = document.querySelector<HTMLElement>("#article");
       const h3 = article?.querySelector("h3");
@@ -43,7 +55,7 @@ test.describe("Chinese typography", () => {
       };
     });
 
-    expect(typography.articleClass).toContain("max-w-[40em]");
+    expect(typography.articleClass).toContain("max-w-[40rem]");
     expect(typography.articleMaxWidth).toBe("640px");
     expect(typography.bodyFontFamily).toContain("-apple-system");
     expect(typography.bodyFontFamily).not.toContain("ui-monospace");
@@ -68,6 +80,18 @@ test.describe("Chinese typography", () => {
 
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
 
+    await expect(page.locator("#article h2").first()).toHaveCSS(
+      "font-family",
+      /Section Serif/
+    );
+    await expect(page.locator("#article h2").first()).toHaveCSS(
+      "font-size",
+      "26px"
+    );
+    await expect(page.locator("#article > p").first()).toHaveCSS(
+      "font-size",
+      "17px"
+    );
     const typography = await page.evaluate(() => {
       const article = document.querySelector<HTMLElement>("#article");
       const h3 = article?.querySelector("h3");
@@ -82,7 +106,7 @@ test.describe("Chinese typography", () => {
     });
 
     expect(typography.articleClass).toContain("max-w-prose");
-    expect(typography.articleClass).not.toContain("max-w-[40em]");
+    expect(typography.articleClass).not.toContain("max-w-[40rem]");
     expect(typography.bodyFontFamily).toContain("-apple-system");
     expect(typography.bodyFontFamily).not.toContain("ui-monospace");
     expect(typography.h3FontStyle).toBe("italic");

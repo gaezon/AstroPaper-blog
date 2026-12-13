@@ -101,7 +101,7 @@ const nextPost = currentPostIndex > 0 ? allPosts[currentPostIndex - 1] : null;
 
 // ===== Language switch: cross-link overrides (precomputed before template) =====
 const articleMeasureClass =
-  currentLocale === "zh-CN" ? "max-w-[40em]" : "max-w-prose";
+  currentLocale === "zh-CN" ? "max-w-[40rem]" : "max-w-prose";
 const bilingualPostMap = buildBilingualPostMap(
   Object.values(unifiedCommentPaths)
 );
@@ -180,11 +180,11 @@ const layoutProps = {
     <div class="flex w-full justify-center">
       <div class:list={["mx-auto w-full", articleMeasureClass]}>
         <!-- Article title area: add top margin to avoid overlapping the Go back button -->
-        <div class="mt-6 mb-4">
+        <div class="mt-4 mb-3 sm:mt-5 lg:-me-16">
           <h1
             id="article-title"
             transition:name={toTransitionName(post.id)}
-            class="font-heading text-[1.625rem] leading-normal font-semibold text-balance sm:text-4xl"
+            class="font-heading text-[1.625rem] leading-snug font-semibold text-balance wrap-anywhere sm:text-4xl"
           >
             {title}
           </h1>

@@ -59,7 +59,8 @@ test.describe("layout polish", () => {
       expect(assets.filter(url => url === href)).toHaveLength(1);
     }
     await page.goto("/about/");
-    await expect(preloads).toHaveCount(0);
+    await expect(preloads).toHaveCount(1);
+    await expect(preloads).toHaveAttribute("href", /cjk.*woff2/);
   });
 
   for (const [home, locale, rssPath] of [

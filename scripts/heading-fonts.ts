@@ -1,4 +1,10 @@
-import { globSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  globSync,
+  mkdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { AstroIntegration } from "astro";
@@ -7,6 +13,7 @@ import { parse, type DefaultTreeAdapterTypes } from "parse5";
 import subsetFont from "subset-font";
 import { parseMarkdownFrontmatter } from "./lib/frontmatter";
 import { BLOG_PATH, POST_GLOB_EXT } from "../src/utils/post-extensions";
+import { extractMarkdownHeadings } from "../src/utils/llms-content";
 import { headingRanges } from "../src/utils/heading-fonts";
 import zh from "../src/i18n/locales/zh-CN";
 import en from "../src/i18n/locales/en";
@@ -41,21 +48,30 @@ export async function generateHeadingFonts(root: URL, warn: Warn) {
     messages.archives.title,
     messages.search.title,
   ]);
+  // Markdown smart punctuation is applied after frontmatter and source collection.
+  const sections: string[] = ["‘’“”–—…"];
+  function collectSections(body: string) {
+    for (const heading of extractMarkdownHeadings(body, 2)) {
+      sections.push(heading.replace(/\p{Extended_Pictographic}|\uFE0F/gu, ""));
+    }
+  }
   // Static information pages share the same title face as post lists.
   for (const file of globSync("src/pages/**/*.md", { cwd })) {
-    const { data } = parseMarkdownFrontmatter(
+    const { data, body } = parseMarkdownFrontmatter(
       readFileSync(join(cwd, file), "utf8")
     );
+    collectSections(body);
     if (typeof data.title === "string") headings.push(data.title);
   }
 
   for (const file of globSync(`${BLOG_PATH}/**/[^_]*.${POST_GLOB_EXT}`, {
     cwd,
   })) {
-    const { data } = parseMarkdownFrontmatter(
+    const { data, body } = parseMarkdownFrontmatter(
       readFileSync(join(cwd, file), "utf8")
     );
     if (data.draft || typeof data.title !== "string") continue;
+    collectSections(body);
     headings.push(data.title);
     if (Array.isArray(data.tags)) headings.push(...data.tags);
   }
@@ -66,8 +82,16 @@ export async function generateHeadingFonts(root: URL, warn: Warn) {
   mkdirSync(output, { recursive: true });
   // Keep Latin-only pages independent of the larger CJK subset.
   const chars = [...new Set(headings.join("") + " :0123456789")].sort();
-  for (const [name, range] of Object.entries(headingRanges)) {
-    const text = chars.filter(char => range.test(char)).join("");
+  const extra = [...new Set(sections.join(""))]
+    .filter(char => !chars.includes(char))
+    .sort();
+  const subsets = {
+    latin: [...chars, ...extra].filter(char => headingRanges.latin.test(char)),
+    cjk: chars.filter(char => headingRanges.cjk.test(char)),
+    sections: extra.filter(char => headingRanges.cjk.test(char)),
+  };
+  for (const [name, glyphs] of Object.entries(subsets)) {
+    const text = glyphs.join("");
     const font = await subsetFont(source, text, {
       targetFormat: "woff2",
       preserveNameIds: [0, 13, 14],
@@ -82,9 +106,12 @@ export async function generateHeadingFonts(root: URL, warn: Warn) {
         `${name}.woff2 缺少以下字形，将使用系统字体回退：${missing.map(describe).join(" ")}`
       );
     }
-    writeFileSync(join(output, `${name}.woff2`), font);
+    const file = join(output, `${name}.woff2`);
+    // Avoid invalidating a running dev server's font URLs on unchanged builds.
+    if (!existsSync(file) || !readFileSync(file).equals(font))
+      writeFileSync(file, font);
   }
-  return new Set(chars);
+  return new Set([...chars, ...extra]);
 }
 
 // Check the rendered text as well as the generator inputs, so a new UI label
@@ -99,23 +126,32 @@ export function checkRenderedHeadings(
   function visit(
     node: DefaultTreeAdapterTypes.Node,
     page: string,
-    heading = false
+    heading = false,
+    prose = false
   ) {
     if ("attrs" in node) {
       if (["script", "style", "svg"].includes(node.tagName)) return;
       const classes =
         node.attrs.find(attr => attr.name === "class")?.value ?? "";
       if (/(?:^|\s)sr-only(?:\s|$)/.test(classes)) return;
-      heading ||= /(?:^|[\s:])font-heading(?:\s|$)/.test(classes);
+      prose ||= classes.split(/\s+/).includes("app-prose");
+      heading ||=
+        (prose && node.tagName === "h2") ||
+        /(?:^|[\s:])font-heading(?:\s|$)/.test(classes);
     }
     if (heading && "value" in node) {
       for (const char of node.value) {
-        if (!collected.has(char) && !/\s/u.test(char) && !missing.has(char))
+        if (
+          !/\p{Extended_Pictographic}|\uFE0F/u.test(char) &&
+          !collected.has(char) &&
+          !/\s/u.test(char) &&
+          !missing.has(char)
+        )
           missing.set(char, page);
       }
     }
     if ("childNodes" in node) {
-      for (const child of node.childNodes) visit(child, page, heading);
+      for (const child of node.childNodes) visit(child, page, heading, prose);
     }
   }
   for (const file of globSync("**/*.html", { cwd })) {

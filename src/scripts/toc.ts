@@ -11,12 +11,13 @@ function initToc() {
 
   const fab = document.getElementById("post-fab");
   const button = fab?.querySelector<HTMLButtonElement>("button");
-  const progress = fab?.querySelector<HTMLElement>(".post-fab-progress");
+  const progress = document.getElementById("reading-progress");
+  const article = document.getElementById("article");
   const popover = document.getElementById("toc-popover");
   const sideNav = document.querySelector<HTMLElement>(".toc-side > nav");
   const menuButton = document.getElementById("menu-btn");
 
-  if (!fab || !button || !progress) return;
+  if (!fab || !button || !progress || !article) return;
 
   const root = document.documentElement;
   const supportsPopover = "showPopover" in HTMLElement.prototype;
@@ -101,7 +102,8 @@ function initToc() {
 
   let activeId: string | null = null;
   let frame = 0;
-  let lastVisible: boolean | null = null;
+  let directionStart = window.scrollY;
+  let readingDown = false;
 
   const update = () => {
     // Hide the FAB while the side TOC is both present and in view. Once the
@@ -116,19 +118,40 @@ function initToc() {
     // A popover left open would outlive the button that closes it.
     if (fab.offsetWidth === 0) closePopover();
 
-    const scrollTotal = root.scrollHeight - root.clientHeight;
-    const ratio = scrollTotal > 0 ? root.scrollTop / scrollTotal : 0;
-    progress.style.setProperty("--progress", `${ratio * 100}%`);
+    const y = Math.max(0, window.scrollY);
+    const atBottom = y + innerHeight >= root.scrollHeight - 2;
+    const bounds = article.getBoundingClientRect();
+    // Finish at the end of the text, independent of lazy-loaded comments.
+    const distance = bounds.bottom + y - innerHeight;
+    const ratio = distance > 0 ? Math.min(1, y / distance) : 0;
+    progress.style.transform = `scaleX(${ratio})`;
 
-    // A TOC button is useful from the start; back to top only once scrolled.
-    const isVisible = opensToc || ratio > 0.3;
-    if (isVisible !== lastVisible) {
-      fab.toggleAttribute("data-visible", isVisible);
-      lastVisible = isVisible;
+    // Measure from the last reversal so small touch movements don't flicker.
+    if (
+      y < 32 ||
+      atBottom ||
+      bounds.bottom <= innerHeight ||
+      button.getAttribute("aria-expanded") === "true"
+    ) {
+      readingDown = false;
+      directionStart = y;
+    } else if (readingDown) {
+      directionStart = Math.max(directionStart, y);
+      if (directionStart - y >= 8) {
+        readingDown = false;
+        directionStart = y;
+      }
+    } else {
+      directionStart = Math.min(directionStart, y);
+      if (y - directionStart >= 24) {
+        readingDown = true;
+        directionStart = y;
+      }
     }
+    fab.toggleAttribute("data-visible", opensToc || y > innerHeight / 2);
+    fab.toggleAttribute("data-reading-down", readingDown);
 
     // The active section is the last heading that has scrolled above this line.
-    const atBottom = root.scrollTop + innerHeight >= root.scrollHeight - 2;
     let current: HTMLElement | null = null;
     for (const heading of headings) {
       if (heading.getBoundingClientRect().top > READING_LINE) break;

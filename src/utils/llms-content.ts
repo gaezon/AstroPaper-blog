@@ -23,7 +23,10 @@ const PLACEHOLDER_TAG = "others";
 /**
  * Extract level 2 and 3 Markdown headings outside fenced code blocks.
  */
-export function extractMarkdownHeadings(markdownBody?: string): string[] {
+export function extractMarkdownHeadings(
+  markdownBody?: string,
+  maxDepth: 2 | 3 = 3
+): string[] {
   if (!markdownBody) return [];
 
   const headings: string[] = [];
@@ -37,7 +40,7 @@ export function extractMarkdownHeadings(markdownBody?: string): string[] {
     if (inFence) continue;
 
     const match = HEADING_LINE_RE.exec(line);
-    if (match) {
+    if (match && match[1].length <= maxDepth) {
       const heading = match[2].trim();
       if (heading) headings.push(heading);
     }
