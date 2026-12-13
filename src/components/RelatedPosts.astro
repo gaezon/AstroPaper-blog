@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from "astro:content";
+import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
 import { getPath } from "@/utils/getPath";
 import { t } from "@/i18n/utils";
 
@@ -16,28 +17,29 @@ const { posts } = Astro.props;
   <section
     aria-labelledby="related-posts-heading"
     data-pagefind-ignore
-    class="my-8 px-0"
+    class="my-8 border-t border-foreground/15 px-0 pt-6"
   >
     <h2
       id="related-posts-heading"
-      class="section-heading mb-4 font-heading text-2xl"
+      class="mb-3 font-heading text-2xl font-semibold"
     >
       {t(Astro, "post.relatedPosts")}
     </h2>
-    <ul class="divide-y divide-border">
+    <ul class="divide-y divide-foreground/10">
       {posts.map(post => {
         const href = getPath(post.id, post.filePath, true, post.data.slug);
         return (
-          <li class="py-4 first:pt-1 last:pb-0">
+          <li>
             <a
               href={href}
-              class="inline-block font-heading text-lg leading-relaxed font-semibold text-balance underline-offset-4 hover:text-accent hover:underline"
+              class="group flex min-h-12 items-center justify-between gap-3 py-3 text-pretty hover:text-accent sm:text-lg"
             >
               {post.data.title}
+              <IconArrowRight
+                aria-hidden="true"
+                class="size-5 shrink-0 text-muted-foreground group-hover:text-accent group-focus-visible:text-accent"
+              />
             </a>
-            <p class="mt-1 line-clamp-2 text-sm leading-relaxed text-foreground/75">
-              {post.data.description}
-            </p>
           </li>
         );
       })}

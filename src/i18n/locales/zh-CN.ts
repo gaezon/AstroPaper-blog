@@ -43,7 +43,7 @@ export default {
     backToTop: "返回顶部",
     previousPost: "上一篇",
     nextPost: "下一篇",
-    relatedPosts: "相关推荐",
+    relatedPosts: "继续阅读",
     editPost: "建议修改",
     listTitle: "所有文章",
     listDescription: "最近发布或更新的文章排在前面。",

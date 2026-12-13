@@ -121,7 +121,7 @@ test.describe("Mobile navigation layout", () => {
     });
     await page.goto("/posts/OBS-safe-broadcast-pitfalls/");
 
-    const fab = page.locator("#post-fab button");
+    const fab = page.locator("#toc-inline");
     await expect(fab).toBeVisible();
     const fabBox = await fab.boundingBox();
     expect(fabBox).not.toBeNull();

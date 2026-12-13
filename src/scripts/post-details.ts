@@ -24,8 +24,7 @@ function addHeadingLinks(article: HTMLElement) {
     if (heading.querySelector(".heading-link")) continue;
     heading.classList.add("group");
     const link = document.createElement("a");
-    link.className =
-      "heading-link ms-2 text-[0.8em] font-normal no-underline opacity-60 md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100";
+    link.className = "heading-link font-normal no-underline";
     link.href = "#" + heading.id;
     link.setAttribute("aria-label", heading.textContent || heading.id);
 

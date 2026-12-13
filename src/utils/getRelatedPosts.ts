@@ -20,12 +20,12 @@ function getEffectiveTimestamp(post: PostEntry): number {
 
 /**
  * Select related posts in the same collection using shared tag overlap
- * with recency as tie-breaker/fallback.
+ * with recency as tie-breaker.
  */
 export function getRelatedPosts<T extends PostEntry>(
   currentPost: T,
   allPosts: readonly T[],
-  limit = 3
+  limit = 2
 ): T[] {
   if (limit <= 0) return [];
 
@@ -41,10 +41,11 @@ export function getRelatedPosts<T extends PostEntry>(
       }
       return {
         post: candidate,
-        score: overlap * 3,
+        score: overlap,
         timestamp: getEffectiveTimestamp(candidate),
       };
     })
+    .filter(item => item.score > 0)
     .sort((a, b) => {
       if (b.score !== a.score) return b.score - a.score;
       return b.timestamp - a.timestamp;

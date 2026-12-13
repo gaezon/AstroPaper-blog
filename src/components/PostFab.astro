@@ -21,6 +21,21 @@ const closeTocLabel = t(Astro, "ui.closeToc");
 const backToTopLabel = t(Astro, "post.backToTop");
 ---
 
+{withToc && (
+  <button
+    type="button"
+    id="toc-inline"
+    class="hidden min-h-11 items-center gap-2 text-sm text-muted-foreground hover:text-accent"
+    popovertarget="toc-popover"
+    aria-controls="toc-popover"
+    aria-expanded="false"
+    aria-label={openTocLabel}
+    data-pagefind-ignore
+  >
+    <IconListTree class="size-4" aria-hidden="true" />
+    {tocLabel}
+  </button>
+)}
 <div id="reading-progress" aria-hidden="true"></div>
 <div id="post-fab" class="post-fab" data-pagefind-ignore>
   <button
