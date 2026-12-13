@@ -19,7 +19,7 @@ interface Props {
 const { posts } = Astro.props;
 
 const currentLocale = normalizeBlogLocale(getCurrentLocale(Astro));
-const tags = getUniqueTags(posts);
+const tags = getUniqueTags(posts).sort((a, b) => b.count - a.count);
 const pageTitle = t(Astro, "tags.title");
 const pageDescription = t(Astro, "tags.description");
 const layoutTitle = `${pageTitle} | ${getLocalizedSiteTitle(currentLocale)}`;
@@ -31,12 +31,24 @@ const crumbs = buildBreadcrumbs({
 });
 ---
 
-<Layout title={layoutTitle} description={pageDescription} breadcrumbs={crumbs}>
+<Layout
+  preloadHeading={pageTitle}
+  title={layoutTitle}
+  description={pageDescription}
+  breadcrumbs={crumbs}
+>
   <Header />
   <Main {pageTitle}>
-    <ul class="grid grid-cols-2 gap-x-5 sm:grid-cols-3 sm:gap-x-8">
-      {tags.map(({ tag, tagName }) => (
-        <Tag {tag} {tagName} size="lg" />
+    <ul
+      class:list={[
+        "grid sm:grid-cols-2 sm:gap-x-16",
+        currentLocale === "en"
+          ? "grid-cols-1 gap-x-3 min-[23rem]:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]"
+          : "grid-cols-2 gap-x-7",
+      ]}
+    >
+      {tags.map(({ tag, tagName, count }) => (
+        <Tag {tag} {tagName} {count} />
       ))}
     </ul>
   </Main>

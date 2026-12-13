@@ -5,19 +5,23 @@ import postFilter from "./postFilter";
 interface Tag {
   tag: string;
   tagName: string;
+  count: number;
 }
 
 const getUniqueTags = (posts: CollectionEntry<"blog" | "blog-en">[]) => {
-  const tags: Tag[] = posts
-    .filter(postFilter)
-    .flatMap(post => post.data.tags)
-    .map(tag => ({ tag: slugifyStr(tag), tagName: tag }))
-    .filter(
-      (value, index, self) =>
-        self.findIndex(tag => tag.tag === value.tag) === index
-    )
-    .sort((tagA, tagB) => tagA.tag.localeCompare(tagB.tag));
-  return tags;
+  const tags = new Map<string, Tag>();
+  for (const post of posts.filter(postFilter)) {
+    const seen = new Set<string>();
+    for (const tagName of post.data.tags) {
+      const tag = slugifyStr(tagName);
+      if (seen.has(tag)) continue;
+      seen.add(tag);
+      const existing = tags.get(tag);
+      if (existing) existing.count++;
+      else tags.set(tag, { tag, tagName, count: 1 });
+    }
+  }
+  return [...tags.values()].sort((a, b) => a.tag.localeCompare(b.tag));
 };
 
 export default getUniqueTags;

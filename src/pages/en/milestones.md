@@ -25,15 +25,15 @@ accDescr: The blog started on Hexo and GitHub Pages in 2023, moved to Astro in 2
 
 ---
 
-## 📝 Tinkering Log
+## Tinkering Log
 
-### 🌱 **2023 & Earlier - The Beginning**
+### <small>2023 & Earlier</small> The Beginning
 
 When I first started blogging, I chose the simplest option: Hexo. Configure `_config.yml`, drop some Markdown files into `source/_posts/`, and `hexo g && hexo d` - done. Basic but sufficient, focusing on content was the priority.
 
 GitHub Pages offered free hosting. Sure, it was slow in China, but it was beginner-friendly.
 
-### 🚀 **Early 2024 - Bold Refactor**
+### <small>Early 2024</small> Bold Refactor
 
 After using Hexo for over a year, I started feeling constrained. Adding features meant digging through documentation for plugins, customizing styles meant wrestling with EJS templates. Astro was gaining traction, and I liked its component-based approach and performance, so I decided to give it a shot.
 
@@ -49,7 +49,7 @@ Upgraded the tech stack while I was at it:
 - **TailwindCSS**: Atomic classes are genuinely nice, styling got much faster
 - **Pagefind**: Client-side search, no backend needed, blazing fast
 
-### 🎨 **Mid-2024 - Polishing Details**
+### <small>Mid-2024</small> Polishing Details
 
 With the basic framework in place, I started adding features I wanted:
 
@@ -61,7 +61,7 @@ With the basic framework in place, I started adding features I wanted:
 
 This period was mainly about tweaking details to make the blog more comfortable to use. The addition of the comment system was a significant milestone - the blog was no longer just one-way broadcasting.
 
-### 🌏 **October 2025 - Going International**
+### <small>October 2025</small> Going International
 
 After a year of writing, I realized some technical content was worth sharing in English to reach a wider audience. But maintaining two separate blogs was too exhausting, so I committed to implementing i18n.
 
@@ -76,32 +76,32 @@ The biggest takeaway was understanding that i18n isn't just translating text - r
 
 ---
 
-## 🎯 What It Looks Like Now
+## What It Looks Like Now
 
 After all this tinkering, here's what the blog has become:
 
 ### Content Side
 
-- 📖 Bilingual writing in Chinese and English, use whichever language you want
-- 🔍 Full-text search with instant response, works offline too
-- 🎨 Auto-switching dark theme to protect your eyes at night
+- Bilingual writing in Chinese and English, use whichever language you want
+- Full-text search with instant response, works offline too
+- Auto-switching dark theme to protect your eyes at night
 
 ### Technical Side
 
-- ⚡ Lighthouse scores are basically perfect, nothing to complain about performance-wise
-- 📱 Looks just as good on mobile as on desktop
-- 🔒 GDPR compliant with all necessary privacy protections
+- Lighthouse scores are basically perfect, nothing to complain about performance-wise
+- Looks just as good on mobile as on desktop
+- GDPR compliant with all necessary privacy protections
 
 ### Experience Side
 
-- 🚀 CDN acceleration, fast access globally
-- 💾 Static generation, zero server load
-- 🎯 No ads; traffic analytics use self-hosted [Umami](https://github.com/gaezon/umami) with public source code, keeping the experience reading-first
-- 💬 Reader interaction, Twikoo comment system makes communication convenient
+- CDN acceleration, fast access globally
+- Static generation, zero server load
+- No ads; traffic analytics use self-hosted [Umami](https://github.com/gaezon/umami) with public source code, keeping the experience reading-first
+- Reader interaction, Twikoo comment system makes communication convenient
 
 ---
 
-## 💡 Some Reflections
+## Some Reflections
 
 ### Why Astro?
 
@@ -127,7 +127,7 @@ Technology serves content - there's a point where you should stop tinkering. Wit
 
 ---
 
-## 🙏 Acknowledgments
+## Acknowledgments
 
 Standing on the shoulders of giants:
 
@@ -141,4 +141,4 @@ And all open source contributors - you make independent blogging meaningful.
 
 ---
 
-_This blog will keep going, documenting every stage of technical growth._ ✨
+_This blog will keep going, documenting every stage of technical growth._

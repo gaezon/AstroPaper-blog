@@ -66,7 +66,7 @@
     }
 
     li {
-      @apply marker:text-accent;
+      @apply marker:text-foreground/65;
     }
 
     hr {
@@ -183,9 +183,6 @@
     figcaption {
       @apply text-sm leading-relaxed text-muted-foreground opacity-100;
     }
-    li {
-      @apply marker:text-foreground/65;
-    }
   }
 
   html[lang="zh-CN"] .app-prose {
@@ -230,4 +227,13 @@
    must be unlayered as well. */
 html[lang="zh-CN"] .app-prose .callout {
   line-height: 1.5;
+}
+
+/* Milestone dates sit above their chapter names. */
+#about h3:has(> small) {
+  font-style: normal;
+  margin-block-start: 2rem;
+}
+#about h3 > small {
+  @apply mb-1 block text-sm font-normal text-muted-foreground tabular-nums;
 }

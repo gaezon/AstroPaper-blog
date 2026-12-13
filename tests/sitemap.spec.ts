@@ -233,9 +233,8 @@ test.describe("Vercel 构建产物静态资源缓存契约", () => {
     }
   });
 
-  test("Pagefind UI CSS 不泄漏到非搜索页共享样式表中且在搜索页按需加载", () => {
+  test("搜索框随页面输出，搜索页与首页不加载 Pagefind 默认界面样式", () => {
     const staticRoot = path.resolve(".vercel/output/static");
-    const astroDir = path.resolve(staticRoot, "_astro");
     const extractStylesheetHrefs = (html: string) =>
       Array.from(
         html.matchAll(/<link[^>]+rel="stylesheet"[^>]+href="([^"]+)"/g),
@@ -257,8 +256,8 @@ test.describe("Vercel 构建产物静态资源缓存契约", () => {
 
     for (const page of ["search/index.html", "en/search/index.html"]) {
       const html = fs.readFileSync(path.join(staticRoot, page), "utf-8");
-      expect(html).toContain("#pagefind-search");
-      expect(html).toContain("--pagefind-ui-font:");
+      expect(html).toContain('id="pagefind-search"');
+      expect(html).toContain('type="search"');
 
       for (const href of extractStylesheetHrefs(html)) {
         const cssPath = path.join(staticRoot, href.replace(/^\//, ""));
@@ -267,14 +266,8 @@ test.describe("Vercel 构建产物静态资源缓存契约", () => {
       }
     }
 
-    const pagefindCssAssets = fs
-      .readdirSync(astroDir)
-      .filter(name => name.endsWith(".css"))
-      .filter(name =>
-        fs
-          .readFileSync(path.join(astroDir, name), "utf-8")
-          .includes(".pagefind-ui__search-input")
-      );
-    expect(pagefindCssAssets.length).toBeGreaterThan(0);
+    expect(fs.existsSync(path.join(staticRoot, "pagefind/pagefind.js"))).toBe(
+      true
+    );
   });
 });

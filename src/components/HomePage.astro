@@ -110,11 +110,11 @@ const recentPosts = [...postsByPath]
             <li>
               <a
                 href={href}
-                class="flex min-h-12 items-center justify-between gap-3 py-3 text-pretty hover:text-accent sm:text-lg"
+                class="group flex min-h-12 items-center justify-between gap-3 py-3 text-pretty hover:text-accent sm:text-lg"
               >
                 {label}
                 <IconArrowRight
-                  class="size-5 shrink-0 text-accent"
+                  class="size-5 shrink-0 text-muted-foreground group-hover:text-accent group-focus-visible:text-accent"
                   aria-hidden="true"
                 />
               </a>

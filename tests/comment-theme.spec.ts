@@ -50,9 +50,14 @@ for (const [locale, path, width, colorScheme] of [
       "data-theme",
       colorScheme
     );
-    const accent = await page
-      .locator("#comments-heading")
-      .evaluate(el => getComputedStyle(el, "::before").backgroundColor);
+    const accent = await page.evaluate(() => {
+      const swatch = document.createElement("span");
+      swatch.style.color = "var(--accent)";
+      document.body.append(swatch);
+      const color = getComputedStyle(swatch).color;
+      swatch.remove();
+      return color;
+    });
     const editor = root.locator("textarea").first();
     await editor.focus();
     await expect(editor).toHaveCSS("font-size", "16px");
