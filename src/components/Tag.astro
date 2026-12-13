@@ -1,29 +1,29 @@
 ---
-import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
 import IconHash from "@/assets/icons/IconHash.svg";
-import { getCurrentLocale } from "@/i18n/utils";
+import { getCurrentLocale, t } from "@/i18n/utils";
 import { DEFAULT_LOCALE } from "@/i18n/config";
 import { toTransitionName } from "@/utils/toTransitionName";
 
 export interface Props {
   tag: string;
   tagName: string;
-  size?: "sm" | "lg";
+  count?: number;
 }
 
-const { tag, tagName, size = "sm" } = Astro.props;
+const { tag, tagName, count } = Astro.props;
 const locale = getCurrentLocale(Astro);
 const hrefPrefix = locale === DEFAULT_LOCALE ? "" : `/${locale}`;
 const localizedHref = `${hrefPrefix}/tags/${tag}/`;
 ---
 
-<li class:list={{ "border-t border-border": size === "lg" }}>
+<li>
   <a
     href={localizedHref}
-    transition:name={toTransitionName(tag, "tag")}
     class:list={[
-      "group flex items-center gap-1.5 hover:text-accent focus-visible:text-accent",
-      size === "lg" ? "min-h-14 py-3" : "min-h-9 text-sm",
+      "flex hover:text-accent focus-visible:text-accent",
+      count === undefined
+        ? "min-h-9 items-center gap-2 text-sm"
+        : "min-h-14 items-center gap-1 py-3 min-[23rem]:gap-1.5",
     ]}
   >
     <IconHash
@@ -31,18 +31,23 @@ const localizedHref = `${hrefPrefix}/tags/${tag}/`;
       class="size-4 shrink-0 text-muted-foreground"
     />
     <span
+      transition:name={toTransitionName(tag, "tag")}
       class:list={[
         "wrap-anywhere",
-        { "font-heading text-lg font-semibold": size === "lg" },
+        { "font-heading text-lg font-semibold": count !== undefined },
       ]}
     >
       {tagName}
     </span>
-    {size === "lg" && (
-      <IconArrowRight
-        aria-hidden="true"
-        class="ms-auto size-4 shrink-0 text-muted-foreground group-hover:text-accent"
-      />
+    {count !== undefined && (
+      <span class="shrink-0 self-start text-xs leading-5 text-muted-foreground tabular-nums">
+        <span aria-hidden="true">{count}</span>
+        <span class="sr-only">
+          {t(Astro, count === 1 ? "archives.onePost" : "archives.manyPosts", {
+            count,
+          })}
+        </span>
+      </span>
     )}
   </a>
 </li>

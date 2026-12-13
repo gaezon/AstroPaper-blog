@@ -280,13 +280,23 @@ test.describe("shared page styles", () => {
       await expect(heading).toHaveText(expected);
       await expect(heading).toHaveCSS("font-family", /Noto Serif SC/);
       await page.goto(base + "tags/");
+      const counts = await page
+        .locator("main li a span[aria-hidden]")
+        .evaluateAll(nodes => nodes.map(node => Number(node.textContent)));
+      expect(counts.length).toBeGreaterThan(0);
+      expect(counts.every(n => n > 0)).toBe(true);
+      expect(counts).toEqual([...counts].sort((a, b) => b - a));
       const tag = page.locator("main li a").first();
+      const label = tag.locator(":scope > span").first();
+      await expect(label).toHaveCSS("font-size", "18px");
+      await expect(label).toHaveCSS("font-weight", "600");
+      await expect(label).toHaveCSS("font-family", /Noto Serif SC/);
       const before = await tag.boundingBox();
       await tag.hover();
       await tag.focus();
       expect(await tag.boundingBox()).toEqual(before);
       expect(before!.height).toBeGreaterThanOrEqual(44);
-      const name = (await tag.innerText()).trim();
+      const name = (await label.innerText()).trim();
       await tag.click();
       await expect(heading).toHaveText(name);
       await expect(page.locator("main .page-description")).toHaveCount(0);

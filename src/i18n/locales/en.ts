@@ -62,40 +62,18 @@ const enMessages = {
 
   // Search related
   search: {
-    devHint: "To generate a missing local search index, run",
     title: "Search",
-    placeholder: "Search posts...",
+    placeholder: "Enter a keyword",
     metaDescription:
-      "Search Gaazeon's blog for technical articles, tutorials, programming guides, and development insights. Quickly find the knowledge and tools you need.",
-    pagefind: {
-      placeholder: "Search posts",
-      clearSearch: "Clear",
-      loadMore: "Load more results",
-      searchLabel: "Site search",
-      filtersLabel: "Filters",
-      zeroResults: "No posts found for [SEARCH_TERM]",
-      manyResults: "Found [COUNT] posts for [SEARCH_TERM]",
-      oneResult: "Found [COUNT] post for [SEARCH_TERM]",
-      totalZeroResults: "No results",
-      totalOneResult: "[COUNT] result",
-      totalManyResults: "[COUNT] results",
-      altSearch:
-        "No posts found for [SEARCH_TERM]. Showing results for [DIFFERENT_TERM] instead",
-      searchSuggestion:
-        "No posts found for [SEARCH_TERM]. Try one of the following searches.",
-      searching: "Searching [SEARCH_TERM]...",
-      resultsLabel: "Search Results",
-      keyboardNavigate: "Navigate",
-      keyboardSelect: "Select",
-      keyboardClear: "Clear",
-      keyboardClose: "Close",
-      keyboardSearch: "Search",
-      errorSearch: "Search failed",
-      filterSelectedOne: "[COUNT] selected",
-      filterSelectedMany: "[COUNT] selected",
-      inputHint: "Results will appear as you type",
-      loading: "Loading",
-    },
+      "Search Gaazeon's writing on tools, books, and everyday life.",
+    clearSearch: "Clear search",
+    loadMore: "Show more posts",
+    zeroResults: "No posts found. Try another keyword.",
+    oneResult: "[COUNT] post found",
+    manyResults: "[COUNT] posts found",
+    searching: "Searching…",
+    errorSearch: "Search is unavailable. Please try again later.",
+    sections: "Matching sections",
   },
 
   // Tags related
@@ -103,7 +81,7 @@ const enMessages = {
     title: "Tags",
     allTags: "All Tags",
     description:
-      "Explore all topics covered on Gaazeon's blog, from web development and frontend frameworks to productivity tools and efficiency tips.",
+      "Browse Gaazeon's writing by topic, from tools and technology to investing and personal essays.",
     postsWithTag: "Posts with this tag",
   },
 

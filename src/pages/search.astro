@@ -3,209 +3,77 @@ import Main from "@/layouts/Main.astro";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
-import { SITE } from "@/config";
+import IconSearch from "@/assets/icons/IconSearch.svg";
+import IconX from "@/assets/icons/IconX.svg";
 import { getCurrentLocale, t } from "@/i18n/utils";
 import { normalizeBlogLocale } from "@/utils/blog-locale";
 import { getLocalizedSiteTitle } from "@/utils/i18n-pages";
 
-const currentLocale = normalizeBlogLocale(getCurrentLocale(Astro));
-const backUrl = SITE.showBackButton ? `${Astro.url.pathname}` : "/";
+const locale = normalizeBlogLocale(getCurrentLocale(Astro));
 const pageTitle = t(Astro, "search.title");
-const pageDescription = t(Astro, "search.metaDescription");
-const layoutTitle = `${pageTitle} | ${getLocalizedSiteTitle(currentLocale)}`;
-const pagefindTranslations = {
-  placeholder: t(Astro, "search.pagefind.placeholder"),
-  clear_search: t(Astro, "search.pagefind.clearSearch"),
-  load_more: t(Astro, "search.pagefind.loadMore"),
-  search_label: t(Astro, "search.pagefind.searchLabel"),
-  filters_label: t(Astro, "search.pagefind.filtersLabel"),
-  zero_results: t(Astro, "search.pagefind.zeroResults"),
-  many_results: t(Astro, "search.pagefind.manyResults"),
-  one_result: t(Astro, "search.pagefind.oneResult"),
-  total_zero_results: t(Astro, "search.pagefind.totalZeroResults"),
-  total_one_result: t(Astro, "search.pagefind.totalOneResult"),
-  total_many_results: t(Astro, "search.pagefind.totalManyResults"),
-  alt_search: t(Astro, "search.pagefind.altSearch"),
-  search_suggestion: t(Astro, "search.pagefind.searchSuggestion"),
-  searching: t(Astro, "search.pagefind.searching"),
-  results_label: t(Astro, "search.pagefind.resultsLabel"),
-  keyboard_navigate: t(Astro, "search.pagefind.keyboardNavigate"),
-  keyboard_select: t(Astro, "search.pagefind.keyboardSelect"),
-  keyboard_clear: t(Astro, "search.pagefind.keyboardClear"),
-  keyboard_close: t(Astro, "search.pagefind.keyboardClose"),
-  keyboard_search: t(Astro, "search.pagefind.keyboardSearch"),
-  error_search: t(Astro, "search.pagefind.errorSearch"),
-  filter_selected_one: t(Astro, "search.pagefind.filterSelectedOne"),
-  filter_selected_many: t(Astro, "search.pagefind.filterSelectedMany"),
-  input_hint: t(Astro, "search.pagefind.inputHint"),
-  loading: t(Astro, "search.pagefind.loading"),
-};
+const labels = Object.fromEntries(
+  [
+    "zeroResults",
+    "oneResult",
+    "manyResults",
+    "searching",
+    "errorSearch",
+    "sections",
+  ].map(key => [key, t(Astro, `search.${key}`)])
+);
 ---
 
-<Layout title={layoutTitle} description={pageDescription}>
+<Layout
+  title={`${pageTitle} | ${getLocalizedSiteTitle(locale)}`}
+  description={t(Astro, "search.metaDescription")}
+  preloadHeading={pageTitle}
+>
   <Header />
-  <Main pageTitle={pageTitle} pageDesc={t(Astro, "search.placeholder")}>
-    {import.meta.env.DEV && (
-      <p class="mb-4 border-s-2 border-accent ps-3 text-sm text-muted-foreground">
-        {t(Astro, "search.devHint")}{" "}
-        <code class="text-foreground">pnpm run build</code>
-      </p>
-    )}
-    <div
-      id="pagefind-search"
-      transition:persist
-      data-backurl={backUrl}
-      data-pagefind-translations={JSON.stringify(pagefindTranslations)}
-    ></div>
+  <Main {pageTitle}>
+    <search id="pagefind-search" data-labels={JSON.stringify(labels)}>
+      <form class="flex items-center gap-3 border-b border-foreground/40 focus-within:border-accent">
+        <IconSearch
+          class="size-5 shrink-0 text-muted-foreground"
+          aria-hidden="true"
+        />
+        <input
+          name="q"
+          type="search"
+          aria-label={pageTitle}
+          placeholder={t(Astro, "search.placeholder")}
+          autocomplete="off"
+          class="h-12 min-w-0 grow text-lg placeholder:text-muted-foreground focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+        />
+        <button
+          type="reset"
+          hidden
+          class="inline-flex size-11 shrink-0 items-center justify-center text-muted-foreground hover:text-accent"
+          aria-label={t(Astro, "search.clearSearch")}
+        >
+          <IconX class="size-5" aria-hidden="true" />
+        </button>
+      </form>
+    </search>
+    <p class="mt-5 text-sm text-muted-foreground" role="status"></p>
+    <ul id="search-results" class="divide-y divide-foreground/10"></ul>
+    <button
+      id="more-results"
+      type="button"
+      hidden
+      class="min-h-11 text-accent hover:underline underline-offset-4"
+    >
+      {t(Astro, "search.loadMore")}
+    </button>
+    <template id="search-result">
+      <li class="py-5 sm:py-6">
+        <h2 class="font-heading text-xl leading-normal font-semibold text-balance wrap-anywhere sm:text-[1.375rem]">
+          <a class="hover:text-accent hover:underline decoration-1 underline-offset-4"></a>
+        </h2>
+        <p class="mt-2 line-clamp-3 leading-relaxed wrap-anywhere text-foreground/80 sm:line-clamp-2 [&_mark]:bg-accent/15 [&_mark]:text-foreground"></p>
+        <div class="mt-2 flex flex-wrap items-baseline gap-x-4 text-sm text-muted-foreground"></div>
+      </li>
+    </template>
   </Main>
   <Footer />
 </Layout>
-
-<script>
-  import { loadPagefindStylesheet } from "@/scripts/pagefind-ui";
-
-  const pagefindCssReady = loadPagefindStylesheet();
-
-  function initSearch() {
-    const pageFindSearch: HTMLElement | null =
-      document.querySelector("#pagefind-search");
-
-    if (!pageFindSearch) return;
-
-    const params = new URLSearchParams(window.location.search);
-    const translations = JSON.parse(
-      pageFindSearch.dataset.pagefindTranslations || "{}"
-    );
-
-    const onIdle = window.requestIdleCallback || (cb => setTimeout(cb, 1));
-
-    onIdle(async () => {
-      const [, ui] = await Promise.all([
-        pagefindCssReady,
-        // @ts-expect-error — Missing types for @pagefind/default-ui package.
-        import("@pagefind/default-ui"),
-      ]);
-      const { PagefindUI } = ui;
-
-      // Init pagefind ui
-      const search = new PagefindUI({
-        element: "#pagefind-search",
-        showSubResults: true,
-        showImages: false,
-        translations,
-        processTerm: function (term: string) {
-          params.set("q", term); // Update the `q` parameter in the URL
-          history.replaceState(history.state, "", "?" + params.toString()); // Push the new URL without reloading
-
-          const backUrl = pageFindSearch?.dataset?.backurl;
-          sessionStorage.setItem("backUrl", backUrl + "?" + params.toString());
-
-          return term;
-        },
-      });
-
-      // If search param exists (eg: search?q=astro), trigger search
-      const query = params.get("q");
-      if (query) {
-        search.triggerSearch(query);
-      }
-
-      // Reset search param if search input is cleared; autofocus when no query
-      const searchInput = document.querySelector<HTMLInputElement>(
-        ".pagefind-ui__search-input"
-      );
-      const clearButton = document.querySelector(".pagefind-ui__search-clear");
-      searchInput?.addEventListener("input", resetSearchParam);
-      clearButton?.addEventListener("click", resetSearchParam);
-
-      // Autofocus the search input when there's no pre-filled query
-      if (searchInput && !query) {
-        searchInput.focus();
-      }
-
-      function resetSearchParam(e: Event) {
-        if ((e.target as HTMLInputElement)?.value.trim() === "") {
-          history.replaceState(history.state, "", window.location.pathname);
-        }
-      }
-    });
-  }
-
-  document.addEventListener("astro:after-swap", () => {
-    const pagefindSearch = document.querySelector("#pagefind-search");
-
-    // if pagefind search form already exists, don't initialize search component
-    if (pagefindSearch && pagefindSearch.querySelector("form")) return;
-
-    initSearch();
-  });
-  initSearch();
-</script>
-
-<style is:inline>
-  #pagefind-search {
-    --pagefind-ui-font: var(--font-sans);
-    --pagefind-ui-text: var(--foreground);
-    --pagefind-ui-background: var(--background);
-    --pagefind-ui-border: var(--border);
-    --pagefind-ui-primary: var(--accent);
-    --pagefind-ui-tag: var(--background);
-    --pagefind-ui-border-radius: 0.25rem;
-    --pagefind-ui-border-width: 1px;
-
-    form::before {
-      background-color: var(--foreground);
-    }
-
-    input {
-      font-weight: 400;
-      border: 1px solid
-        color-mix(in srgb, var(--foreground) 35%, var(--background));
-    }
-
-    input:focus-visible {
-      outline: 1px solid var(--accent);
-    }
-
-    .pagefind-ui__result-title a {
-      font-family: var(--font-heading);
-      font-weight: 600;
-      line-height: 1.5;
-      text-wrap: pretty;
-      color: var(--foreground);
-      outline-offset: 1px;
-      outline-color: var(--accent);
-      text-decoration-thickness: 1px;
-      text-underline-offset: 4px;
-    }
-
-    .pagefind-ui__result-title a:hover {
-      color: var(--accent);
-    }
-
-    .pagefind-ui__result-nested .pagefind-ui__result-title a {
-      font-family: var(--font-sans);
-      font-weight: 500;
-    }
-
-    mark {
-      color: inherit;
-      background: color-mix(in srgb, var(--accent) 16%, transparent);
-    }
-
-    .pagefind-ui__result-title a:focus-visible,
-    .pagefind-ui__search-clear:focus-visible {
-      text-decoration-line: none;
-      outline-width: 2px;
-      outline-style: dashed;
-    }
-
-    .pagefind-ui__result:last-of-type {
-      border-bottom: 0;
-    }
-
-    .pagefind-ui__result-nested .pagefind-ui__result-link:before {
-      font-family: system-ui;
-    }
-  }
-</style>
+<script src="@/scripts/pagefind-ui.ts"></script>

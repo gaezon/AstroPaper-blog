@@ -59,48 +59,25 @@ export default {
 
   // Search
   search: {
-    devHint: "本地预览若缺少搜索索引，请先运行",
     title: "搜索",
-    placeholder: "搜索文章...",
+    placeholder: "输入关键词",
     metaDescription:
-      "在 Gaazeon 博客中搜索技术文章与教程，快速找到所需的编程知识、工具指南和开发经验。",
-    pagefind: {
-      placeholder: "搜索文章",
-      clearSearch: "清空",
-      loadMore: "加载更多结果",
-      searchLabel: "站内搜索",
-      filtersLabel: "筛选",
-      zeroResults: "未找到与 [SEARCH_TERM] 相关的文章",
-      manyResults: "找到 [COUNT] 篇与 [SEARCH_TERM] 相关的文章",
-      oneResult: "找到 [COUNT] 篇与 [SEARCH_TERM] 相关的文章",
-      totalZeroResults: "暂无搜索结果",
-      totalOneResult: "[COUNT] 篇结果",
-      totalManyResults: "[COUNT] 篇结果",
-      altSearch:
-        "未找到与 [SEARCH_TERM] 相关的文章，正在显示与 [DIFFERENT_TERM] 相关的结果",
-      searchSuggestion:
-        "未找到与 [SEARCH_TERM] 相关的文章。可以尝试以下搜索词。",
-      searching: "正在搜索 [SEARCH_TERM]...",
-      resultsLabel: "搜索结果",
-      keyboardNavigate: "导航",
-      keyboardSelect: "选择",
-      keyboardClear: "清空",
-      keyboardClose: "关闭",
-      keyboardSearch: "搜索",
-      errorSearch: "搜索失败",
-      filterSelectedOne: "已选择 [COUNT] 项",
-      filterSelectedMany: "已选择 [COUNT] 项",
-      inputHint: "输入关键词后将显示搜索结果",
-      loading: "加载中",
-    },
+      "搜索 Gaazeon 写过的文章，翻找工具笔记、读书感想和日常记录。",
+    clearSearch: "清空搜索",
+    loadMore: "显示更多文章",
+    zeroResults: "没有找到相关文章，换个关键词试试。",
+    oneResult: "找到 [COUNT] 篇文章",
+    manyResults: "找到 [COUNT] 篇文章",
+    searching: "正在搜索…",
+    errorSearch: "暂时无法搜索，请稍后重试。",
+    sections: "相关章节",
   },
 
   // Tags
   tags: {
     title: "标签",
     allTags: "所有标签",
-    description:
-      "探索 Gaazeon 博客涵盖的所有主题，从 Web 开发到工具使用与效率提升。",
+    description: "按主题浏览 Gaazeon 的文章，从工具与技术到投资和随笔。",
     postsWithTag: "包含此标签的文章",
   },
 
