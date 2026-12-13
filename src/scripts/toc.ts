@@ -11,6 +11,7 @@ function initToc() {
 
   const fab = document.getElementById("post-fab");
   const button = fab?.querySelector<HTMLButtonElement>("button");
+  const inline = document.getElementById("toc-inline");
   const progress = document.getElementById("reading-progress");
   const article = document.getElementById("article");
   const popover = document.getElementById("toc-popover");
@@ -34,6 +35,7 @@ function initToc() {
   // Without popover support, keep a useful button on small screens instead of
   // leaving a dead TOC control (the side TOC still works at >= 80rem).
   if (hasTocButton && !supportsPopover) {
+    inline?.setAttribute("hidden", "");
     button.setAttribute("data-no-popover", "");
     button.removeAttribute("popovertarget");
     button.removeAttribute("aria-controls");
@@ -64,8 +66,10 @@ function initToc() {
 
   const setPopoverState = (open: boolean) => {
     if (!opensToc) return;
-    button.setAttribute("aria-expanded", String(open));
-    button.setAttribute("aria-label", open ? closeLabel : openLabel);
+    for (const trigger of [button, inline]) {
+      trigger?.setAttribute("aria-expanded", String(open));
+      trigger?.setAttribute("aria-label", open ? closeLabel : openLabel);
+    }
   };
 
   const onButtonClick = () => {
@@ -87,6 +91,7 @@ function initToc() {
   const onPopoverToggle = (event: Event) => {
     const open = (event as Event & { newState?: string }).newState === "open";
     setPopoverState(open);
+    schedule();
     if (!open) return;
 
     const list = popover?.querySelector<HTMLElement>("nav > ol");
@@ -103,7 +108,8 @@ function initToc() {
   let activeId: string | null = null;
   let frame = 0;
   let directionStart = window.scrollY;
-  let readingDown = false;
+  let tucked = true;
+  let hideTimer = 0;
 
   const update = () => {
     // Hide the FAB while the side TOC is both present and in view. Once the
@@ -127,29 +133,38 @@ function initToc() {
     progress.style.transform = `scaleX(${ratio})`;
 
     // Measure from the last reversal so small touch movements don't flicker.
-    if (
-      y < 32 ||
-      atBottom ||
-      bounds.bottom <= innerHeight ||
-      button.getAttribute("aria-expanded") === "true"
-    ) {
-      readingDown = false;
+    const open = button.getAttribute("aria-expanded") === "true";
+    const atIntro = bounds.top > 0;
+    clearTimeout(hideTimer);
+    if (open || atBottom || atIntro) {
+      tucked = !open && !atBottom;
       directionStart = y;
-    } else if (readingDown) {
+    } else if (tucked) {
       directionStart = Math.max(directionStart, y);
       if (directionStart - y >= 8) {
-        readingDown = false;
+        tucked = false;
         directionStart = y;
       }
     } else {
       directionStart = Math.min(directionStart, y);
       if (y - directionStart >= 24) {
-        readingDown = true;
+        tucked = true;
         directionStart = y;
       }
     }
-    fab.toggleAttribute("data-visible", opensToc || y > innerHeight / 2);
-    fab.toggleAttribute("data-reading-down", readingDown);
+    // A brief upward scroll summons the control without pinning it over text.
+    if (!tucked && !open && !atBottom) {
+      hideTimer = window.setTimeout(() => {
+        tucked = true;
+        directionStart = window.scrollY;
+        fab.setAttribute("data-reading-down", "");
+      }, 1800);
+    }
+    fab.toggleAttribute(
+      "data-visible",
+      open || atBottom || (opensToc ? !atIntro : y > innerHeight / 2)
+    );
+    fab.toggleAttribute("data-reading-down", tucked);
 
     // The active section is the last heading that has scrolled above this line.
     let current: HTMLElement | null = null;
@@ -205,6 +220,7 @@ function initToc() {
     popover?.removeEventListener("toggle", onPopoverToggle);
     menuButton?.removeEventListener("click", onMenuClick);
     removeEventListener("resize", schedule);
+    clearTimeout(hideTimer);
     cancelAnimationFrame(frame);
     frame = 0;
   };

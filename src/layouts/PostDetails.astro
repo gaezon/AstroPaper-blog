@@ -138,7 +138,10 @@ if (bilingualPair) {
 }
 
 const articleViewPaths = getArticleViewPaths(currentPostPath);
-const relatedPosts = getRelatedPosts(post, posts, 3);
+const relatedPosts = getRelatedPosts(
+  post,
+  posts.filter(item => item.id !== prevPost?.id && item.id !== nextPost?.id)
+);
 const wordCount = countArticleWords(post.body);
 
 const crumbs = buildBreadcrumbs({
@@ -203,6 +206,7 @@ const layoutProps = {
           </span>
           <EditPost {hideEditPost} {post} class="max-sm:hidden" />
         </div>
+        <PostFab headings={tocHeadings} />
         <div
           class:list={[
             "post-body relative mx-auto mt-8 w-full",
@@ -228,8 +232,6 @@ const layoutProps = {
           </article>
         </div>
 
-        <PostFab headings={tocHeadings} />
-
         <hr class="my-8 border-border" />
 
         <EditPost class="sm:hidden" {hideEditPost} {post} />
@@ -251,7 +253,10 @@ const layoutProps = {
         <hr class="my-6 border-border" />
 
         <!-- Previous/Next Post Buttons -->
-        <div data-pagefind-ignore class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+        <div
+          data-pagefind-ignore
+          class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6"
+        >
           {prevPost && (
             <a
               href={getPath(
@@ -267,7 +272,7 @@ const layoutProps = {
                 <span class="text-sm text-muted-foreground">
                   {tr("post.previousPost")}
                 </span>
-                <div class="mt-1 font-heading leading-relaxed font-semibold text-pretty">
+                <div class="mt-1 text-sm leading-relaxed text-pretty sm:text-base">
                   {prevPost.title}
                 </div>
               </div>
@@ -287,7 +292,7 @@ const layoutProps = {
                 <span class="text-sm text-muted-foreground">
                   {tr("post.nextPost")}
                 </span>
-                <div class="mt-1 font-heading leading-relaxed font-semibold text-pretty">
+                <div class="mt-1 text-sm leading-relaxed text-pretty sm:text-base">
                   {nextPost.title}
                 </div>
               </div>

@@ -96,3 +96,33 @@ test.describe("Post Navigation", () => {
     await expect(getNextLink(page, "en")).toHaveCount(0);
   });
 });
+
+test("continue reading excludes adjacent posts and hides empty selections", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/posts/hoarder-app-replace-cubox/");
+  const section = page.locator(
+    'section[aria-labelledby="related-posts-heading"]'
+  );
+  await expect(section.getByRole("heading")).toHaveText("继续阅读");
+  await expect(section.locator("p")).toHaveCount(0);
+  await section.evaluate(el =>
+    el.scrollIntoView({ behavior: "instant", block: "center" })
+  );
+  await expect(page.locator("#post-fab")).toHaveCSS("opacity", "0");
+  expect((await section.getByRole("heading").boundingBox())!.x).toBe(
+    (await page.locator("#article").boundingBox())!.x
+  );
+  const links = await section
+    .locator("a")
+    .evaluateAll(items => items.map(item => item.getAttribute("href")));
+  expect(links.length).toBeGreaterThan(0);
+  expect(links.length).toBeLessThanOrEqual(2);
+  for (const adjacent of [getPrevLink(page), getNextLink(page)]) {
+    await expect(adjacent).toBeVisible();
+    expect(links).not.toContain(await adjacent.getAttribute("href"));
+  }
+  await page.goto("/posts/OBS-safe-broadcast-pitfalls/");
+  await expect(section).toHaveCount(0);
+});

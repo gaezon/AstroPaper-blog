@@ -66,6 +66,15 @@ describe("getRelatedPosts", () => {
     ]);
   });
 
+  it("defaults to two and never fills spare slots with unrelated posts", () => {
+    expect(
+      getRelatedPosts(current, [twoMatches, oneMatchOlder, oneMatchNewer])
+    ).toEqual([twoMatches, oneMatchNewer]);
+    expect(
+      getRelatedPosts(current, [current, oneMatchOlder, zeroMatches])
+    ).toEqual([oneMatchOlder]);
+  });
+
   it("ignores placeholder 'others' tags when scoring", () => {
     const base = makePost("base", ["others"], "2024-01-01T00:00:00Z");
     const otherPlaceholder = makePost(
@@ -84,9 +93,6 @@ describe("getRelatedPosts", () => {
       [base, otherPlaceholder, newerDifferent],
       2
     );
-    expect(related.map(p => p.id)).toEqual([
-      "newer-different",
-      "other-placeholder",
-    ]);
+    expect(related).toEqual([]);
   });
 });

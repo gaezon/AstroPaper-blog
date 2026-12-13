@@ -155,6 +155,15 @@
   z-index: 49;
 }
 
+@supports selector(:popover-open) {
+  @media screen and (width < 80rem) {
+    #toc-inline:not([hidden]) {
+      display: flex;
+      margin-block-end: -1rem;
+    }
+  }
+}
+
 /* ---- floating button: TOC + back to top ---- */
 .post-fab {
   position: fixed;

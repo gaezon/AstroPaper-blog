@@ -155,20 +155,26 @@
   }
 
   #article {
-    .heading-link {
-      @apply font-sans text-sm;
+    :is(h2, h3, h4, h5, h6):has(.heading-link) {
+      position: relative;
+      @apply max-lg:pe-7;
     }
-    @media (width >= 64rem) {
-      :is(h2, h3, h4, h5, h6):has(.heading-link) {
-        position: relative;
+    .heading-link {
+      @apply absolute end-0 top-0 min-h-6 w-6 text-center font-sans text-sm opacity-40 lg:end-full lg:text-start;
+      line-height: inherit;
+      font-size: inherit;
+      span {
+        @apply align-middle text-sm;
       }
+    }
+    @media (hover: hover) {
       .heading-link {
-        position: absolute;
-        inset-inline-end: 100%;
-        inset-block-start: 0;
-        padding-inline-end: 0.5rem;
-        line-height: inherit;
+        opacity: 0;
       }
+    }
+    .group:hover > .heading-link,
+    .heading-link:focus {
+      opacity: 1;
     }
     @apply leading-[1.8] sm:text-[1.0625rem];
     > p {

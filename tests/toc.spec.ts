@@ -42,6 +42,7 @@ test.describe("post table of contents", () => {
     await page.goto(POST_PATH);
     await waitForToc(page);
 
+    await expect(page.locator("#toc-inline")).toBeHidden();
     await expect(page.locator(".toc-side")).toBeVisible();
     await expect(page.locator("#post-fab")).toBeHidden();
     await expect(
@@ -56,16 +57,20 @@ test.describe("post table of contents", () => {
     await page.goto(POST_PATH);
     await waitForToc(page);
     const fab = page.locator("#post-fab");
-    await expect(fab).toHaveCSS("opacity", "1");
+    await expect(fab).toBeHidden();
+    await expect(page.locator("#toc-inline")).toBeVisible();
     await expect(fab.locator("button")).toHaveCSS("height", "44px");
     const scroll = (top: number) =>
       page.evaluate(top => window.scrollBy({ top, behavior: "instant" }), top);
-    await scroll(450);
+    await scroll(800);
     await expect(fab).toHaveCSS("opacity", "0");
     await expect(fab).toHaveCSS("pointer-events", "none");
     const progress = page.locator("#reading-progress");
     expect((await progress.boundingBox())!.width).toBeGreaterThan(0);
     await scroll(-60);
+    await expect(fab).toHaveCSS("opacity", "1");
+    await expect(fab).toHaveCSS("opacity", "0");
+    await scroll(-40);
     await openPopover(page);
     await scroll(180);
     await expect(fab).toHaveCSS("opacity", "1");
@@ -77,14 +82,14 @@ test.describe("post table of contents", () => {
       .toBe(390);
   });
 
-  test("uses the floating TOC below the side breakpoint", async ({ page }) => {
+  test("uses the inline TOC below the side breakpoint", async ({ page }) => {
     await page.setViewportSize({ width: 1279, height: 900 });
     await page.goto(POST_PATH);
     await waitForToc(page);
 
     await expect(page.locator(".toc-side")).toBeHidden();
-    await expect(page.locator("#post-fab")).toBeVisible();
-    await expect(page.locator("#toc-popover")).toBeHidden();
+    await expect(page.locator("#toc-inline")).toBeVisible();
+    await expect(page.locator("#post-fab")).toBeHidden();
   });
 
   test("opens the popover, closes it after navigation, and restores aria state", async ({
@@ -96,7 +101,9 @@ test.describe("post table of contents", () => {
 
     const fab = page.locator("#post-fab button");
     await expect(fab).toHaveAttribute("aria-expanded", "false");
-    await openPopover(page);
+    const inline = page.locator("#toc-inline");
+    await inline.click();
+    await expect(inline).toHaveAttribute("aria-expanded", "true");
     await expect(fab).toHaveAttribute("aria-expanded", "true");
     await expect(fab).toHaveAttribute("aria-label", "关闭目录");
 
@@ -106,6 +113,7 @@ test.describe("post table of contents", () => {
 
     await expect(page.locator("#toc-popover")).toBeHidden();
     await expect(fab).toHaveAttribute("aria-expanded", "false");
+    await expect(inline).toHaveAttribute("aria-expanded", "false");
     await expect(fab).toHaveAttribute("aria-label", "打开文章目录");
     await expect
       .poll(() => page.evaluate(() => window.scrollY))
@@ -317,4 +325,23 @@ test("floating controls leave the footer links reachable on narrow screens", asy
     const box = await link.boundingBox();
     expect(box!.x + box!.width).toBeLessThanOrEqual(buttonBox!.x);
   }
+});
+
+test("English inline contents and section anchors support keyboard navigation", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.goto(EN_POST_PATH);
+  const inline = page.locator("#toc-inline");
+  await expect(inline).toHaveAccessibleName("Open Table of Contents");
+  await inline.press("Enter");
+  await expect(page.locator("#toc-popover")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(inline).toBeFocused();
+  const anchor = page.locator("#article h2 .heading-link").first();
+  await expect(anchor).toHaveCSS("opacity", "0");
+  await anchor.focus();
+  await expect(anchor).toHaveCSS("opacity", "1");
+  await anchor.press("Enter");
+  expect(new URL(page.url()).hash).toBe(await anchor.getAttribute("href"));
 });
