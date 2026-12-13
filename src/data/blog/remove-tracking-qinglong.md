@@ -3,6 +3,8 @@ author: Gaazeon
 pubDatetime: 2024-09-15T10:06:57.000+08:00
 modDatetime: 2026-12-09T09:45:00.000+08:00
 title: 修改 docker-compose 配置移除青龙面板 sentry.io 跟踪 js 代码
+homeTitle: "拦截记录里总有同一个域名"
+homeIntro: "顺着 AdGuard Home 里反复出现的请求，我找到了青龙面板上报错误的地方，也找到了关掉它的办法。"
 featured: false
 draft: false
 tags:

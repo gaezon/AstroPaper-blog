@@ -33,12 +33,15 @@ test.describe("Milestone timelines", () => {
           : ".mermaid-dev-preview svg"
       );
       await expect(diagram).toBeVisible({ timeout: 15000 });
-      const years = /2023.*2024.*2025/;
+      const years = /2023.*2024.*2025.*2026.*Anthropic/;
       if (shouldRenderMermaidAtBuildTime) {
         await expect(diagram).toHaveAttribute("alt", years);
       } else {
         await expect(diagram.locator("desc")).toHaveText(years);
-        await expect(diagram.locator(".milestone strong")).toHaveCount(3);
+        await expect(diagram.locator(".milestone strong")).toHaveCount(4);
+        await expect(diagram.locator(".milestone").last()).toContainText(
+          "Anthropic"
+        );
       }
 
       const bounds = await diagram.boundingBox();

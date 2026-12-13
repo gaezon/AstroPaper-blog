@@ -3,6 +3,8 @@ author: Gaazeon
 pubDatetime: 2025-06-22T20:00:00.000+08:00
 modDatetime: 2026-12-12T08:38:00+08:00
 title: "OBS Broadcast Delay: A 20-Second Dual-OBS Setup"
+homeTitle: "The crackle I missed in OBS"
+homeIntro: "I was testing a 20-second broadcast delay. To hear what was going wrong, I had to listen from the audience’s side."
 featured: false
 draft: false
 tags:

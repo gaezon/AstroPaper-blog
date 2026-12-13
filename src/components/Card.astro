@@ -7,6 +7,7 @@ import ArticleViews from "./ArticleViews.astro";
 import { t } from "@/i18n/utils";
 
 export interface Props {
+  home?: boolean;
   variant?: "h2" | "h3";
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   data: any;
@@ -14,9 +15,11 @@ export interface Props {
   filePath?: string;
 }
 
-const { variant = "h2", data, id, filePath } = Astro.props;
+const { variant = "h2", data, id, filePath, home = false } = Astro.props;
 
-const { title, description, pubDatetime, modDatetime, timezone } = data;
+const { pubDatetime, modDatetime, timezone } = data;
+const title = home ? (data.homeTitle ?? data.title) : data.title;
+const intro = home ? data.homeIntro : undefined;
 const postPath = getPath(id, filePath, true, data.slug);
 const articleViewPaths = getArticleViewPaths(postPath);
 
@@ -40,7 +43,12 @@ const headerProps = {
     <Datetime {pubDatetime} {modDatetime} {timezone} />
     <ArticleViews paths={articleViewPaths} loading="visible" />
   </div>
-  <p class="line-clamp-3 leading-relaxed text-foreground/80 sm:line-clamp-2">
-    {description}
+  <p
+    class:list={[
+      "leading-relaxed text-foreground/80",
+      intro ? "text-pretty" : "line-clamp-3 sm:line-clamp-2",
+    ]}
+  >
+    {intro ?? data.description}
   </p>
 </li>

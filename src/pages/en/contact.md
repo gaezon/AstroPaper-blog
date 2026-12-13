@@ -1,79 +1,24 @@
 ---
 layout: ../../layouts/AboutLayout.astro
 title: "Contact"
-description: "Get in touch with Gaazeon via email or GitHub for technical questions, article errata, self-hosting discussions, or collaboration opportunities."
+description: "Write to Gaazeon about something you read, a question on your mind, or a project we could work on together."
 ---
 
-Thank you for visiting Gaazeon's blog! If you have questions, suggestions, or would like to collaborate, feel free to reach out.
+If a paragraph here made you think "I've been there too" or "I see it differently," I'd love to hear the rest of that thought.
 
-## 📧 Email
+**[gaazeon@gaazeon.com](mailto:gaazeon@gaazeon.com)**
 
-**Primary inbox**: [gaazeon@gaazeon.com]
+Book recommendations, corrections and ideas for working together are welcome, too. I'll ask before quoting your email in a post.
 
-I usually reply within 24–48 hours. Adding a short summary in the subject line helps me respond faster.
+## On GitHub
 
-## 🐙 GitHub
+You can find me at [github.com/gaezon](https://github.com/gaezon). If you're curious about how the site works, here are the two repositories.
 
-- Profile: [github.com/gaezon](https://github.com/gaezon)
-- Blog source: [gaezon/AstroPaper-blog](https://github.com/gaezon/AstroPaper-blog)
-- Analytics source: [gaezon/umami](https://github.com/gaezon/umami)
+- Blog [gaezon/AstroPaper-blog](https://github.com/gaezon/AstroPaper-blog)
+- Analytics [gaezon/umami](https://github.com/gaezon/umami)
 
-Corrections, clarifications, and implementation notes are also welcome as repository issues.
-
-## 📝 Common reasons to reach out
-
-### Technical questions
-
-- Issues related to posts or sample code
-- Questions about implementation details
-- Tooling recommendations
-- Open-source collaboration ideas
-
-### Content feedback
-
-- Corrections or clarifications
-- Suggestions for improvements
-- Topic requests
-- Translation assistance
-
-### Partnerships
-
-- Guest articles or sponsored posts
-- Product review requests
-- Other collaboration proposals
-
-## ⏰ Response time
-
-- **Email**: typically 1–2 business days
-- **Social media**: usually the same day
-- **Urgent technical issues**: as soon as possible
-
-## 📋 Tips for faster assistance
-
-When you get in touch, please:
-
-1. **Describe the issue clearly** — include error messages, environment details, or screenshots.
-2. **Share relevant code snippets** if it is a programming question.
-3. **Mention the desired outcome** so I understand what you're aiming to achieve.
-4. **Allow some time** — I’ll get back to you as quickly as I can.
-
-## 🔒 Privacy
-
-- Your personal information stays private.
-- Email addresses are never shared or used for marketing.
-- With your permission, technical discussions might be anonymized and turned into future posts.
-
-## 📢 FAQ
-
-**Q: May I republish your articles?**  
-Yes, please provide attribution and a link to the original post. For commercial use, contact me first.
-
-**Q: Do you offer paid consulting?**  
-I currently focus on community discussions. For more complex engagements, send me the details by email.
-
-**Q: How can I follow new posts?**  
-Subscribe via RSS or follow the linked social accounts for updates.
+Spotted a typo or a broken link? You can also [open an issue](https://github.com/gaezon/AstroPaper-blog/issues/new).
 
 ---
 
-**Looking forward to hearing from you!** 🚀
+If you republish a post, please credit the author and link to the original. For commercial use, please email me first.

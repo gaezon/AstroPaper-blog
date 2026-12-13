@@ -3,6 +3,8 @@ author: Gaazeon
 pubDatetime: 2025-06-22T20:00:00.000+08:00
 modDatetime: 2026-12-12T08:38:00+08:00
 title: "OBS 直播声音延迟与爆音排查：20 秒安全播出延时为何炸音频？双机 OBS 解决方案"
+homeTitle: "直播延时 20 秒，为什么会爆音？"
+homeIntro: "本地监听听不出问题，观众却听到噼里啪啦的声音。我在 YouTube 上反复试了几次，才知道该从哪一端听。"
 slug: OBS-safe-broadcast-pitfalls
 featured: false
 draft: false

@@ -3,6 +3,8 @@ author: Gaazeon
 pubDatetime: 2024-03-25T09:33:00+08:00
 modDatetime: 2026-12-12T08:38:00+08:00
 title: "Tailscale on OpenWrt: Connect Two LANs Site to Site"
+homeTitle: "Bringing two networks together"
+homeIntro: "I wanted to reach my NAS from another network. Could I run Tailscale on just the two routers?"
 featured: true
 draft: false
 tags:

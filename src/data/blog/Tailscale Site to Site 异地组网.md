@@ -2,6 +2,8 @@
 pubDatetime: 2024-03-25T09:33:00+08:00
 modDatetime: 2026-12-12T08:38:00+08:00
 title: Tailscale Site to Site 点对点两台 OpenWrt 异地组网教程
+homeTitle: "让两处网络里的电脑彼此看见"
+homeIntro: "想从另一处网络打开 NAS 里的文件，能不能只在两台路由器上装 Tailscale？"
 description: "家里和学校各有一台 OpenWrt，怎样让两地电脑和 NAS 免装客户端就能互访？本文用两个 /20 网段演示 Tailscale 异地组网，按固件版本选择 apk 或 opkg，分别配置两端子网路由，说明旁路由何时需要静态回程路由，以及如何判断流量走直连还是中继。"
 slug: tailscale-site-to-site-connect
 featured: true

@@ -3,6 +3,8 @@ author: Gaazeon
 pubDatetime: 2024-05-23T09:30:37.000+08:00
 modDatetime: 2026-12-09T09:45:00.000+08:00
 title: 为什么放弃已经使用两年多的 Hapigo：官方更新停滞与 Raycast 的强大替代
+homeTitle: "用了两年 Hapigo，为什么换掉它？"
+homeIntro: "当初为它付费的理由，后来一个个消失了。我重新看了看自己每天用的功能，决定试试 Raycast。"
 slug: why-switch-from-hapigo-to-raycast
 featured: true
 draft: false

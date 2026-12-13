@@ -13,6 +13,8 @@ function createBlogSchema(localeDefault: string) {
       pubDatetime: z.date(),
       modDatetime: z.date().optional().nullable(),
       title: z.string(),
+      homeTitle: z.string().trim().min(1).optional(),
+      homeIntro: z.string().trim().min(1).optional(),
       featured: z.boolean().optional(),
       draft: z.boolean().optional(),
       tags: z.array(z.string()).default(["others"]),

@@ -179,7 +179,8 @@ export default {
   error: {
     notFound: {
       title: "页面未找到",
-      description: "抱歉，您访问的页面不存在。",
+      description: "这一页可能搬走了。还记得标题里的几个字吗？",
+      search: "搜索文章",
       backHome: "返回首页",
     },
   },

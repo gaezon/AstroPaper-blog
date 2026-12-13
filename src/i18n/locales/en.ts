@@ -184,7 +184,9 @@ const enMessages = {
   error: {
     notFound: {
       title: "Page Not Found",
-      description: "Sorry, the page you're looking for doesn't exist.",
+      description:
+        "This page may have moved. Remember a word or two from the title?",
+      search: "Search posts",
       backHome: "Return to Home",
     },
   },

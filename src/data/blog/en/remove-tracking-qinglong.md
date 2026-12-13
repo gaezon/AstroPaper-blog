@@ -3,6 +3,8 @@ author: Gaazeon
 pubDatetime: 2024-09-15T10:06:57.000+08:00
 modDatetime: 2024-09-15T10:06:57.000+08:00
 title: "Remove Sentry.io Tracking from Qinglong Panel via Docker Compose Configuration"
+homeTitle: "One domain kept turning up in my logs"
+homeIntro: "AdGuard Home kept blocking the same address. I followed the requests back to Qinglong and its error reports."
 featured: false
 draft: false
 tags:
