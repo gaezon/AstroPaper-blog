@@ -4,15 +4,15 @@
 
 ## 工作流职责
 
-| 工作流                                                   | 触发条件                                 | 检查或产物                                          |
-| -------------------------------------------------------- | ---------------------------------------- | --------------------------------------------------- |
-| [CI](../.github/workflows/ci.yml)                        | `main` push、PR 打开/更新/重开、复用调用 | lint、format、Vitest、严格构建、Playwright、sitemap |
-| [Preview](../.github/workflows/deploy-preview.yml)       | 同仓库 PR 打开/更新/重开，或手动触发     | 严格构建、上传预构建产物、更新 PR 预览链接          |
-| [Production](../.github/workflows/deploy-production.yml) | `main` push，或在 `main` 手动触发        | 严格构建、上传生产产物                              |
+| 工作流                                                   | 触发条件                                                  | 检查或产物                                          |
+| -------------------------------------------------------- | --------------------------------------------------------- | --------------------------------------------------- |
+| [CI](../.github/workflows/ci.yml)                        | `main` push、PR 打开/更新/重开、复用调用                  | lint、format、Vitest、严格构建、Playwright、sitemap |
+| [Preview](../.github/workflows/deploy-preview.yml)       | 同仓库 PR（Dependabot PR 除外）打开/更新/重开，或手动触发 | 严格构建、上传预构建产物、更新 PR 预览链接          |
+| [Production](../.github/workflows/deploy-production.yml) | `main` push，或在 `main` 手动触发                         | 严格构建、上传生产产物                              |
 
 三个工作流都使用 `ubuntu-latest`、Node 24 和锁文件安装。GitHub Actions 中 Mermaid 使用系统 Chrome，路径通过 `MERMAID_CHROMIUM_EXECUTABLE_PATH` 指定；详情见 [Mermaid](mermaid-rendering.md)。
 
-Preview 与 CI 独立运行，预览成功不代表 CI 已通过。fork PR 不获得 Vercel secrets，只运行常规 CI。生产工作流假设受保护的 `main` 已通过 PR 检查，不会等待同次 push 的 CI；分支保护应要求名为 `build` 的检查，不能为 `jobs.build` 设置其他显示名称。
+Preview 与 CI 独立运行，预览成功不代表 CI 已通过。fork PR 不获得 Vercel secrets，只运行常规 CI；Dependabot PR 的运行同样拿不到 `VERCEL_TOKEN`，因此被预览工作流排除，只运行常规 CI。生产工作流假设受保护的 `main` 已通过 PR 检查，不会等待同次 push 的 CI；分支保护应要求名为 `build` 的检查，不能为 `jobs.build` 设置其他显示名称。
 
 当前工作流没有文档路径过滤，文档修改也会触发上述流程。`vercel.json` 的 `ignoreCommand` 不负责跳过 GitHub Actions。
 
