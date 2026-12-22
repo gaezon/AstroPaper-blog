@@ -21,7 +21,9 @@ jobs:
   deploy-preview:
     # Fork PRs do not receive VERCEL_TOKEN. They remain covered by the regular
     # CI workflow, while same-repository PRs receive a real Vercel preview.
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    # Dependabot PRs are also excluded: their runs cannot access VERCEL_TOKEN
+    # either, so they would always fail the token check. CI covers them.
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
