@@ -49,10 +49,16 @@ jobs:
           node-version: 24
           cache: "pnpm"
 
+      # fonts-noto-cjk is ~61MB and the Azure Ubuntu mirror has stalled near 80KB/s.
+      # A cache hit installs the deb with dpkg; a miss abandons a slow mirror.
+      - name: Restore CJK font package
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: tmp/apt-fonts
+          key: ${{ runner.os }}-${{ runner.arch }}-fonts-noto-cjk-v1
+
       - name: Install system fonts
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y fonts-noto-cjk fonts-noto-color-emoji fonts-liberation
+        run: bash scripts/install-actions-cjk-font.sh
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
