@@ -44,3 +44,6 @@ minimumReleaseAgeExclude:
   - '@astrojs/mdx@7.0.2'
   - '@astrojs/vercel@11.0.2'
   - tar@8.1.2
+  # Published 2026-12-24. Exempt only these versions from the 1-day release delay.
+  - '@twikoojs/shared@2.0.22'
+  - twikoo@2.0.22
