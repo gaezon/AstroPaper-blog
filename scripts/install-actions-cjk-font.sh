@@ -50,12 +50,45 @@ cached_deb() {
   find "$CACHE_DIR" -maxdepth 1 -type f -name 'fonts-noto-cjk_*.deb' -print -quit
 }
 
-mirror_url() {
-  local url="$1"
-  local mirror="$2"
+# GitHub-hosted Ubuntu 26.04 prints mirror+file:/etc/apt/apt-mirrors.txt/pool/...
+# curl cannot fetch that scheme. The pool path is still a normal archive path.
+pool_path() {
+  local uri="$1"
   local path
-  path="$(printf '%s\n' "$url" | sed -E 's#^[a-z][a-z0-9+.-]*://[^/]+/ubuntu/?##')"
-  printf '%s/%s\n' "${mirror%/}" "$path"
+  if [[ "$uri" == mirror+file:* ]]; then
+    local rest="${uri#mirror+file:}"
+    path="${rest#*.txt}"
+  else
+    path="$(printf '%s\n' "$uri" | sed -E 's#^[a-z][a-z0-9+.-]*://[^/]+/ubuntu/?##')"
+  fi
+  path="${path#/}"
+  if [[ "$path" != pool/* ]]; then
+    echo "Could not find an Ubuntu pool path in: $uri" >&2
+    return 1
+  fi
+  printf '/%s\n' "$path"
+}
+
+http_candidates() {
+  local pool="$1"
+  local -a bases=()
+  local line base seen=" "
+  if [[ -f /etc/apt/apt-mirrors.txt ]]; then
+    while IFS= read -r line || [[ -n "$line" ]]; do
+      base="${line%%[[:space:]]*}"
+      [[ "$base" == http://* || "$base" == https://* ]] || continue
+      bases+=("${base%/}")
+    done < /etc/apt/apt-mirrors.txt
+  fi
+  bases+=("https://archive.ubuntu.com/ubuntu")
+  bases+=("https://mirrors.kernel.org/ubuntu")
+  for base in "${bases[@]}"; do
+    if [[ "$seen" == *" $base "* ]]; then
+      continue
+    fi
+    seen+="$base "
+    printf '%s\n' "${base}${pool}"
+  done
 }
 
 download_deb() {
@@ -104,17 +137,17 @@ fetch_cjk_deb() {
   dest="$CACHE_DIR/$filename"
   rm -f "$CACHE_DIR"/fonts-noto-cjk_*.deb
 
+  local pool
   local -a candidates=()
-  candidates+=("$url")
-  candidates+=("$(mirror_url "$url" "http://archive.ubuntu.com/ubuntu")")
-  candidates+=("$(mirror_url "$url" "https://mirrors.kernel.org/ubuntu")")
+  pool="$(pool_path "$url")"
+  mapfile -t candidates < <(http_candidates "$pool")
+  if ((${#candidates[@]} == 0)); then
+    echo "No HTTP mirrors available for fonts-noto-cjk" >&2
+    return 1
+  fi
 
-  local seen=" "
+  local candidate
   for candidate in "${candidates[@]}"; do
-    if [[ "$seen" == *" $candidate "* ]]; then
-      continue
-    fi
-    seen+="$candidate "
     echo "Fetching fonts-noto-cjk from $candidate" >&2
     if download_deb "$candidate" "$dest" 90 1; then
       printf '%s\n' "$dest"
@@ -123,16 +156,6 @@ fetch_cjk_deb() {
     echo "Download failed or stayed under ${SPEED_LIMIT} B/s: $candidate" >&2
     rm -f "$dest"
   done
-
-  # Last resort: the original mirror without a speed floor, but capped. A
-  # 61MB package at the observed ~80KB/s would take about 12 minutes; failing
-  # at 180s is the better preview latency.
-  echo "Fast mirrors failed; retrying the original URL for up to 180s" >&2
-  if download_deb "$url" "$dest" 180 0; then
-    printf '%s\n' "$dest"
-    return 0
-  fi
-  rm -f "$dest"
 
   echo "Could not download fonts-noto-cjk from any mirror" >&2
   return 1
