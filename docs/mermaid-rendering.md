@@ -34,7 +34,7 @@
 
 ## 环境与验证
 
-构建期路径在未命中磁盘缓存时需要可启动的浏览器。当前 [ci.yml](../.github/workflows/ci.yml)、[deploy-preview.yml](../.github/workflows/deploy-preview.yml) 和 [deploy-production.yml](../.github/workflows/deploy-production.yml) 使用 runner 的 `/usr/bin/google-chrome`，并在构建前检查可执行文件，同时通过 `actions/cache` 恢复 `tmp/mermaid-cache`。调整 runner 时同步检查浏览器路径，不要假定已安装 Playwright 自带浏览器。
+构建期路径在未命中磁盘缓存时需要可启动的浏览器。当前 [ci.yml](../.github/workflows/ci.yml)、[deploy-preview.yml](../.github/workflows/deploy-preview.yml) 和 [deploy-production.yml](../.github/workflows/deploy-production.yml) 使用 runner 的 `/usr/bin/google-chrome`，并在构建前检查可执行文件，同时通过 `actions/cache` 恢复 `tmp/mermaid-cache`。调整 runner 时同步检查浏览器路径，不要假定已安装 Playwright 自带浏览器。预览和生产另外安装 `fonts-noto-cjk`；没有 `Noto Sans CJK SC` 时，中文图表会按回退字体的字宽写入 SVG。安装与镜像回退见 [部署指南](deployment.md#工作流职责)。
 
 [mermaid-rendering.spec.ts](../tests/mermaid-rendering.spec.ts) 按相同环境变量选择测试分支：构建期分支检查 SVG 图片、尺寸、暗色资源、窄视口灯箱和客户端 Mermaid 请求；本地分支检查回退渲染、缓存命中零请求与主题切换。
 

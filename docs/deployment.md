@@ -10,7 +10,7 @@
 | [Preview](../.github/workflows/deploy-preview.yml)       | 同仓库 PR（Dependabot PR 除外）打开/更新/重开，或手动触发 | 严格构建、上传预构建产物、更新 PR 预览链接          |
 | [Production](../.github/workflows/deploy-production.yml) | `main` push，或在 `main` 手动触发                         | 严格构建、上传生产产物                              |
 
-三个工作流都使用 `ubuntu-latest`、Node 24 和锁文件安装。GitHub Actions 中 Mermaid 使用系统 Chrome，路径通过 `MERMAID_CHROMIUM_EXECUTABLE_PATH` 指定；详情见 [Mermaid](mermaid-rendering.md)。
+三个工作流都使用 `ubuntu-latest`、Node 24 和锁文件安装。GitHub Actions 中 Mermaid 使用系统 Chrome，路径通过 `MERMAID_CHROMIUM_EXECUTABLE_PATH` 指定；详情见 [Mermaid](mermaid-rendering.md)。预览和生产用 [`scripts/install-actions-cjk-font.sh`](../scripts/install-actions-cjk-font.sh) 安装 `fonts-noto-cjk`，让构建期图表按 `Noto Sans CJK SC` 度量中文。deb 经 `actions/cache` 放在 `tmp/apt-fonts`；缓存未命中且当前 Ubuntu 镜像下载过慢时会改用其他镜像，避免一次镜像抽风把部署拖到十几分钟。runner 已自带的 Noto Color Emoji 与 Liberation 只在缺失时安装。
 
 Preview 与 CI 独立运行，预览成功不代表 CI 已通过。fork PR 不获得 Vercel secrets，只运行常规 CI；Dependabot PR 的运行同样拿不到 `VERCEL_TOKEN`，因此被预览工作流排除，只运行常规 CI。生产工作流假设受保护的 `main` 已通过 PR 检查，不会等待同次 push 的 CI；分支保护应要求名为 `build` 的检查，不能为 `jobs.build` 设置其他显示名称。
 
