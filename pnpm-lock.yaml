@@ -88,8 +88,8 @@ importers:
         specifier: ^4.3.5
         version: 4.3.5
       twikoo:
-        specifier: 2.0.22
-        version: 2.0.22
+        specifier: 2.0.23
+        version: 2.0.23
       unist-util-visit:
         specifier: ^5.1.0
         version: 5.2.0
@@ -1523,8 +1523,8 @@ packages:
     peerDependencies:
       vite: ^5.2.0 || ^6 || ^7 || ^8
 
-  '@twikoojs/shared@2.0.22':
-    resolution: {integrity: sha512-izNRfJ4zE27mFHAM7dumXSviYhVI7mDp8qaHSNwZW+yKCU+5bGMEArJdfdHMh9uVKA+jDe5VFp1FOQ/2FhqK3w==}
+  '@twikoojs/shared@2.0.23':
+    resolution: {integrity: sha512-2XLPuitRFt/9cdvj85Nn4I6pVYB6ItNPGnCaB47HwwmreItaZQurrmUWOQf4vmViX7TG6hATbPQw+LLRBGKWhg==}
 
   '@tybys/wasm-util@0.10.4':
     resolution: {integrity: sha512-W3c4gRigFS0T/Ma4qIYF3GDAc5AQdHb1yL5znJT1Zv1YaD9Kitx656wBjvr19qbiosmZT8lWDM5BEMynUqX65A==}
@@ -3916,8 +3916,8 @@ packages:
     engines: {node: '>=18.0.0'}
     hasBin: true
 
-  twikoo@2.0.22:
-    resolution: {integrity: sha512-1a6X089YgydIq8A1OCS+VJB5TI/wgu1ojpTL2E3siq31FqpHWc6RLIzQAu4gffqGtzko7TtRNzgVhf9ebVPR8w==}
+  twikoo@2.0.23:
+    resolution: {integrity: sha512-3sUxc/6GpRdrBZ28wshK6hCFym9Btc1fK3F89SfNfLWYKHPkrBPSSbsbsz+Odkt4ulv+mjOfXDnBp9Co0F6Y8Q==}
 
   type-check@0.4.0:
     resolution: {integrity: sha512-XleUoc9uwGXqjWwXaUTZAmzMcFZ5858QA2vvx1Ur5xIcixXIP+8LnFDgRplU30us6teqdlskFfu+ae4K79Ooew==}
@@ -5544,7 +5544,7 @@ snapshots:
       tailwindcss: 4.3.5
       vite: 8.4.4(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.0)
 
-  '@twikoojs/shared@2.0.22': {}
+  '@twikoojs/shared@2.0.23': {}
 
   '@tybys/wasm-util@0.10.4':
     dependencies:
@@ -8511,9 +8511,9 @@ snapshots:
     optionalDependencies:
       fsevents: 2.3.3
 
-  twikoo@2.0.22:
+  twikoo@2.0.23:
     dependencies:
-      '@twikoojs/shared': 2.0.22
+      '@twikoojs/shared': 2.0.23
 
   type-check@0.4.0:
     dependencies:
